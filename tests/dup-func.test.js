@@ -50,13 +50,13 @@ ok(n>300,'一番外側の関数を数えられた（'+n+' 個）＝走査が途�
 const dups=Object.entries(all).filter(([k,v])=>v.length>1);
 ok(dups.length===0,'同じ名前の関数の定義は無い（あとの定義が黙って勝つ取り違えが無い）',dups);
 ok(all._idbOpen&&all._idbOpen.length===1,'記録の保存の _idbOpen は1つだけ（接続先の控えの古い _idbOpen は外した）');
-/* 接続先と合言葉の IndexedDB の控え（2026-11-28 代表者の決定で使わない）: 書かない・戻さない・古い箱は一度だけ消す */
+/* 接続先と合言葉の IndexedDB の控え（2026-11-28 代表者の決定で使わない）: 書かない・戻さない・古い箱は起動のたびに消す */
 const SRC=blocks.join('\n');
 ok(!/function _idbSet\(|function _idbGet\(|function _idbDel\(/.test(SRC),'接続先の控えの読み書きの部品は無い（控えから戻す道を作らない）');
 /* 2026-11-28 反証の指摘で「消した」の印をやめ、起動のたびに消す形にしたため、印の確かめを替えた */
-ok(/function _apiIdbDropOnce\(\)\{[\s\S]{0,500}deleteDatabase\(API_IDB_NAME\)/.test(SRC)&&!/API_IDB_DROP_KEY|hbcr_api_idb_dropped/.test(SRC),'古い控えの箱は、印に頼らず起動のたびに消す（古いタブが作り直しても次の起動で消える）');
+ok(/function _apiIdbDrop\(\)\{[\s\S]{0,500}deleteDatabase\(API_IDB_NAME\)/.test(SRC)&&!/API_IDB_DROP_KEY|hbcr_api_idb_dropped/.test(SRC),'古い控えの箱は、印に頼らず起動のたびに消す（古いタブが作り直しても次の起動で消える）');
 ok(!/_apiTokenIdbPending|_setApiSaveEnabled|API_TOKEN_IDB_KEY|API_IDB_STORE/.test(SRC),'外した控えの名残（止めの変数・関数・鍵の名前）が残っていない');
-ok(/_apiIdbDropOnce\(\);/.test(SRC.slice(SRC.indexOf('function loadApiUrl'),SRC.indexOf('function clearApiUrl'))),'起動の時（接続先を読む時）に古い控えの箱を消す');
+ok(/_apiIdbDrop\(\);/.test(SRC.slice(SRC.indexOf('function loadApiUrl'),SRC.indexOf('function clearApiUrl'))),'起動の時（接続先を読む時）に古い控えの箱を消す');
 
 /* 走査そのものの確かめ: わざと重ねた見本で必ず見つける（見張りが空振りしない） */
 const sample='function a(){}\nvar s="function a(){}";\n/* function a(){} */\nfunction b(){function a(){}}\nasync function c(){}\nfunction a(){}\n';

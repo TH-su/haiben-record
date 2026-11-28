@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-p/j+6tndjvbxwOXVAqIxQMfvoOgKF4bXSy/S/EUmJbI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-yh7vebbP0Z91C5uHNh5g0m43rR/N/N/mMU9tPAa7Cpk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -2323,7 +2323,7 @@ const API_TOKEN_COOKIE='hbcr_api_token';
    3. sessionStorage
    4. Cookie（1年） × 2
    ＋ URL ハッシュ #api=... での明示復元（確かめつき）
-   ※IndexedDB の控えは使わない（2026-11-28・_apiIdbDropOnce の注記） */
+   ※IndexedDB の控えは使わない（2026-11-28・_apiIdbDrop の注記） */
 function _setCookie(name,val,days){
   try{var d=new Date();d.setTime(d.getTime()+days*864e5);
     document.cookie=name+'='+encodeURIComponent(val)+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}
@@ -2337,7 +2337,7 @@ function _delCookie(name){try{document.cookie=name+'=; expires=Thu, 01 Jan 1970 
      控えの読み書き・消去は黙って失敗し、開いた接続も閉じないまま5分ごとに増えていた（12時間で約290本）。
      控えから戻す道は、解除した端末・ほかのタブとの食い違いで、本人の操作なしにつながり直す道を作るため入れない（反証6回の結果）。
    ★10月までの版が書いた古い値（解除した端末の合言葉を含む）が残っているので、控えの箱ごと消す */
-function _apiIdbDropOnce(){
+function _apiIdbDrop(){
   /* 起動のたびに消す（「消した」の印は持たない）。箱が無ければ手間はほぼ0。古いタブが箱を作り直しても次の起動で消す。
      消せない・待たされる時は何もせず、次の起動でまた試す */
   try{
@@ -2380,7 +2380,7 @@ function loadApiUrl(){
   }}
   // どこかから復元できたら他にも書き戻して再発防止
   if(u)saveApiUrl(u);
-  _apiIdbDropOnce();   // 使わなくなった控えの箱（古い値が残る）を消す
+  _apiIdbDrop();   // 使わなくなった控えの箱（古い値が残る）を消す
   return u;
 }
 function clearApiUrl(){
@@ -2408,7 +2408,7 @@ function loadApiToken(){
   if(!t){try{t=sessionStorage.getItem(API_TOKEN_KEY)||''}catch(e){}}
   if(!t){t=_getCookie(API_TOKEN_COOKIE)||''}
   if(t)saveApiToken(t); // 復元できたら全層へ書き戻し
-  return t;   // IndexedDB の控えからは戻さない（2026-11-28・上の _apiIdbDropOnce の注記）
+  return t;   // IndexedDB の控えからは戻さない（2026-11-28・上の _apiIdbDrop の注記）
 }
 function clearApiToken(){
   try{localStorage.removeItem(API_TOKEN_KEY)}catch(e){}
