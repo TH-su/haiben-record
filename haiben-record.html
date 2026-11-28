@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-d43JuSH4y6XpnxqFgEVmbamadweAZR1DgmxFlXbvEJQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-GIYWQkcS0NGxJtFckUQbvH0VhiWxaJh855Ox+TfZ5uM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -3443,12 +3443,16 @@ function enqueuePending(action,data){
   //   ・削った時は知らせを出し、帯を「送れていない」にする
   if(q.length>500&&!_pqFlushing){
     var over=q.length-500,kept=[];
-    for(var qi=0;qi<q.length;qi++){if(over>0&&q[qi]&&q[qi].action==='addRecord'){over--;continue}kept.push(q[qi])}
+    // 職員の控えの行（id が sys_）は送り直しの道で戻らないので、優先して削る対象にしない
+    for(var qi=0;qi<q.length;qi++){var it=q[qi];if(over>0&&it&&it.action==='addRecord'&&!(it.data&&typeof it.data.id==='string'&&it.data.id.indexOf('sys_')===0)){over--;continue}kept.push(it)}
     var lostOther=over>0;
     if(over>0)kept=kept.slice(over);
     q=kept;
     try{apiSetStatus('er','未送信が多すぎます','書き込み');}catch(e){}
-    try{showToast(lostOther?'⚠️ 未送信が500件を超えたため、古い修正・削除の一部を保持できませんでした。接続と合言葉を確かめてください':'⚠️ 未送信が500件を超えています。接続と合言葉を確かめてください（古い記録の追加は、つながった後に送り直します）')}catch(e){}
+    /* 呼び手がこの直後に「書き込み失敗」の知らせで差し替えるので、少し後に出し直す（知らせの枠は1つ＝反証 2026-11-28） */
+    var overMsg=lostOther?'⚠️ 未送信が500件を超えたため、古い修正・削除の一部を保持できませんでした。接続と合言葉を確かめてください':'⚠️ 未送信が500件を超えています。接続と合言葉を確かめてください（14日以内の古い記録の追加は、つながった後に送り直します）';
+    try{showToast(overMsg)}catch(e){}
+    try{setTimeout(function(){try{showToast(overMsg)}catch(e){}},2500)}catch(e){}
   }
   savePendingQueue(q)}
 var _pqFlushing=false;
@@ -11195,9 +11199,10 @@ function _initRest(){
         _saveDirty=false;if(_saveTimer!=null){clearTimeout(_saveTimer);_saveTimer=null;}
         localStorage.removeItem('hbcr_v2');
         try{localStorage.removeItem(LINK_BAK_KEY)}catch(e){}  // 修復前バックアップも消す（氏名・記録を含む）
-        /* 2026-11-28 点検: 記録の予備の写し・最後の記録者・名簿・職員の写し（氏名・記録を含む）も自動ロックの消去と同じく消す。
-           同期の時刻・未送信の行列・削除済みの番号の控えは今までどおり残す（消すと動きが変わるため） */
-        ['hbcr_v2_bak','hbcr_ls',MASTER_ROSTER_KEY,SYS_STAFF_SNAPSHOT_LOCAL_KEY].forEach(function(k){try{if(k)localStorage.removeItem(k)}catch(e){}});
+        /* 2026-11-28 点検: 記録の予備の写し・最後の記録者・名簿の写し（氏名・記録を含む）も消す。
+           職員の写し（SYS_STAFF_SNAPSHOT_LOCAL_KEY）は残す: 同期の時刻を残したまま消すと、次の起動で控えの行を取り直さず、
+           入院の印が空のまま他の端末へ配られうる（反証 2026-11-28）。同期の時刻・未送信の行列・削除済みの番号の控えも今までどおり残す */
+        ['hbcr_v2_bak','hbcr_ls',MASTER_ROSTER_KEY].forEach(function(k){try{if(k)localStorage.removeItem(k)}catch(e){}});
         _storeHalt=true;   // 消し終わるまでの間に保存が走って写しを書き戻さないように
         _idbJournalKeys().forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
         try{localStorage.removeItem(IDB_MIGRATED_KEY);localStorage.removeItem(IDB_STALE_KEY)}catch(e){}
