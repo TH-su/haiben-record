@@ -88,10 +88,10 @@ const SESSION = { 'sb-abcdefgh-auth-token': '{"access_token":"x"}' };
   }
   {
     const store = {}, cookies = [];
-    const ctx = { _hbDevCfg: true, API_KEY: 'k1', API_KEY_BAK: 'k2', API_KEY_BAK2: 'k3', API_TOKEN_KEY: 't1', API_TOKEN_KEY_BAK: 't2', API_COOKIE: 'c1', API_COOKIE_BAK: 'c2', API_TOKEN_COOKIE: 'c3', API_IDB_KEY: 'i1', API_TOKEN_IDB_KEY: 'i2',
+    const ctx = { _hbDevCfg: true, API_KEY: 'k1', API_KEY_BAK: 'k2', API_KEY_BAK2: 'k3', API_TOKEN_KEY: 't1', API_TOKEN_KEY_BAK: 't2', API_COOKIE: 'c1', API_COOKIE_BAK: 'c2', API_TOKEN_COOKIE: 'c3',
       localStorage: { setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
       sessionStorage: { setItem: (k, v) => { store['s:' + k] = v; }, removeItem: () => {} },
-      _setCookie: (...a) => cookies.push(a), _delCookie: () => {}, _idbSet: () => Promise.resolve(), _idbDel: () => {}, navigator: {}, clearApiToken: () => { store.cleared = 1; }, console };
+      _setCookie: (...a) => cookies.push(a), _delCookie: () => {}, navigator: {}, clearApiToken: () => { store.cleared = 1; }, console };
     vm.createContext(ctx);
     vm.runInContext(X.fn('saveApiUrl') + '\n' + X.fn('saveApiToken'), ctx);
     vm.runInContext('saveApiUrl(' + JSON.stringify(URL1) + ');saveApiToken(' + JSON.stringify(TOK) + ')', ctx);
