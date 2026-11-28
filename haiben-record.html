@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-ErcD963tFOp3FhnX6H66GcurrkWvrC2N9j3ZatFz2qg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-DXjyfQ3fUNWjEuueJBAg4ewg+qnepGvmLQUzTun4Q8A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -2335,47 +2335,20 @@ function _getCookie(name){
   try{var m=document.cookie.match(new RegExp('(?:^|; )'+name.replace(/[.$?*|{}()[\]\\\/+^]/g,'\\$&')+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return''}
 }
 function _delCookie(name){try{document.cookie=name+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';}catch(e){}}
-/* IndexedDB ヘルパ（非同期） */
-function _idbOpen(){
-  return new Promise(function(resolve,reject){
-    try{
-      if(!window.indexedDB)return resolve(null);
-      var req=indexedDB.open(API_IDB_NAME,1);
-      req.onupgradeneeded=function(e){var db=e.target.result;if(!db.objectStoreNames.contains(API_IDB_STORE))db.createObjectStore(API_IDB_STORE)};
-      req.onsuccess=function(e){resolve(e.target.result)};
-      req.onerror=function(){resolve(null)};
-      req.onblocked=function(){resolve(null)};
-    }catch(e){resolve(null)}
-  });
-}
-function _idbSet(key,val){
-  return _idbOpen().then(function(db){
-    if(!db)return;
-    try{
-      var tx=db.transaction([API_IDB_STORE],'readwrite');
-      tx.objectStore(API_IDB_STORE).put(val,key);
-      return new Promise(function(res){tx.oncomplete=function(){res()};tx.onerror=function(){res()};tx.onabort=function(){res()}});
-    }catch(e){}
-  });
-}
-function _idbGet(key){
-  return _idbOpen().then(function(db){
-    if(!db)return null;
-    return new Promise(function(res){
-      try{
-        var tx=db.transaction([API_IDB_STORE],'readonly');
-        var req=tx.objectStore(API_IDB_STORE).get(key);
-        req.onsuccess=function(){res(req.result||null)};
-        req.onerror=function(){res(null)};
-      }catch(e){res(null)}
-    });
-  });
-}
-function _idbDel(key){
-  return _idbOpen().then(function(db){
-    if(!db)return;
-    try{var tx=db.transaction([API_IDB_STORE],'readwrite');tx.objectStore(API_IDB_STORE).delete(key);}catch(e){}
-  });
+/* IndexedDB の控え（hbcr_api_db）は使わない（2026-11-28・代表者の決定）。
+   ★2026-10-16〜11-28 の版は、ここの開く関数が記録の保存の _idbOpen（hbcr_store）と同じ名前で、あとの定義が勝つため、
+     控えの読み書き・消去は黙って失敗し、開いた接続も閉じないまま5分ごとに増えていた（12時間で約290本）。
+     控えから戻す道は、解除した端末・ほかのタブとの食い違いで、本人の操作なしにつながり直す道を作るため入れない（反証6回の結果）。
+   ★10月までの版が書いた古い値（解除した端末の合言葉を含む）が残っているので、控えの箱ごと一度だけ消す。消せた時だけ済みにする */
+var API_IDB_DROP_KEY='hbcr_api_idb_dropped';
+function _apiIdbDropOnce(){
+  try{if(localStorage.getItem(API_IDB_DROP_KEY)==='1')return}catch(e){return}
+  try{
+    if(typeof indexedDB==='undefined'||!indexedDB)return;
+    var rq=indexedDB.deleteDatabase(API_IDB_NAME);
+    rq.onsuccess=function(){try{localStorage.setItem(API_IDB_DROP_KEY,'1')}catch(e){}};
+    rq.onerror=function(){};rq.onblocked=function(){};   // 消せない・待たされる時は、次の起動でまた試す
+  }catch(e){}
 }
 
 function saveApiUrl(url){
@@ -2387,8 +2360,6 @@ function saveApiUrl(url){
   try{sessionStorage.setItem(API_KEY,url)}catch(e){}
   _setCookie(API_COOKIE,url,365);
   _setCookie(API_COOKIE_BAK,url,365);
-  // IndexedDB（非同期だが await しない）
-  _idbSet(API_IDB_KEY,url);
   // 永続ストレージを要求（Safari/Chromeで容量逼迫時の eviction 防止）
   if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){})}
 }
@@ -2413,17 +2384,7 @@ function loadApiUrl(){
   }}
   // どこかから復元できたら他にも書き戻して再発防止
   if(u)saveApiUrl(u);
-  // 非同期で IndexedDB からの復旧も試みる（同期層が全滅していた場合の最終救済）
-  if(!u){
-    _idbGet(API_IDB_KEY).then(function(idbVal){
-      if(idbVal&&typeof idbVal==='string'){
-        saveApiUrl(idbVal);apiUrl=idbVal;
-        if($('cfgApi')&&!$('cfgApi').value)$('cfgApi').value=idbVal;
-        try{showToast('🔐 GAS URL を IndexedDB から復旧しました')}catch(e){}
-        if(typeof syncFromAPI==='function')syncFromAPI(false);
-      }
-    });
-  }
+  _apiIdbDropOnce();   // 使わなくなった控えの箱（古い値が残る）を一度だけ消す
   return u;
 }
 function clearApiUrl(){
@@ -2433,7 +2394,6 @@ function clearApiUrl(){
   try{sessionStorage.removeItem(API_KEY)}catch(e){}
   _delCookie(API_COOKIE);
   _delCookie(API_COOKIE_BAK);
-  _idbDel(API_IDB_KEY);
 }
 /* ── 同期トークンの保存／読み出し（URL と同じ多層永続化） ── */
 function saveApiToken(tk){
@@ -2444,7 +2404,6 @@ function saveApiToken(tk){
   try{localStorage.setItem(API_TOKEN_KEY_BAK,tk)}catch(e){}
   try{sessionStorage.setItem(API_TOKEN_KEY,tk)}catch(e){}
   _setCookie(API_TOKEN_COOKIE,tk,365);
-  _idbSet(API_TOKEN_IDB_KEY,tk);
 }
 /* IndexedDB からのトークン復元が終わるまで「URLを保存・接続」を押させない。
    復元が届く前に空欄で保存すると clearApiToken() が走り、IndexedDB に残った
@@ -2463,29 +2422,13 @@ function loadApiToken(){
   if(!t){try{t=sessionStorage.getItem(API_TOKEN_KEY)||''}catch(e){}}
   if(!t){t=_getCookie(API_TOKEN_COOKIE)||''}
   if(t)saveApiToken(t); // 復元できたら全層へ書き戻し
-  if(!t){
-    // ここに来た時だけ IndexedDB が最後の砦。復元完了までは保存を止める
-    _apiTokenIdbPending=true;
-    _setApiSaveEnabled(false);
-    // IDB が開かない環境（プライベートモード等）でボタンが永久に無効化されない保険
-    var _idbCap=setTimeout(function(){_apiTokenIdbPending=false;_setApiSaveEnabled(true)},5000);
-    var _done=function(){clearTimeout(_idbCap);_apiTokenIdbPending=false;_setApiSaveEnabled(true)};
-    _idbGet(API_TOKEN_IDB_KEY).then(function(v){
-      if(v&&typeof v==='string'){
-        saveApiToken(v);apiToken=v;
-        if($('cfgApiToken')&&!$('cfgApiToken').value)$('cfgApiToken').value=v;
-      }
-      _done();
-    },_done);
-  }
-  return t;
+  return t;   // IndexedDB の控えからは戻さない（2026-11-28・上の _apiIdbDropOnce の注記）
 }
 function clearApiToken(){
   try{localStorage.removeItem(API_TOKEN_KEY)}catch(e){}
   try{localStorage.removeItem(API_TOKEN_KEY_BAK)}catch(e){}
   try{sessionStorage.removeItem(API_TOKEN_KEY)}catch(e){}
   _delCookie(API_TOKEN_COOKIE);
-  _idbDel(API_TOKEN_IDB_KEY);
 }
 
 /* 定期的に URL・トークンを再保存（生存ハートビート） — 全層が同期され続けることを保証 */

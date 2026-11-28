@@ -63,7 +63,8 @@ function linkCtx({hash,field,confirmAns}){
     sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
     window:{confirm:m=>{asked.push(m);return confirmAns}},
     history:{replaceState:(a,b,u)=>{replaced=u}},
-    saveApiUrl:u=>saved.push(u),_getCookie:()=>'',_idbGet:()=>({then(){}}),
+    saveApiUrl:u=>saved.push(u),_getCookie:()=>'',_idbGet:()=>({then(){}}),_apiIdbDropOnce:()=>{},   // 2026-11-28 使わなくなった控えの箱を一度だけ消す（ここでは IndexedDB を見ない）
+    
     API_KEY:'k',API_KEY_BAK:'k2',API_KEY_BAK2:'k3',API_COOKIE:'c',API_COOKIE_BAK:'c2',API_IDB_KEY:'i',
   };
   vm.createContext(ctx);
