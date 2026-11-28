@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-UgPrx7k2CsKWDv8McuOReRwbAgf2qcdVtMZW6pu20dw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-ypi46c9b3npoxfe+QxI6+SJMMzUkXd/Gc1JfzWM2L+0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -1134,6 +1134,8 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
      切り替えの確かめ（ログインしていない端末0台）を満たすため、どの端末が済んでいないかを現場で見分けられるようにする。画面だけ・印刷しない・ログインすると消える。
      切り替えた後の帯（hbNoLogin）が出ている間は出さない -->
 <div class="hb-nologin" id="hbPreLogin" role="status" hidden>この端末はまだログインしていません。排泄ケア記録の保存先の切り替えに向けて、事務所で「端末登録の QR」を出してもらい、この端末のカメラで読んでください。<span class="hb-nologin-sub">ホーム画面のアイコンから開いている時は、カメラで読んでもこの画面には届きません。<a class="hb-nologin-a" href="../care-tools/login.html">ログインの画面</a>を開き、QR の下の8文字の「登録の番号」を入れてください。</span></div>
+<!-- 記録の無い端末の起動で、直近の窓を受け取って幕を外した後、残りの過去の記録を裏で受け取っている間の帯（hbBackfillBand_ が出し入れする・2026-11-28・文は仮置き）。画面だけ・印刷しない -->
+<div class="hb-nologin" id="hbBackfill" role="status" hidden><span id="hbBackfillMsg">過去の記録を受け取っています。記録の入力はできます。</span><span class="hb-nologin-sub">3か月の平均・帳票・過去の履歴は、受け取りが終わってからご覧ください。</span></div>
 <div class="hb-nologin" id="hbNoLogin" role="status" hidden>この端末はログインしていません。排泄ケア記録の保存先を切り替えた後は、ログインしていないと記録をサーバーへ送れません。入れた記録はこの端末に控えてあり、ログインすると送ります。メニューの『ログイン』からログインしてください。</div>
 
 <!-- 入居者マスタから本人単位で開いた時の確認バー（誰を開いているかを示す＝取り違え防止）。既定は非表示 -->
@@ -2595,7 +2597,7 @@ function _needFullSync(){
     return (Date.now()-v)>=FULL_SYNC_INTERVAL_MS;
   }catch(e){return true}
 }
-function _markFullSync(){try{localStorage.setItem(LAST_FULL_KEY,String(Date.now()))}catch(e){}}
+function _markFullSync(){try{localStorage.setItem(LAST_FULL_KEY,String(Date.now()))}catch(e){}if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(true)}   // 全部の日がそろった＝「過去の記録が欠けている」の控えも外す（2026-11-28）
 
 /* ════════ 日別の照合（2026-10-07・1日1回の全件取得の代わり） ════════
    全件取得は全記録（約1.8万件・約4.4MB）を受け取り、GAS の読み取りに最大46秒かかっていた（10/06 実測）。
@@ -2678,6 +2680,7 @@ function verifyByDigest(opts){
   _verifyBusy=true;
   _verifyPartial=!!(opts&&opts.noMark);
   _verifyP=_verifyByDigestRun(opts||{});
+  if(typeof hbBackfillBand_==='function'){try{hbBackfillBand_()}catch(e){}}   // 照合の始まり（帯の文を「受け取っています」へ）
   return _verifyP;
 }
 async function _verifyByDigestRun(opts){
@@ -2714,16 +2717,26 @@ async function _verifyByDigestRun(opts){
     /* 旧 GAS（getDaysMax を返さない版）の digest は直近200日（記録のある日）までしか返さない。それより前の日を比べると、
        手元にだけある日が毎回「違う日」になり、保持日数が1年・2年の端末で照合が終わらない。旧 GAS の時は比べる日を直近190日に絞る */
     if(!(Number.isInteger(j.getDaysMax))){var _od=new Date();_od.setDate(_od.getDate()-190);var _of=_od.getFullYear()+'-'+String(_od.getMonth()+1).padStart(2,'0')+'-'+String(_od.getDate()).padStart(2,'0');if(_of>from)from=_of}
-    var diff=_hbDigestDiff(j.days,_hbDigestLocal(from,D.records),from);
+    /* 取り直しは新しい日から（2026-11-28）。_hbDigestDiff は日付の昇順で返すので、ここでだけ逆に並べる（返り値の並びは変えない）。
+       記録の無い端末が保持日数ぶんを受け取る時に、直近の日から使えるようになる */
+    var diff=_hbDigestDiff(j.days,_hbDigestLocal(from,D.records),from).slice().reverse();
+    var _staged=false;
     for(var i=0;i<diff.length;i+=_chunk){
       if(typeof opts.progress==='function'){try{opts.progress(i,diff.length)}catch(e){}}
       var ok=await syncFromAPI(false,{quiet:true,days:diff.slice(i,i+_chunk),keepLoader:!!opts.inner,noRoster:!!opts.inner});
       if(ok!==true)return false;   // 途中で失敗＝照合済みにしない（次の起動で改めて照合する。取り込めた日は次の digest で一致する）
+      /* 段階の受け取り（起動の追いつきだけ・2026-11-28）: まだ取っていない違う日が全部「直近の窓の始まり」より前になったら、
+         呼んだ側へ1回だけ知らせる（幕を外して、残りは裏で受け取る）。窓の始まりは知らせる時点で決める（名簿・設定は今日分で届く） */
+      var _done=Math.min(i+_chunk,diff.length);
+      if(!_staged&&typeof opts.stageFrom==='function'&&typeof opts.onStage==='function'&&_done<diff.length){
+        var _sf='';try{_sf=opts.stageFrom()}catch(e){console.warn('[hbcr] 直近の窓の始まりを決められない:',e&&e.message)}
+        if(_sf&&diff[_done]<_sf){_staged=true;try{opts.onStage(_done,diff.length)}catch(e){console.warn('[hbcr] 段階の受け取りの切り替えに失敗:',e&&e.message)}}
+      }
     }
     if(!opts.noMark)_markFullSync();   // 直近14日だけの照合（_healByDigest）は全日の照合済みにしない
     if(diff.length)console.log('[hbcr] 日別の照合: 違った日',diff.length,'日を取り直しました');
     return true;
-  }finally{_verifyBusy=false;_verifyP=null}
+  }finally{_verifyBusy=false;_verifyP=null;if(typeof hbBackfillBand_==='function'){try{hbBackfillBand_()}catch(e){}}}
 }
 
 /* ════════ 追いつき（2026-10-28・全件の取得の代わり） ════════
@@ -2745,10 +2758,15 @@ var _catchUpLoaderOn=false;   // 追いつきが全画面の幕を出してい�
 function _hbUnknownAction(j,name){return !!(j&&typeof j==='object'&&j.ok===false&&typeof j.error==='string'&&j.error.indexOf('unknown action')===0&&j.error.indexOf(name)>=0)}
 function _hbTodayYmd(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function syncCatchUp(showLoader,opts){
-  if(_catchUpP)return _catchUpP;
+  if(_catchUpP){
+    /* 裏で受け取っている間に「🔄 更新」「同期」「全員を受信」を押した時は、黙って相乗りせず知らせる（相乗りの動きは変えない・2026-11-28） */
+    if(showLoader&&typeof _hbBackfill!=='undefined'&&_hbBackfill){try{showToast('過去の記録を受け取っています。終わるまでそのままお待ちください')}catch(e){}}
+    return _catchUpP;
+  }
   _catchUpP=_syncCatchUpRun(showLoader,opts||{});
   var p=_catchUpP;
-  p.then(function(){},function(){}).then(function(){if(_catchUpP===p)_catchUpP=null});
+  if(typeof hbBackfillBand_==='function'){try{hbBackfillBand_()}catch(e){}}
+  p.then(function(){},function(){}).then(function(){if(_catchUpP===p)_catchUpP=null;if(typeof hbBackfillBand_==='function'){try{hbBackfillBand_()}catch(e){}}});
   return p;
 }
 async function _syncCatchUpRun(showLoader,opts){
@@ -2761,7 +2779,10 @@ async function _syncCatchUpRun(showLoader,opts){
   }
   if(_dateHealNeeded)return await syncFromAPI(showLoader,{full:true});   // 誤日付の記録を持つかもしれない旧い端末だけ（一度きり）
   /* 接続先を保存した直後: 前の接続先の照合済みの印は外す（失敗して前の基準が残っても、次の起動で新しい接続先と照合する） */
-  if(opts.reset){try{localStorage.removeItem(LAST_FULL_KEY)}catch(e){}}
+  if(opts.reset){try{localStorage.removeItem(LAST_FULL_KEY)}catch(e){}if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(false)}
+  /* opts.stage（2026-11-28）＝起動の追いつきだけ。直近の窓が入った時点で幕を外し、残りは裏で受け取る（手動の更新・接続先の保存は最後まで幕） */
+  var _stg=!!(opts.stage&&showLoader),_lifted=false;
+  if(_stg)_hbStageLifted=false;
   if(showLoader){ldShow('サーバーから受け取っています...');_catchUpLoaderOn=true}
   try{
     var sj=null,ok;
@@ -2780,12 +2801,132 @@ async function _syncCatchUpRun(showLoader,opts){
       if(ok!==true)return false;
     }
     var v=await verifyByDigest({setCursor:noCursor,inner:true,progress:showLoader?function(i,n){
+      if(_lifted){hbBackfillSet_(i,n);return}   // 幕を外した後は幕を出さず、帯の日数だけ進める
       ldShow('サーバーから受け取っています（'+i+'/'+n+'日）...');
-    }:null});
+    }:null,
+      stageFrom:_stg?hbStageFrom_:null,
+      onStage:_stg?function(done,n){
+        _lifted=true;_hbStageLifted=true;
+        _hbBackfill={done:done,total:n,from:hbStageFrom_()};
+        _catchUpLoaderOn=false;ldHide();
+        hbBackfillBand_();
+        hbStageRender_();
+        try{if(typeof syncMasterRoster==='function')syncMasterRoster()}catch(e){console.warn('[hbcr] 段階の受け取りの名簿の同期:',e&&e.message)}   // 名簿を最後まで待たせない（最後の1回は今のまま）
+      }:null});
     if(v!==true)return false;
     if(typeof syncMasterRoster==='function')syncMasterRoster();   // 途中の回では省いた名簿の同期を最後に1回
     return true;
-  }finally{if(showLoader){_catchUpLoaderOn=false;ldHide()}}
+  }finally{
+    if(showLoader&&!_lifted){_catchUpLoaderOn=false;ldHide()}   // 幕を外した後は閉じない（ほかの処理が出した幕を消さない）
+    if(_lifted){_hbBackfill=null;try{hbBackfillBand_()}catch(e){console.warn('[hbcr] 受け取り中の帯を消せない:',e&&e.message)}}   // 成功・失敗・例外のどれでも帯と印を片づける
+  }
+}
+/* ════════ 段階の受け取り（2026-11-28・記録の無い端末の起動だけ） ════════
+   直す前は、記録の無い端末（自動ロックの消去の直後・初回）の起動で、保持日数（既定180日）ぶんを全部受け取り終えるまで
+   全画面の幕で待たせていた。直近の窓（W日）が入った時点で幕を外し、残りは裏で受け取る。
+   W＝max(14, 2×危険の日数+1)。危険の日数は全体の設定と入居者ごとの上書きの大きい方（上限60日）。
+   窓の中に排便1回分が無い方は、超過の日数が W 日を超える＝赤（危険）の判定は正しい。ただし日数の文は「受け取り中」にする（lastR・fmtEl）。
+   受け取っている間の印 _hbBackfill（{done,total,from}）はメモリだけに持ち、端末に保存しない */
+var _hbBackfill=null, _hbStageLifted=false;
+/* 過去の記録がまだ欠けているか（反証レビュー 2026-11-28）。端末に残る状態から決める＝読み込み直し・タブの破棄の後も守りが続く。
+   接続先があり、全日の照合済みの印（LAST_FULL_KEY）が無い間は「部分」。印が24時間より古いだけの端末は部分にしない
+   （全日を一度そろえた端末の日々の照合は、変わった日だけの取り直しのため）。接続先の無い端末（オフライン運用）は部分にしない。
+   lastR は描画のたびに何度も呼ばれるので、印の有無はメモリに控える（_hbFullMarked: null＝まだ読んでいない）。
+   控えは _markFullSync で true、LAST_FULL_KEY を消す所（autoLockWipe・_idbForceFullSync・追いつきの reset）で false にする */
+var _hbFullMarked=null, _hbConnStored=false;
+function hbFullMarkInit_(){
+  try{_hbFullMarked=Number(localStorage.getItem(LAST_FULL_KEY)||0)>0}catch(e){_hbFullMarked=true}   // 読めない端末は部分にしない（守りが永久に外れなくなるため・仮置き）
+  try{_hbConnStored=(typeof _hasApiUrlStored==='function')&&_hasApiUrlStored()}catch(e){_hbConnStored=false}   // 起動の初めの描画（接続先を読む前）でも接続先のある端末と分かるように
+  return _hbFullMarked;
+}
+function hbFullMarkSet_(v){_hbFullMarked=!!v;try{hbBackfillBand_()}catch(e){}}
+function hbBackfillOn_(){return !!_hbBackfill}
+function hbHistPartial_(){
+  if(_hbBackfill)return true;
+  if(_hbFullMarked===null)hbFullMarkInit_();
+  if(!((typeof apiUrl==='string'&&apiUrl)||_hbConnStored))return false;
+  return _hbFullMarked===false;
+}
+/* 受け取りが動いているか（追いつき・照合の途中） */
+function hbHistRunning_(){return !!_hbBackfill||(typeof _catchUpP!=='undefined'&&!!_catchUpP)||(typeof _verifyBusy!=='undefined'&&!!_verifyBusy)}
+function hbStageW_(){
+  var dd=Number(D&&D.cfg&&D.cfg.stoolDangerD);if(!(dd>0))dd=3;
+  try{(D.residents||[]).forEach(function(r){var v=Number(r&&r.cfg&&r.cfg.stoolDangerD);if(v>dd)dd=v})}catch(e){}
+  if(dd>60)dd=60;
+  return Math.max(14,2*Math.ceil(dd)+1);
+}
+function hbStageFrom_(){
+  var d=new Date();d.setDate(d.getDate()-hbStageW_());
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function hbBackfillSet_(i,n){if(!_hbBackfill)return;_hbBackfill.done=i;_hbBackfill.total=n;hbBackfillBand_()}
+/* 帯の出し入れはここ1か所（追いつき・照合の始まりと終わり・_markFullSync・控えを false にする所から呼ぶ）。
+   過去の記録が欠けている間は出し続け、動いている間と止まっている間で文を変える（文は仮置き） */
+function hbBackfillBand_(){
+  var b=(typeof document!=='undefined')?document.getElementById('hbBackfill'):null;if(!b)return;
+  var on=hbHistPartial_(),was=!b.hidden;
+  if(on){
+    var m=document.getElementById('hbBackfillMsg');
+    if(m)m.textContent=hbHistRunning_()
+      ?'過去の記録を受け取っています'+(_hbBackfill?'（'+_hbBackfill.done+'/'+_hbBackfill.total+'日）':'')+'。記録の入力はできます。'
+      :'過去の記録の一部をまだ受け取れていません。記録の入力はできます。「🔄 更新」を押すと受け取り直します。';
+  }
+  b.hidden=!on;
+  if(on!==was){try{layoutStickyTops();refitBoxes()}catch(e){}}   // 帯の出入りで表の位置が変わる＝貼り付く位置と表の高さを測り直す
+}
+/* 幕を外した時の描き直し（_initRest の完了の時と同じもの。例外は握って続ける） */
+function hbStageRender_(){
+  try{buildResSel()}catch(e){console.warn('[hbcr] 段階の受け取りの描き直し（入力）:',e&&e.message)}
+  try{renderCfg()}catch(e){console.warn('[hbcr] 段階の受け取りの描き直し（設定）:',e&&e.message)}
+  try{
+    var sc=document.querySelector('.scr.on');
+    if(sc&&sc.id==='sc-board')renderBoard();
+    if(sc&&sc.id==='sc-tl')renderTL();
+  }catch(e){console.warn('[hbcr] 段階の受け取りの描き直し（一覧・時系列）:',e&&e.message)}
+  try{if(hbMasterPending)hbApplyMasterIdParam(true)}catch(e){console.warn('[hbcr] 段階の受け取りの描き直し（本人単位リンク）:',e&&e.message)}
+}
+/* 段階で受け取った追いつきの終わりの描き直し（起動と、管理者が配った接続先の時）。lifted＝先に幕を外した回 */
+function hbCatchUpDoneRender_(lifted){
+  var sc=document.querySelector('.scr.on');
+  buildResSel();
+  if(!(lifted&&sc&&sc.id==='sc-cfg'))renderCfg();   // 先に幕を外した回は、設定の画面で入れている途中の値を書き戻さない（仮置き）
+  if(sc&&sc.id==='sc-board')renderBoard();
+  if(sc&&sc.id==='sc-tl'){if(lifted)tlRenderKeepScroll();else renderTL()}   // 先に幕を外した回は横の送り位置を保つ
+}
+/* 先に幕を外した後に途中で切れた時の描き直し（日数は「受け取り中」の守りのまま） */
+function hbCatchUpFailRender_(){
+  try{buildResSel();var sc0=document.querySelector('.scr.on');if(sc0&&sc0.id==='sc-board')renderBoard();if(sc0&&sc0.id==='sc-tl')tlRenderKeepScroll()}catch(e){console.warn('[hbcr] 途中で切れた後の描き直し:',e&&e.message)}
+}
+/* 深い履歴が要る入口（帳票・CSV）の止め。受け取り中なら知らせて true を返す */
+function hbBackfillDeny_(){
+  if(!hbHistPartial_())return false;
+  try{showToast(hbHistRunning_()?'⚠️ 過去の記録を受け取っています。終わってからもう一度お試しください':'⚠️ 過去の記録の一部をまだ受け取れていません。「🔄 更新」を押して受け取ってから、もう一度お試しください','err')}catch(e){}
+  return true;
+}
+/* 接続先の保存・データ復元・全データ削除・重複のまとめの止め。裏で受け取っている間（_hbBackfill）だけ。止まっている間は止めない（接続先を直せなくならないように） */
+function hbBackfillBusyDeny_(){
+  if(!hbBackfillOn_())return false;
+  try{showToast('⚠️ 過去の記録を受け取っています。終わってからもう一度お試しください','err')}catch(e){}
+  return true;
+}
+/* 受け取り中に、窓の中の排便の記録だけで「最後の排便1回分」を決めてよいか（純関数・2026-11-28）。
+   stoolResetSeries は少量の連なり（48時間以内の3回目で1回分）を頭から持ち越すため、窓の前の記録が無いと
+   「どの少量が3回目か」がずれ、最後の1回分が実際より新しく出る（＝軽く見える）ことがある。
+   中等量・多量（少量でない記録）か、前の排便の記録から48時間を超えて空いた少量は、全部の記録がそろった時と同じ所から数え直す点（錨）になる。
+   錨より後のまとめは全部の記録の時と同じなので、最後の1回分が錨と同じか後ならそのまま使える。そうでなければ false（受け取り中にする） */
+function hbStoolAnchored_(arr,ser){
+  if(!arr||!arr.length||!ser||!ser.length)return false;
+  var last=ser[ser.length-1],anchor=-1;
+  for(var i=0;i<arr.length;i++){
+    var r=arr[i];
+    if(r.stoolAmt!=='少量'){anchor=i;break}
+    if(i>0&&r.datetime&&arr[i-1].datetime){
+      var g=(new Date(r.datetime)-new Date(arr[i-1].datetime))/3600000;
+      if(g>STOOL_SMALL_WIN_H){anchor=i;break}
+    }
+  }
+  if(anchor<0)return false;
+  return arr.indexOf(last)>=anchor;
 }
 /* 日付TZ修正（2026-06-15・サーバー側で date を JST yyyy-MM-dd に正規化）に伴う一度きりの回復。
    旧サーバーは date を1日前で返していたため、端末ローカルに誤日付で取り込まれた記録が残る。
@@ -4075,6 +4216,14 @@ var _idbJournalOwnKey=IDB_JOURNAL_KEY+':'+_idbTabId;
 var _storeHalt=false;
 var IDB_JOURNAL_MAX=500;   // 離脱時の控えに載せる記録の上限（件）      // 全データ削除の途中・ほかの画面がデータベースを消した後＝もう書かない
 var IDB_OPEN_TIMEOUT_MS=3000, IDB_READ_TIMEOUT_MS=8000;
+/* 移し替え済みで localStorage に写しが無い端末（2026-11-28）: ここで諦めると全件の取り直し（記録の無い端末の起動＝長い待ち）になるため、
+   開く待ちと読む待ちを長くする。IndexedDB の中身は無事でも、開くのが遅いだけで捨てて取り直していた */
+var IDB_OPEN_TIMEOUT_LONG_MS=15000, IDB_READ_TIMEOUT_LONG_MS=20000;
+function _idbWaitMs(){
+  var mig=false,hasLs=false;
+  try{mig=localStorage.getItem(IDB_MIGRATED_KEY)==='1';hasLs=localStorage.getItem('hbcr_v2')!=null}catch(e){}
+  return (mig&&!hasLs)?{open:IDB_OPEN_TIMEOUT_LONG_MS,read:IDB_READ_TIMEOUT_LONG_MS}:{open:IDB_OPEN_TIMEOUT_MS,read:IDB_READ_TIMEOUT_MS};
+}
 var _idb=null, _idbMode=false, _idbMigrating=false, _idbMigratedAt=null;
 var _idbPersisted={};        // String(id) → {key:元の id, j:最後に書いた記録の JSON}
 var _idbMetaJson=null;       // 最後に書いた meta（records 以外）の JSON
@@ -4086,7 +4235,7 @@ function _storeOnClosedByOther(){
   _storeHalt=true;_idb=null;_idbMode=false;
   try{showToast('⚠️ ほかの画面で端末のデータが消されました。画面を読み込み直してください')}catch(e){}
 }
-function _idbOpen(){
+function _idbOpen(ms){
   return new Promise(function(res){
     var done=false;function fin(v){if(done){if(v)try{v.close()}catch(e){}return}done=true;res(v)}
     try{
@@ -4098,12 +4247,12 @@ function _idbOpen(){
       rq.onsuccess=function(){var db=rq.result;db.onversionchange=function(){try{db.close()}catch(e){}if(_idb===db)_storeOnClosedByOther()};fin(db)};
       rq.onerror=function(){fin(null)};
     }catch(e){fin(null)}
-    setTimeout(function(){fin(null)},IDB_OPEN_TIMEOUT_MS);
+    setTimeout(function(){fin(null)},(ms>0)?ms:IDB_OPEN_TIMEOUT_MS);   // ms は起動の読み込み（_storeLoad）だけが渡す。ほかは今までの3秒
   });
 }
-function _idbReadAll(db){
+function _idbReadAll(db,ms){
   return new Promise(function(res,rej){
-    var to=setTimeout(function(){rej(new Error('IndexedDB の読み込みが時間内に終わりません'))},IDB_READ_TIMEOUT_MS);
+    var to=setTimeout(function(){rej(new Error('IndexedDB の読み込みが時間内に終わりません'))},(ms>0)?ms:IDB_READ_TIMEOUT_MS);
     try{
       var tx=db.transaction([IDB_REC,IDB_META],'readonly'),out={meta:null,records:[]};
       var r1=tx.objectStore(IDB_META).get('state');r1.onsuccess=function(){out.meta=r1.result||null};
@@ -4287,6 +4436,7 @@ function _idbMigrate(){
    次に IndexedDB を読めた時も、その間の変化を取りこぼさないよう全件を取り直す（IDB_STALE_KEY） */
 function _idbForceFullSync(){
   try{localStorage.removeItem(LAST_SYNC_KEY);localStorage.removeItem(LAST_FULL_KEY)}catch(e){}
+  if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(false);
 }
 function _storeLoad(){
   var loaded=false;
@@ -4305,10 +4455,11 @@ function _storeLoad(){
     }
     load();
   }
-  return _idbOpen().then(function(db){
+  var _w=_idbWaitMs();
+  return _idbOpen(_w.open).then(function(db){
     if(!db){legacy();return}
     _idb=db;
-    return _idbReadAll(db).then(function(out){
+    return _idbReadAll(db,_w.read).then(function(out){
       if(out.meta&&out.meta.migratedAt){
         _idbMode=true;_idbMigratedAt=out.meta.migratedAt;
         _idbMetaSavedAt=Number(out.meta.savedAt)||0;
@@ -5559,7 +5710,7 @@ function _freezeIfHosp(rid){
   }
   return now;
 }
-function fmtEl(h){if(h===null)return'未記録';if(h<1)return Math.round(h*60)+'分前';
+function fmtEl(h){if(h===null)return(typeof hbHistPartial_==='function'&&hbHistPartial_())?'受け取り中':'未記録';if(h<1)return Math.round(h*60)+'分前';
   const d=Math.floor(h/24),hr=Math.floor(h%24),mn=Math.round((h%1)*60);
   if(d===0)return hr+'時間'+(mn>0?mn+'分':'')+'前';return d+'日'+(hr>0?hr+'時間':'')+'前'}
 function resCfg(rid){var r=rid?D.residents.find(function(x){return x.id===rid}):null;var c=(r&&r.cfg)?r.cfg:{};
@@ -5604,6 +5755,8 @@ function lastR(rid,t){
   // arr は recsByRes（datetime 昇順済みインデックス）から順序を保って抽出済みのため
   // 再ソート不要（重複ソートを排除し描画コストを削減）。
   var ser=stoolResetSeries(arr);
+  /* 過去の記録を受け取っている間（2026-11-28）は、窓の中の記録だけで決められない時に null（＝赤・「受け取り中」）。軽く見せない側に倒す */
+  if(typeof hbHistPartial_==='function'&&hbHistPartial_()&&ser.length&&!hbStoolAnchored_(arr,ser))return null;
   return ser.length?ser[ser.length-1]:null;
 }
 /* 記録が途切れた期間とみなす、排尿記録の空白の長さ（時間）。
@@ -5923,7 +6076,7 @@ function renderResTiles(list){
       var cls=bc==='eb-ng'?'rt-ng':bc==='eb-w'?'rt-w':'rt-ok';
       /* 日数は時系列の「便-N」と同じ暦の日の差（今日の日付 − 最後の排便1回分の日付）で出す（2026-10-19）。
          以前は経過時間÷24の切り捨てで、前日の夜の排便が「便0日」になり時系列より短く出ていた。色（黄・赤）は従来どおり経過時間としきい値で決める */
-      var lbl=!ls?'便 未記録':'便'+Math.max(0,dayDiff(today(),String(ls.date||ls.datetime||'').slice(0,10)))+'日';
+      var lbl=!ls?((typeof hbHistPartial_==='function'&&hbHistPartial_())?'便 受け取り中':'便 未記録'):'便'+Math.max(0,dayDiff(today(),String(ls.date||ls.datetime||'').slice(0,10)))+'日';
       if(bc==='eb-ng')lbl='⚠ '+lbl;
       var _tg=hbDcTag(r);if(_tg){lbl=_tg;cls='rt-dc'}   // デイだけの方・施設では対象外の方は便の日数を出さない（記録が一部の日だけ＝誤る・§9.9）
       return '<button type="button" class="res-tile" data-rid="'+escapeHtmlText(r.id)+'">'+
@@ -6376,10 +6529,10 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
     return'<tr class="'+rc+'"'+(rowStyle?' style="'+rowStyle+'"':'')+'>'+
       '<td><strong>'+escapeHtmlText(re.room)+'</strong></td>'+
       '<td style="text-align:start;white-space:nowrap"><span style="cursor:pointer;color:var(--pri);text-decoration:underline" data-hist="'+escapeHtmlText(re.id)+'">'+escapeHtmlText(re.name)+'</span>'+hospMarker+'</td>'+
-      '<td style="white-space:nowrap">'+(lu?'<b>'+escapeHtmlText(fmtLast(lu,date))+'</b>':'<span class="nr">未記録</span>')+'</td>'+
+      '<td style="white-space:nowrap">'+(lu?'<b>'+escapeHtmlText(fmtLast(lu,date))+'</b>':'<span class="nr">'+((typeof hbHistPartial_==='function'&&hbHistPartial_())?'受け取り中':'未記録')+'</span>')+'</td>'+
       '<td>'+(dcOnly?'<span class="dc-only">'+escapeHtmlText(dcTag)+'</span>':'<span class="eb '+ub+'">'+fmtEl(uh)+'</span>'+uOffHtml)+'</td>'+
       '<td>'+du.length+'回'+(tU>0?'<div style="font-size: 0.625rem;color:var(--u)">'+tU+'ml</div>':'')+(tU===0&&du.some(r=>typeof r.urineAmt==='string'&&r.urineAmt)?'<div style="font-size: 0.625rem;color:var(--u)">'+escapeHtmlText(du.filter(r=>typeof r.urineAmt==='string'&&r.urineAmt).map(r=>r.urineAmt).join('・'))+'</div>':'')+'</td>'+
-      '<td style="white-space:nowrap">'+(ls?'<b>'+escapeHtmlText(fmtLast(ls,date))+'</b>':'<span class="nr">未記録</span>')+'</td>'+
+      '<td style="white-space:nowrap">'+(ls?'<b>'+escapeHtmlText(fmtLast(ls,date))+'</b>':'<span class="nr">'+((typeof hbHistPartial_==='function'&&hbHistPartial_())?'受け取り中':'未記録')+'</span>')+'</td>'+
       '<td>'+(dcOnly?'<span class="dc-only">'+escapeHtmlText(dcTag)+'</span>':'<span class="eb '+sb+'">'+fmtEl(sh)+'</span>'+sOffHtml)+'</td>'+
       '<td>'+ds.length+'回</td>'+
       '<td style="white-space:nowrap">'+(lCons?'<span class="tg tg-s">'+escapeHtmlText(lCons)+'</span>':'')+(lSA?' <span style="font-size: 0.6875rem">'+escapeHtmlText(lSA)+'</span>':'')+'</td>'+
@@ -7160,12 +7313,13 @@ function renderTL(){const date=$('tlDate').value||today();
       return def;
     }
     var pillBase='display:inline-block;font-size: 0.625rem;padding:1px 5px;border-radius:10px;white-space:nowrap;';
+    var _tlBf=(typeof hbHistPartial_==='function'&&hbHistPartial_());
     var uPill=(lu&&uDiff!==null&&uDiff<0)
       ?'<span style="'+pillBase+tlOffStyle(ub_tl,'color:#1565c0;background:#e3f2fd;border:1px solid #90caf9')+'" title="最終排尿: '+escapeHtmlText(fmtMD(lu.date))+' '+escapeHtmlText(lu.time)+'">尿'+fmtDayOff(uDiff)+'</span>'
-      :'';
+      :(!lu&&_tlBf?'<span style="'+pillBase+tlOffStyle('eb-ng','')+'" title="過去の記録を受け取っています">尿 受け取り中</span>':'');   // 受け取り中に窓の中の記録が無い方は札を消さない（問題なしに見せない・2026-11-28）
     var sPill=(ls&&sDiff!==null&&sDiff<0)
       ?'<span style="'+pillBase+tlOffStyle(sb_tl,'color:#4e342e;background:#efebe9;border:1px solid #bcaaa4')+'" title="最終排便: '+escapeHtmlText(fmtMD(ls.date))+' '+escapeHtmlText(ls.time)+'">便'+fmtDayOff(sDiff)+'</span>'
-      :'';
+      :(!ls&&_tlBf?'<span style="'+pillBase+tlOffStyle('eb-ng','')+'" title="過去の記録を受け取っています">便 受け取り中</span>':'');
     var offHtml=(uPill||sPill)
       ?'<div style="display:flex;align-items:center;gap:4px;margin-top:2px">'+uPill+'<span style="margin-left:auto">'+sPill+'</span></div>'
       :'';
@@ -7622,7 +7776,11 @@ function showHist(rid){const res=D.residents.find(r=>r.id===rid);if(!res)return;
   /* デイだけの方（§9.9）はデイの日の記録だけ＝排便のカレンダーの色・平均間隔・下剤の反応の判定が誤るので出さず、その旨を1行出す（反証 中5） */
   var _dTag=(typeof hbDcTag==='function')?hbDcTag(res):'',_dOnly=!!_dTag;
   var _dOnlyNote='<div class="dc-only-note"><span class="dc-only">'+escapeHtmlText(_dTag)+'</span> '+(_dTag==='デイのみ'?'デイ せせらぎの日の記録だけです。':'施設では排泄の記録の対象外の方です。')+'排便のカレンダーの色・平均間隔・下剤の反応の判定は出しません。</div>';
-  if($('mHistExtra')){try{$('mHistExtra').innerHTML=_dOnly?(padSetHistHtml(rid)+guideRateHtml(rid)+padUseHtml(rid)):(padSetHistHtml(rid)+stoolCalHtml(rid)+laxHistHtml(rid)+guideRateHtml(rid)+padUseHtml(rid))}catch(e){console.error('[hbcr] 排便カレンダーの作成に失敗:',e);$('mHistExtra').innerHTML=''}}
+  /* 過去の記録を受け取っている間（2026-11-28）は、窓より前の日を見る表示（排便カレンダー・下剤と反応・誘導の割合・交換の枚数）を出さず、その旨を1行出す */
+  var _bfOn=(typeof hbHistPartial_==='function'&&hbHistPartial_());
+  var _bfNote='<div class="dc-only-note hb-bf-note" role="status">過去の記録を受け取っています。ここに出る記録は直近の分だけです。排便のカレンダー・下剤と反応・平均の間隔は、受け取りが終わってからもう一度開いてください。</div>';
+  if($('mHistExtra')&&_bfOn){try{$('mHistExtra').innerHTML=_bfNote+padSetHistHtml(rid)}catch(e){console.error('[hbcr] 履歴の注記の作成に失敗:',e);$('mHistExtra').innerHTML=_bfNote}}
+  else if($('mHistExtra')){try{$('mHistExtra').innerHTML=_dOnly?(padSetHistHtml(rid)+guideRateHtml(rid)+padUseHtml(rid)):(padSetHistHtml(rid)+stoolCalHtml(rid)+laxHistHtml(rid)+guideRateHtml(rid)+padUseHtml(rid))}catch(e){console.error('[hbcr] 排便カレンダーの作成に失敗:',e);$('mHistExtra').innerHTML=''}}
   if($('mHistInput'))$('mHistInput').style.display=(res.active===false)?'none':'';
   if($('mHistLax'))$('mHistLax').style.display=(res.active===false)?'none':'';
   $('mHistT').textContent='📋 '+res.name+'（'+res.room+'号室）— 排泄履歴';
@@ -7630,6 +7788,7 @@ function showHist(rid){const res=D.residents.find(r=>r.id===rid);if(!res)return;
   // 値は太字・意味色、ラベルは通常の文字色（色は補助。ラベル文字だけでも読み分けられる）
   var _sb=$('mHistStats');
   if(_sb&&_dOnly){_sb.innerHTML=_dOnlyNote}
+  else if(_sb&&_bfOn){_sb.innerHTML='<div class="dc-only-note hb-bf-note">過去の記録を受け取り中です</div>'}   // 3か月の平均は、そろうまで数字を出さない（2026-11-28）
   else if(_sb){
     var _st=intervalStats(rid);
     var _ivHtml=function(label,color,o){
@@ -9449,6 +9608,7 @@ async function hbDupArchiveRecs(){
 var _hbDupBusy=false;
 async function hbDupMerge(key){
   if(hbFieldDeny()||_hbDupBusy)return;
+  if(typeof hbBackfillBusyDeny_==='function'&&hbBackfillBusyDeny_())return;
   if(typeof apiUrl!=='string'||!apiUrl){showToast('⚠️ 接続先が無い端末ではまとめられません');return}
   var g=hbDupGroups(D.residents,D.records,_resSrvIds).find(function(x){return x.key===key});
   if(!g){renderCfg();return}
@@ -9557,7 +9717,7 @@ function saveRes(){if(hbFieldDeny())return;const nm=$('mRN').value.trim(),rm=$('
   $('mRes').classList.remove('on');editResId=null;renderCfg();buildResSel();showToast('✅ 保存しました')}
 
 /* ═══════════ EXPORT / IMPORT ═══════════ */
-function expCSV(){if(hbFieldDeny())return;const BOM='\uFEFF';
+function expCSV(){if(hbFieldDeny())return;if(typeof hbBackfillDeny_==='function'&&hbBackfillDeny_())return;const BOM='\uFEFF';
   const hdr=['日付','時刻','居室','氏名','種別','排尿量','尿の色','便の性状','排便量','便の色','水分(cc)','備考','記録者','交換したもの'];
   const rows=D.records.filter(isUserRec).map(r=>{const res=D.residents.find(x=>x.id===r.residentId);
     const tl={urine:'排尿',stool:'排便',both:'両方',laxative:'下剤',none:'誘導',water:'水分のみ'}[r.type]||r.type;
@@ -9974,6 +10134,7 @@ function rpPadMonth(){
 
 /* ── 描画・印刷・CSV ─────────────────────────────────────────── */
 function rpBuildSheet(){
+  if(typeof hbBackfillDeny_==='function'&&hbBackfillDeny_())return;   // 過去の記録を受け取っている間は帳票を作らない（空欄を「排泄なし」と読み違えないよう・2026-11-28）
   var box=$('rpSheet');if(!box)return;
   var html='';
   try{
@@ -10044,6 +10205,7 @@ function rpPrintSetup(){
   _rpPrintStyle=st;
 }
 function rpPrint(){
+  if(typeof hbBackfillDeny_==='function'&&hbBackfillDeny_())return;
   var box=$('rpSheet');
   if(!box||!box.querySelector('.rp-pg')){
     showToast('⚠️ 先に「📄 画面に出す」を押してください','err');return;
@@ -10056,6 +10218,7 @@ function rpPrint(){
 /* 帳票の条件でCSVを出す。既存の expCSV（全期間・全員）は残したまま、こちらは
    期間・対象を絞り、作成日時・最終修正日時の列を足す。 */
 function rpCsv(){
+  if(typeof hbBackfillDeny_==='function'&&hbBackfillDeny_())return;
   const BOM='\uFEFF';   /* Excel が UTF-8 と判別できるよう先頭に付ける（既存 expCSV と同じ） */
   var dates=null,label='';
   if(RP_VIEW==='floor'){var d=$('rpDate').value;dates=d?[d]:null;label=d||''}
@@ -11158,9 +11321,9 @@ function _initRest(){
     if(sc&&sc.classList.contains('on')&&!document.body.classList.contains('rp-printing'))rpPrintSetup();
   });
   window.addEventListener('afterprint',rpPrintCleanup);
-  $('btnImport').addEventListener('click',function(){if(hbFieldDeny())return;$('impFile').click()});
+  $('btnImport').addEventListener('click',function(){if(hbFieldDeny())return;if(typeof hbBackfillBusyDeny_==='function'&&hbBackfillBusyDeny_())return;$('impFile').click()});
   $('impFile').addEventListener('change',impJSON);
-  $('btnClear').addEventListener('click',function(){if(hbFieldDeny())return;
+  $('btnClear').addEventListener('click',function(){if(hbFieldDeny())return;if(typeof hbBackfillBusyDeny_==='function'&&hbBackfillBusyDeny_())return;
     customConfirm('全データを削除しますか？\nこの操作は取り消せません。').then(function(ok){
       if(!ok)return;
       customConfirm('本当に削除してよいですか？（2回目の確認）').then(function(ok2){
@@ -11231,6 +11394,7 @@ function _initRest(){
   // ── Google Sheets API 連携 ──
   apiUrl=loadApiUrl();
   apiToken=loadApiToken();
+  try{hbFullMarkInit_();hbBackfillBand_()}catch(e){console.warn('[hbcr] 過去の記録の欠けの確かめ:',e&&e.message)}   // 最初の描画より前に、全日の照合済みの印を控える（2026-11-28）
   if($('cfgApi'))$('cfgApi').value=apiUrl;
   if($('cfgApiToken'))$('cfgApiToken').value=apiToken;
 
@@ -11268,7 +11432,10 @@ function _initRest(){
     var _wantVerify=_needFullSync();
     var _byDigest=_wantVerify&&!_startupBlock&&_getLastSyncTs()>0&&!_dateHealNeeded;
     /* 2026-10-28: 記録や基準の無い端末も全件を取らず、追いつき（syncCatchUp）で受け取る（旧 GAS の時は追いつきの中で全件に戻る） */
-    (_wantVerify&&!_byDigest?syncCatchUp(_startupBlock):syncFromAPI(_startupBlock,{})).then(ok=>{
+    /* 記録の無い端末は段階で受け取る（stage・2026-11-28）: 直近の窓が入ったら幕を外し、残りは裏で受け取る */
+    (_wantVerify&&!_byDigest?syncCatchUp(_startupBlock,{stage:true}):syncFromAPI(_startupBlock,{})).then(ok=>{
+      var _lifted0=_startupBlock&&_hbStageLifted;   // 先に幕を外した回（入力・設定・時系列を職員が触っているかもしれない）
+      if(!ok&&_lifted0)hbCatchUpFailRender_();   // 先に幕を外した後に途中で切れた: 一覧・時系列を描き直す（日数は「受け取り中」の守りのまま・帯は止まっている文）
       if(!ok&&_startupBlock)showToast('⚠️ サーバーから記録を受け取れませんでした。接続を確かめて「🔄 更新」を押してください');
       if(ok&&_byDigest){
         verifyByDigest().then(function(v){
@@ -11280,10 +11447,7 @@ function _initRest(){
         });
       }
       if(ok){
-        buildResSel();renderCfg();
-        var sc=document.querySelector('.scr.on');
-        if(sc&&sc.id==='sc-board')renderBoard();
-        if(sc&&sc.id==='sc-tl')renderTL();
+        hbCatchUpDoneRender_(_lifted0);
         /* 名簿がサーバ同期で初めて揃う端末では、起動時点では該当者が見つからない。
            ★初回に見つからなかった場合だけ、しかも職員がまだ入居者を選んでいない場合だけ再試行する。
              無条件に再適用すると、入力途中の選択を差し替えて別人の記録にしてしまう。 */
@@ -11335,15 +11499,15 @@ function _initRest(){
     _hbDevCfg=true;apiToken=tk;apiUrl=url;
     if(Array.isArray(D.residents)&&D.residents.some(function(r){return r&&r._seed})){D.residents=D.residents.filter(function(r){return !r._seed});save()}
     apiSetStatus('sy');
-    syncCatchUp(true,{reset:true}).then(ok=>{
+    /* 手元に利用者の記録が1件も無い時だけ段階で受け取る（反証レビュー 2026-11-28）。reset の動き（前の接続先の基準を使わない）は変えない */
+    var _noRec=!(Array.isArray(D.records)&&D.records.some(function(r){return isUserRec(r)}));
+    syncCatchUp(true,{reset:true,stage:_noRec}).then(ok=>{
+      var _lifted1=_noRec&&_hbStageLifted;
       if(ok){
-        buildResSel();renderCfg();
-        var sc=document.querySelector('.scr.on');
-        if(sc&&sc.id==='sc-board')renderBoard();
-        if(sc&&sc.id==='sc-tl')renderTL();
+        hbCatchUpDoneRender_(_lifted1);
         showToast('✅ 管理者が配った接続先で同期しました')
       }
-      else showToast('⚠️ サーバーから記録を受け取れませんでした。「🔄 更新」を押してください')});
+      else{if(_lifted1)hbCatchUpFailRender_();showToast('⚠️ サーバーから記録を受け取れませんでした。「🔄 更新」を押してください')}});
   }
   if(!apiUrl){
     hbDevCfgLoad_().then(function(c){
@@ -11352,7 +11516,7 @@ function _initRest(){
     });
   }
 
-  $('btnApiSave').addEventListener('click',function(){if(hbFieldDeny())return;
+  $('btnApiSave').addEventListener('click',function(){if(hbFieldDeny())return;if(typeof hbBackfillBusyDeny_==='function'&&hbBackfillBusyDeny_())return;   // 受け取り中に接続先を替えると、残りの日を新しい接続先から混ぜて受け取るため止める（2026-11-28）
     const url=$('cfgApi').value.trim();
     if(!url){showToast('⚠️ URLを入力してください');return}
     if(!url.startsWith('https://script.google.com/')){showToast('⚠️ GASのURLを確認してください');return}
@@ -11472,6 +11636,9 @@ function autoLockSafe(){
       }
     }
     if(typeof _idbMigrating!=='undefined'&&_idbMigrating)return false;   // IndexedDB への移し替えの途中
+    /* 過去の記録を裏で受け取っている途中・追いつきの途中（2026-11-28）。途中で消すと、次の再開でまた全部を受け取り直すため */
+    if(typeof _hbBackfill!=='undefined'&&_hbBackfill)return false;
+    if(typeof _catchUpP!=='undefined'&&_catchUpP)return false;
     if(!_getLastSyncTs())return false;             // 同期実績が無い
     return true;
   }catch(e){return false}
@@ -11495,6 +11662,7 @@ function autoLockWipe(){
    MASTER_ROSTER_KEY,SYS_STAFF_SNAPSHOT_LOCAL_KEY,LAST_SYNC_KEY,LAST_FULL_KEY,WQ_KEY,LINK_BAK_KEY]
     .forEach(function(k){try{if(k)localStorage.removeItem(k)}catch(e){}});
   _idbWipe();   // IndexedDB の写し（記録・氏名を含む）と離脱時の控えも消す（2026-10-16）
+  if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(false);
   try{localStorage.removeItem(IDB_MIGRATED_KEY);localStorage.removeItem(IDB_STALE_KEY)}catch(e){}
 }
 
@@ -11577,6 +11745,9 @@ document.addEventListener('DOMContentLoaded',function(){
   if(_bm)_bm.addEventListener('click',function(){window.open('../care-tools/resident-master.html','_blank')});
   init();
   try{hbMhSend_()}catch(e){}   // 前に送れなかった入院の印の控えがあれば送る（控えが無ければ何もしない）
+  /* 最初の同期の前の確かめ（切り替えスイッチ・新しい保存先の印）を前倒しで1回だけ聞いておく（2026-11-28）。
+     答えは60秒の控えに入るので、最初の受け取りが確かめの往復を待たない。結果は捨てる。接続先の無い端末では聞かない */
+  try{if(_hasApiUrlStored()||hbSeenHasSession_())hbLiveOn_()}catch(e){console.warn('[hbcr] 保存先の確かめの前倒しに失敗:',e&&e.message)}
   try{hbSeen_();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hbSeen_()})}catch(e){}
   // 切り替える前から、ログインしていない端末に帯を出す（開いた時・見えた時・別のタブでログインした時に確かめ直す・2026-11-14 代表者の決定）
   try{hbPreLoginBand_();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hbPreLoginBand_()});

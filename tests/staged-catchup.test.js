@@ -1,0 +1,495 @@
+/* ══════════════════════════════════════════════════════════════════════
+   段階の受け取り（2026-11-28）の検証: 記録の無い端末の起動で、直近の窓が入った時点で幕を外し、残りは裏で受け取る
+   実行:  node tests/staged-catchup.test.js
+   ──────────────────────────────────────────────────────────────────────
+   ★画面の実物（syncFromAPI・verifyByDigest・syncCatchUp・段階の部品・lastR・autoLockSafe・帳票の入口ほか）を切り出し、
+     通信だけを実物の GAS（gas/haiben-api.gs を _gas-ctx.js で動かしたもの）へつなぐ。判定ロジックを写経しない。
+   ★記録はすべて合成データ。実在の氏名・記録は使わない（入居者は「入居者甲」型・職員は「職員甲」型）。
+   ══════════════════════════════════════════════════════════════════════ */
+'use strict';
+const fs=require('fs'), path=require('path'), vm=require('vm');
+const {makeExtractor}=require('./_extract');
+const {makeGasCtx, REC_HEADERS_FULL}=require('./_gas-ctx');
+
+const ROOT=path.join(__dirname,'..');
+const GAS=fs.readFileSync(process.env.HAIBEN_GAS||path.join(ROOT,'gas','haiben-api.gs'),'utf8');
+const HTML=fs.readFileSync(process.env.HAIBEN_HTML||path.join(ROOT,'haiben-record.html'),'utf8');
+const SRC=(function(){const m=/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*)<\/script>/.exec(HTML);
+  if(!m)throw new Error('script ブロックが見つかりません');return m[1]})();
+const X=makeExtractor(SRC);
+
+let fail=0,pass=0;
+function ok(c,m,extra){if(c){pass++;console.log('  ✅ '+m)}else{fail++;console.log('  ❌ '+m+(extra!==undefined?'  → '+JSON.stringify(extra).slice(0,400):''))}}
+function head(t){console.log('\n─── '+t+' ───')}
+const DAY=86400000, pad=n=>('0'+n).slice(-2);
+function ymdJst(t){const d=new Date(t+9*3600000);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function ymdLocal(t){const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+
+/* 盤面（架空）: days 日ぶん・1日 perDay 件＋職員の一覧の控え（250日前） */
+const SNAP_ID='sys_staffs_snapshot_v1', SNAP_MARK='_SYS_STAFFS_SNAPSHOT_';
+function makeBoard(days,perDay){
+  const sheet=[REC_HEADERS_FULL.slice()];
+  const now=Date.now(); let n=0;
+  for(let d=days-1;d>=0;d--){
+    for(let k=0;k<perDay;k++){
+      const t=now-d*DAY-(k%20)*600000-60000, ds=ymdJst(t);
+      const row={id:'r'+(1700000000000+n),residentId:(n%6)+1,date:ds,time:'10:00',datetime:ds+'T10:00',type:(n%3?'urine':'stool'),
+        urineAmt:'中',consistency:'普通',notes:'',staff:'職員甲',createdAt:new Date(t).toISOString(),updatedAt:new Date(t).toISOString()};
+      sheet.push(REC_HEADERS_FULL.map(h=>row[h]===undefined?'':row[h]));n++;
+    }
+  }
+  const t=now-250*DAY, ds=ymdJst(t);
+  const payload=JSON.stringify({_mark:'__SYS_STAFFS_SNAPSHOT__',staffs:[{n:'職員甲',a:1,o:0}],hosps:[],ts:t});
+  const row={id:SNAP_ID,residentId:1,date:ds,time:'00:00',datetime:ds+'T00:00',type:'laxative',medicine:SNAP_MARK,notes:payload,
+    createdAt:new Date(t).toISOString(),updatedAt:new Date(t).toISOString()};
+  sheet.splice(1+Math.floor(sheet.length/3),0,REC_HEADERS_FULL.map(h=>row[h]===undefined?'':row[h]));
+  return sheet;
+}
+const rowObj=r=>{const o={};REC_HEADERS_FULL.forEach((h,i)=>{o[h]=r[i]});return o};
+
+function makeServer(src,sheet,opts){
+  opts=opts||{};
+  const ctx=makeGasCtx(src,sheet,{writable:false,sheets:{Deleted:[['id','deletedAt','date']]},
+    residents:[{id:1,name:'入居者甲',room:'101',active:true},{id:2,name:'入居者乙',room:'102',active:true}]});
+  const calls=[];
+  function post(bodyStr){
+    const body=JSON.parse(bodyStr);
+    let s=ctx.doPost({postData:{contents:bodyStr}}).getContent();
+    if(opts.old7&&body.action==='digest'){const j=JSON.parse(s);delete j.getDaysMax;s=JSON.stringify(j)}   // getDaysMax を返さない版（7日刻み）
+    calls.push({action:body.action,body:body,full:body.action==='getAll'&&!(body.since>0)});
+    return s;
+  }
+  return {ctx,post,calls};
+}
+
+/* 画面の実物を切り出した端末 */
+function makeDevice(server,init){
+  init=init||{};
+  const mem=Object.assign({},init.ls||{});
+  const log={toasts:[],ld:[],markFull:0,roster:0,ev:[],render:[]};
+  const sb={console:{log(){},warn(){},error(){}},Promise,JSON,Object,Array,String,Number,Math,Date,RegExp,isNaN,setTimeout,clearTimeout,
+    window:{},
+    localStorage:{getItem(k){return k in mem?mem[k]:null},setItem(k,v){mem[k]=String(v)},removeItem(k){delete mem[k]}}};
+  vm.createContext(sb);
+  const pieces=[
+    X.varDecl('_syncInFlight'),X.varDecl('HEAL_INTERVAL_MS'),X.varDecl('_healOkAt'),X.fn('syncFromAPI'),
+    X.varDecl('_healDigestWanted'),X.varDecl('HEAL_DAYS'),X.fn('_hbHealFrom'),X.fn('_healByDigest'),X.varDecl('HEAL_V2_KEY'),X.varDecl('_healDigestV2'),X.fn('apiGet'),
+    X.varDecl('SYNC_OVERLAP_MS'),X.fn('_cursorFromResponse'),X.varDecl('LAST_SYNC_KEY'),X.fn('_getLastSyncTs'),X.fn('_setLastSyncTs'),
+    X.varDecl('LAST_FULL_KEY'),X.varDecl('FULL_SYNC_INTERVAL_MS'),X.fn('_needFullSync'),
+    X.varDecl('HB_DIGEST_CHUNK'),X.varDecl('_verifyBusy'),X.fn('_hbIdHash32'),X.fn('_hbKeepFrom'),X.fn('_hbDigestLocal'),X.fn('_hbTsGas'),X.fn('_hbDigestDiff'),
+    X.varDecl('_verifyP'),X.fn('verifyByDigest'),X.fn('_verifyByDigestRun'),
+    X.varDecl('_catchUpP'),X.varDecl('_catchUpLoaderOn'),X.fn('_hbUnknownAction'),X.fn('_hbTodayYmd'),X.fn('syncCatchUp'),X.fn('_syncCatchUpRun'),
+    X.varDecl('_hbBackfill'),X.varDecl('_hbFullMarked'),X.fn('hbFullMarkInit_'),X.fn('hbFullMarkSet_'),X.fn('hbHistRunning_'),X.fn('hbBackfillBusyDeny_'),X.fn('hbCatchUpDoneRender_'),X.fn('hbCatchUpFailRender_'),X.fn('hbBackfillOn_'),X.fn('hbHistPartial_'),X.fn('hbStageW_'),X.fn('hbStageFrom_'),X.fn('hbBackfillSet_'),X.fn('hbBackfillBand_'),X.fn('hbStageRender_'),X.fn('hbBackfillDeny_'),
+    X.varDecl('DATEFIX_HEAL_KEY'),X.varDecl('_dateHealNeeded'),
+    X.fn('toNum'),X.varDecl('RECENT_DEL_MS'),X.varDecl('_recentDel'),X.fn('_recentDelHas'),
+    X.varDecl('SYS_STAFF_SNAPSHOT_ID'),X.varDecl('SYS_STAFF_SNAPSHOT_MARKER'),X.fn('isUserRec'),X.fn('_findStaffSnapshot'),
+    X.fn('autoLockSafe'),X.varDecl('WQ_KEY'),X.fn('_markFullSync').replace('function _markFullSync','function _markFullSyncReal')
+  ];
+  vm.runInContext(pieces.join('\n'),sb);
+  const delIds={};
+  const band={hidden:true}, bandMsg={textContent:''};
+  const screen={id:init.screen||'sc-board'};
+  Object.assign(sb,{
+    apiUrl:'https://script.google.com/macros/s/kakuu/exec',apiToken:'',_schedHealNeeded:false,_linkDropN:0,
+    _writeQ:[],_wqCurrent:null,loadPendingQueue:()=>[],_storageGet:()=>null,
+    D:{residents:init.residents||[{id:1,name:'入居者甲',room:'101'},{id:2,name:'入居者乙',room:'102'}],records:init.records||[],cfg:init.cfg||{stoolDangerD:3}},
+    ldShow:m=>{log.ld.push('show:'+m);log.ev.push('show')},ldHide:()=>{log.ld.push('hide');log.ev.push('hide')},apiSetStatus:()=>{},
+    _markFullSync:()=>{log.markFull++;sb._markFullSyncReal()},
+    _bumpResIdHw:()=>{},_normNameX:x=>String(x||''),
+    extractStaffsFromCfg:()=>0,cleanData:()=>{},save:()=>{},saveApiUrl:()=>{},flushPendingQueue:()=>{},
+    apiPush:(a,d)=>{sb._writeQ.push({action:a,data:d})},
+    _delRecHas:id=>!!delIds[String(id)],_delRecAddMany:ids=>{ids.forEach(i=>{delIds[String(i)]=1})},
+    syncMasterRoster:()=>{log.roster++},
+    showToast:m=>{log.toasts.push(m)},
+    _localKeepDays:()=>init.keepDays||180,
+    hbMasterPending:false,hbApplyMasterIdParam:()=>{},
+    buildResSel:()=>{log.render.push('resSel')},renderCfg:()=>{log.render.push('cfg')},
+    renderBoard:()=>{
+      log.render.push('board');log.ev.push('render');
+      /* 幕を外した時点の手元: 記録の日・照合済みの印 */
+      log.atLift={days:new Set(sb.D.records.filter(r=>!/^sys_/.test(String(r.id))).map(r=>String(r.date).slice(0,10))),
+        lastFull:mem.hbcr_last_full_ts,markFull:log.markFull,bf:sb._hbBackfill?Object.assign({},sb._hbBackfill):null,lockSafe:sb.autoLockSafe(),
+        band:!band.hidden,bandMsg:bandMsg.textContent};
+    },
+    renderTL:()=>{log.render.push('tl')},
+    layoutStickyTops:()=>{},refitBoxes:()=>{},
+    document:{getElementById:id=>id==='hbBackfill'?band:id==='hbBackfillMsg'?bandMsg:null,querySelector:()=>screen},
+    fetchTO:async(url,o)=>{
+      const body=JSON.parse(o.body);
+      if(init.failGetDaysAfter!=null&&body.action==='getDays'){
+        sb.__gd=(sb.__gd||0)+1;
+        if(sb.__gd>init.failGetDaysAfter)throw new Error('offline（試験で切った）');
+      }
+      const s=server.post(o.body);return{ok:true,json:async()=>JSON.parse(s)}
+    }
+  });
+  return {sb,log,mem,band,bandMsg,delIds};
+}
+const localDiff=(dev,server)=>{
+  const from=dev.sb._hbKeepFrom();
+  const srv=JSON.parse(server.ctx.doPost({postData:{contents:JSON.stringify({action:'digest',from:from})}}).getContent());
+  return dev.sb._hbDigestDiff(srv.days,dev.sb._hbDigestLocal(from,dev.sb.D.records),from);
+};
+
+(async function main(){
+
+/* ════════ 1〜3. 記録の無い端末の起動（stage）: 新しい日から・窓で幕を外す・照合済みの印は最後だけ ════════ */
+head('1〜3. 記録の無い端末の起動の追いつき（stage）');
+{
+  const sheet=makeBoard(200,8);
+  const srv=makeServer(GAS,sheet);
+  const dev=makeDevice(srv);
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true,'追いつきが成功する',dev.log.toasts);
+  const gd=srv.calls.filter(c=>c.action==='getDays');
+  const today=ymdLocal(Date.now());
+  ok(gd.length>=3&&gd[0].body.days.length===1&&gd[0].body.days[0]===today,'最初の1本は今日の分（今までどおり）',gd[0]&&gd[0].body.days);
+  const chunks=gd.slice(1).map(c=>c.body.days);
+  const desc=chunks.every(ds=>ds.every((d,i)=>i===0||ds[i-1]>d));
+  const across=chunks.every((ds,i)=>i===0||chunks[i-1][chunks[i-1].length-1]>ds[0]);
+  ok(desc&&across,'(1) 取り直しは新しい日から古い日へ進む（本の中も本どうしも降順）',chunks.map(ds=>ds[0]+'..'+ds[ds.length-1]));
+  const yest=ymdLocal(Date.now()-DAY);
+  ok(chunks[0][0]===yest,'(1) 照合の最初の本は昨日から始まる',chunks[0][0]);
+  // (2)
+  const ev=dev.log.ev, iR=ev.indexOf('render'), iH=ev.lastIndexOf('hide',iR);
+  ok(iR>0&&iH>=0&&iH<iR,'(2) 幕を外してから描き直す',ev);
+  ok(ev.slice(iR).indexOf('show')<0,'(2) 幕を外した後は幕を出さない（ldShow を呼ばない）',ev);
+  ok(dev.log.ld.filter(x=>x==='hide').length===1,'(2) 幕を閉じるのは1回だけ（最後の finally で閉じ直さない）',dev.log.ld);
+  const W=dev.sb.hbStageW_(), from=dev.sb.hbStageFrom_();
+  ok(W===14,'窓の日数は既定（危険3日）で14日',W);
+  const want=new Set(sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)&&o.date>=from).map(o=>o.date));
+  const at=dev.log.atLift||{days:new Set()};
+  ok([...want].every(d=>at.days.has(d)),'(2) 幕を外した時点で、今日から'+W+'日前（'+from+'）までの日が全部手元にある',[...want].filter(d=>!at.days.has(d)));
+  ok(gd.length-1>=2&&chunks[0].length===31,'(2) 新しい GAS（31日ずつ）では最初の1本で外れる',chunks.map(c=>c.length));
+  ok(at.bf&&at.bf.done===31&&at.bf.total>=170,'(2) 受け取り中の印は「済み/全部」の日数を持つ',at.bf);
+  ok(at.band===true&&/31\/\d+日/.test(at.bandMsg),'(2) 受け取り中の帯が出る（日数つき）',at.bandMsg);
+  // (3)
+  ok(at.lastFull===undefined&&at.markFull===0,'(3) 幕を外した時点では照合済みの印（LAST_FULL）が無い',at);
+  ok(dev.log.markFull===1&&!!dev.mem.hbcr_last_full_ts,'(3) 全部終わった後にだけ照合済みの印が付く');
+  ok(dev.sb._hbBackfill===null&&dev.band.hidden===true,'終わったら受け取り中の印と帯を片づける');
+  ok(dev.sb.hbHistPartial_()===false,'全部そろったら「過去の記録が欠けている」でなくなる（全日の照合済みの印がある）');
+  ok(localDiff(dev,srv).length===0,'全部の日がサーバーとそろう');
+  ok(dev.log.roster===2,'名簿の同期は幕を外す時に1回と最後に1回（反証レビューで仕様変更）',dev.log.roster);
+  // (6)
+  ok(at.lockSafe===false,'(6) 裏で受け取っている間は自動ロックで消さない（autoLockSafe が false）');
+}
+
+/* ════════ 旧版の GAS（7日刻み）では2本で外れる ════════ */
+head('getDaysMax を返さない GAS（7日刻み）');
+{
+  const srv=makeServer(GAS,makeBoard(120,4),{old7:true});
+  const dev=makeDevice(srv);
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true,'追いつきが成功する');
+  ok(dev.log.atLift&&dev.log.atLift.bf.done===14,'7日ずつの時は2本（14日）で幕が外れる',dev.log.atLift&&dev.log.atLift.bf);
+  ok(localDiff(dev,srv).filter(d=>d>=ymdLocal(Date.now()-189*DAY)).length===0,'全部終わると比べる日がそろう');
+}
+
+/* ════════ 窓の日数は入居者ごとの上書きの大きい方で決める ════════ */
+head('窓の日数（W）');
+{
+  const dev=makeDevice(makeServer(GAS,makeBoard(2,1)),{residents:[{id:1,name:'入居者甲',room:'101',cfg:{stoolDangerD:10}},{id:2,name:'入居者乙',room:'102'}],cfg:{stoolDangerD:3}});
+  ok(dev.sb.hbStageW_()===21,'入居者の上書き（危険10日）がある時は 2×10+1＝21日',dev.sb.hbStageW_());
+  dev.sb.D.residents[0].cfg.stoolDangerD=500;
+  ok(dev.sb.hbStageW_()===121,'変な値は上限60日で止める（121日）',dev.sb.hbStageW_());
+  dev.sb.D.residents=[];dev.sb.D.cfg={};
+  ok(dev.sb.hbStageW_()===14,'設定が無い時は14日');
+}
+
+/* ════════ 違う日が窓より少ない時は、今までどおり最後まで幕 ════════ */
+head('違う日が窓の中だけの時');
+{
+  const srv=makeServer(GAS,makeBoard(10,4));
+  const dev=makeDevice(srv);
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true&&!dev.log.atLift,'幕を先に外さない（照合の完了で今までどおり外れる）',dev.log.ev);
+  ok(dev.log.ld[dev.log.ld.length-1]==='hide'&&dev.log.ld.filter(x=>x==='hide').length===1,'幕は最後に1回だけ閉じる');
+}
+
+/* ════════ 4. 幕を外した直後に中断 → 次の起動（記録あり・基準あり）で裏の照合が残りを取る ════════ */
+head('4. 幕を外した直後に中断し、次の起動で残りを取る');
+{
+  const sheet=makeBoard(200,6);
+  const srv=makeServer(GAS,sheet);
+  const dev=makeDevice(srv,{failGetDaysAfter:2});   // 今日分・最初の31日は取れ、3本目で通信が切れる
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===false,'途中で切れた追いつきは失敗を返す');
+  ok(!!dev.log.atLift,'切れる前に幕は外れている');
+  ok(dev.sb._hbBackfill===null&&dev.band.hidden===false&&/まだ受け取れていません/.test(dev.bandMsg.textContent),'失敗で終わったら受け取り中の印は片づけ、帯は「止まっている」文で出し続ける（反証レビューで仕様変更）',dev.bandMsg.textContent);
+  ok(!dev.mem.hbcr_last_full_ts&&dev.log.markFull===0,'照合済みの印は付かない（次の起動で照合する）');
+  ok(dev.sb.hbHistPartial_()===true&&dev.sb.hbBackfillDeny_()===true,'途中で切れた後も、日数の表示の守りと帳票の止めは残る（反証レビューで仕様変更）');
+  ok(dev.sb.autoLockSafe()===true,'途中で切れた後は自動ロックで消せる（今までどおり・止めっぱなしにしない）');
+  ok(Number(dev.mem.hbcr_last_sync_ts)>0,'差分の基準はある（次の起動は記録ありの道）');
+  ok(dev.log.ld.filter(x=>x==='hide').length===1,'幕を外した後に閉じ直さない',dev.log.ld);
+  // 次の起動相当（_initRest の記録・基準のある端末＝差分の後に裏の照合）
+  const dev2=makeDevice(srv,{records:dev.sb.D.records.slice(),ls:Object.assign({},dev.mem)});
+  ok(dev2.sb._needFullSync()===true&&dev2.sb._getLastSyncTs()>0,'前提: 次の起動は「記録あり・基準あり・照合が要る」');
+  const r1=await dev2.sb.syncFromAPI(false,{});
+  const v=await dev2.sb.verifyByDigest();
+  ok(r1===true&&v===true,'次の起動の差分と裏の照合が成功する');
+  ok(localDiff(dev2,srv).length===0,'(4) 残りの日を取り、全部の日がそろう');
+  const from=dev2.sb._hbKeepFrom();
+  const want=sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)&&o.date>=from).map(o=>o.id).sort();
+  const got=dev2.sb.D.records.filter(r=>!/^sys_/.test(String(r.id))).map(r=>String(r.id)).sort();
+  ok(JSON.stringify(want)===JSON.stringify(got),'(4) 保持日数の中の記録を1件残らず持つ（'+got.length+'件）');
+  ok(dev2.log.markFull===1,'照合済みの印が付く');
+}
+
+
+/* ════════ (a) 途中で切れた端末を読み込み直した後も守りが続き、裏の照合で外れる ════════ */
+head('(a) 読み込み直した後の守り（端末に残る状態から決める）');
+{
+  const sheet=makeBoard(200,6);
+  const srv=makeServer(GAS,sheet);
+  const dev=makeDevice(srv,{failGetDaysAfter:2});
+  await dev.sb.syncCatchUp(true,{stage:true});
+  // 読み込み直し: メモリの印は全部初期値、localStorage と記録だけ引き継ぐ
+  const dev3=makeDevice(srv,{records:dev.sb.D.records.slice(),ls:Object.assign({},dev.mem)});
+  ok(dev3.sb._hbFullMarked===null&&dev3.sb._hbBackfill===null,'前提: メモリの印は初期値');
+  ok(dev3.sb.hbHistPartial_()===true,'(a) 読み込み直した後も「過去の記録が欠けている」（全日の照合済みの印が無い）');
+  ok(dev3.sb.hbBackfillDeny_()===true,'(a) 帳票の入口は止まる');
+  dev3.sb.hbBackfillBand_();
+  ok(dev3.band.hidden===false&&/まだ受け取れていません/.test(dev3.bandMsg.textContent),'(a) 帯は「止まっている」文で出る',dev3.bandMsg.textContent);
+  const r1=await dev3.sb.syncFromAPI(false,{});
+  const vp=dev3.sb.verifyByDigest();
+  ok(dev3.sb.hbHistPartial_()===true&&/受け取っています/.test(dev3.bandMsg.textContent)&&!/日）/.test(dev3.bandMsg.textContent),'(a) 裏の照合の間も守りは続き、帯は「受け取っています」（日数なし）',dev3.bandMsg.textContent);
+  const v=await vp;
+  ok(r1===true&&v===true,'裏の照合が成功する');
+  ok(dev3.sb.hbHistPartial_()===false&&dev3.sb.hbBackfillDeny_()===false&&dev3.band.hidden===true,'(a) 照合が終わると守りが外れ、帯も消え、帳票が出せる');
+  ok(dev3.sb.autoLockSafe()===true,'止まっている間・終わった後の自動ロックは今までどおり');
+}
+
+/* ════════ (b) 通常の端末・(e) 接続先の無い端末は部分にならない ════════ */
+head('(b)(e) 通常の端末と接続先の無い端末');
+{
+  const srv=makeServer(GAS,makeBoard(2,1));
+  const d1=makeDevice(srv,{ls:{hbcr_last_sync_ts:String(Date.now()),hbcr_last_full_ts:String(Date.now()-3600000)}});
+  ok(d1.sb.hbHistPartial_()===false,'(b) 全日の照合済みの印がある端末は部分にしない（配った直後に「受け取り中」が出ない）');
+  const d2=makeDevice(srv,{ls:{hbcr_last_sync_ts:String(Date.now()),hbcr_last_full_ts:String(Date.now()-5*DAY)}});
+  ok(d2.sb.hbHistPartial_()===false,'(b) 印が24時間より古いだけの端末も部分にしない');
+  const d3=makeDevice(srv,{ls:{}});d3.sb.apiUrl='';
+  ok(d3.sb.hbHistPartial_()===false,'(e) 接続先の無い端末（オフライン運用）は印が無くても部分にしない');
+  d3.sb.apiUrl='https://script.google.com/macros/s/kakuu/exec';d3.sb._hbFullMarked=null;
+  ok(d3.sb.hbHistPartial_()===true,'接続先を受け取った後（配った接続先・保存）は、印が無ければ部分');
+  d3.sb.hbFullMarkSet_(true);
+  ok(d3.sb.hbHistPartial_()===false,'全件・全日の照合で印が付けば外れる');
+}
+
+/* ════════ 旧 GAS で全件に戻った時も印が付いて外れる ════════ */
+head('全件に戻った時（getDays を知らない GAS）');
+{
+  const sheet=makeBoard(30,4);
+  const ctx=makeGasCtx(GAS,sheet,{writable:false,sheets:{Deleted:[['id','deletedAt','date']]},residents:[{id:1,name:'入居者甲',room:'101',active:true}]});
+  const srv={calls:[],post(b){const j=JSON.parse(b);if(j.action==='digest'||j.action==='getDays')return JSON.stringify({ok:false,error:'unknown action: '+j.action});this.calls.push(j.action);return ctx.doPost({postData:{contents:b}}).getContent()}};
+  const dev=makeDevice(srv,{ls:{hbcr_datefix_heal_v1:'1'}});
+  ok(dev.sb.hbHistPartial_()===true,'前提: 記録の無い端末は部分');
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true&&dev.log.markFull>=1&&dev.sb.hbHistPartial_()===false&&dev.band.hidden===true,'全件で受け取ると照合済みの印が付き、守りと帯が外れる',{r,mf:dev.log.markFull});
+}
+
+/* ════════ (c) 受け取り中に入れた記録・消した記録 ════════ */
+head('(c) 受け取り中に入れた記録・消した記録は、裏の取り込みの後も残る・戻らない');
+{
+  const sheet=makeBoard(200,6);
+  const srv=makeServer(GAS,sheet);
+  const dev=makeDevice(srv);
+  const old=ymdLocal(Date.now()-60*DAY), yest=ymdJst(Date.now()-DAY);
+  let delId=null;
+  const rb=dev.sb.renderBoard;
+  dev.sb.renderBoard=function(){
+    rb();
+    if(delId)return;
+    // 窓より前の日（まだ受け取っていない60日前）に後から記録を入れる＝送信待ち
+    const rec={id:'r_atokara_nyuryoku',residentId:1,date:old,time:'09:00',datetime:old+'T09:00',type:'urine',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+    dev.sb.D.records.push(rec);dev.sb._writeQ.push({action:'addRecord',data:{record:rec}});
+    // 受け取り済みの昨日の記録を1件消す＝送信待ちの削除
+    const del=dev.sb.D.records.find(r=>String(r.date)===yest&&!/^sys_/.test(String(r.id)));
+    delId=String(del.id);
+    dev.sb.D.records=dev.sb.D.records.filter(r=>String(r.id)!==delId);dev.sb._writeQ.push({action:'delRecord',data:{id:delId}});
+  };
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true&&!!delId,'追いつきが成功する（途中で入力と削除をした）');
+  const ids=new Set(dev.sb.D.records.map(x=>String(x.id)));
+  ok(ids.has('r_atokara_nyuryoku'),'(c) まだ受け取っていない日に入れた記録は、その日を受け取った後も残る');
+  ok(!ids.has(delId),'(c) 消した記録は戻らない');
+}
+
+/* ════════ (d) 管理者が配った接続先の道（reset と stage） ════════ */
+head('(d) 管理者が配った接続先（reset）でも段階で受け取る');
+{
+  ok(/syncCatchUp\(true,\{reset:true,stage:_noRec\}\)/.test(SRC)&&/var _noRec=!\(Array\.isArray\(D\.records\)&&D\.records\.some\(function\(r\)\{return isUserRec\(r\)\}\)\);/.test(SRC),
+    '(d) _applyDevCfg は記録が1件も無い時だけ stage を渡す（関数が _initRest の中の閉じた関数のため、呼び出しの形を確かめる）');
+  const srv=makeServer(GAS,makeBoard(200,4));
+  const dev=makeDevice(srv,{ls:{hbcr_last_full_ts:String(Date.now()),hbcr_last_sync_ts:String(Date.now()-60000),hbcr_datefix_heal_v1:'1'}});
+  const r=await dev.sb.syncCatchUp(true,{reset:true,stage:true});
+  ok(r===true&&!!dev.log.atLift,'(d) 記録の無い端末は reset と一緒でも幕が先に外れる');
+  ok(dev.log.atLift&&dev.log.atLift.lastFull===undefined,'(d) reset は前の照合済みの印を消す（今までどおり）');
+  ok(srv.calls.some(c=>c.action==='digest')&&localDiff(dev,srv).length===0&&dev.log.markFull===1,'(d) 照合で全日をそろえ、新しい照合済みの印を付ける');
+  const srv2=makeServer(GAS,makeBoard(200,4));
+  const recs=srv2.ctx?[]:[];
+  const dev2=makeDevice(srv2,{records:dev.sb.D.records.slice(),ls:{hbcr_last_full_ts:String(Date.now()),hbcr_last_sync_ts:String(Date.now()-60000),hbcr_datefix_heal_v1:'1'}});
+  const r2=await dev2.sb.syncCatchUp(true,{reset:true,stage:false});
+  ok(r2===true&&!dev2.log.atLift&&dev2.log.ld.filter(x=>x==='hide').length===1,'(d) 記録のある端末は今までどおり最後まで幕');
+}
+
+/* ════════ 終わりの描き直し（_initRest・_applyDevCfg の後処理の実物） ════════ */
+head('終わりの描き直し（hbCatchUpDoneRender_）');
+{
+  const calls=[];const scr={id:'sc-tl'};
+  const sb={console:{log(){},warn(){},error(){}},document:{querySelector:()=>scr},
+    buildResSel:()=>calls.push('resSel'),renderCfg:()=>calls.push('cfg'),renderBoard:()=>calls.push('board'),renderTL:()=>calls.push('tl'),tlRenderKeepScroll:()=>calls.push('tlKeep')};
+  vm.createContext(sb);vm.runInContext([X.fn('hbCatchUpDoneRender_'),X.fn('hbCatchUpFailRender_')].join('\n'),sb);
+  sb.hbCatchUpDoneRender_(true);
+  ok(JSON.stringify(calls)==='["resSel","cfg","tlKeep"]','先に幕を外した回の時系列は送り位置を保って描き直す',calls);
+  calls.length=0;sb.hbCatchUpDoneRender_(false);
+  ok(JSON.stringify(calls)==='["resSel","cfg","tl"]','幕を最後まで出した回は今までどおり',calls);
+  calls.length=0;scr.id='sc-cfg';sb.hbCatchUpDoneRender_(true);
+  ok(JSON.stringify(calls)==='["resSel"]','先に幕を外した回は、設定の画面を書き戻さない（仮置き）',calls);
+  calls.length=0;scr.id='sc-board';sb.hbCatchUpFailRender_();
+  ok(JSON.stringify(calls)==='["resSel","board"]','途中で切れた時は一覧を描き直す',calls);
+  ok(/hbCatchUpDoneRender_\(_lifted0\)/.test(SRC)&&/hbCatchUpDoneRender_\(_lifted1\)/.test(SRC),'起動と配った接続先の後処理がこの関数を使う');
+}
+
+/* ════════ 指摘4・5 ════════ */
+head('受け取り中の相乗りの知らせ・名簿の同期');
+{
+  const srv=makeServer(GAS,makeBoard(200,4));
+  const dev=makeDevice(srv);
+  let toastAt=null,rosterAtLift=null;
+  const rb=dev.sb.renderBoard;
+  dev.sb.renderBoard=function(){rb();if(toastAt===null){rosterAtLift=dev.log.roster;const p=dev.sb.syncCatchUp(true);toastAt=dev.log.toasts.slice(-1)[0];}};
+  await dev.sb.syncCatchUp(true,{stage:true});
+  ok(/終わるまでそのままお待ちください/.test(toastAt||''),'受け取り中に「🔄 更新」等を押すと知らせて相乗りする',toastAt);
+  ok(dev.log.roster===2,'名簿の同期は幕を外す時に1回・最後に1回',dev.log.roster);
+}
+
+/* ════════ 5. stage を渡さない手動の追いつきは最後まで幕 ════════ */
+head('5. 手動の追いつき（stage なし）は最後まで幕');
+{
+  const srv=makeServer(GAS,makeBoard(200,4));
+  const dev=makeDevice(srv);
+  const r=await dev.sb.syncCatchUp(true);
+  ok(r===true,'追いつきが成功する');
+  ok(!dev.log.atLift&&dev.log.render.length===0,'(5) 途中で幕を外さない・描き直さない',dev.log.render);
+  ok(dev.log.ld[0].indexOf('show:')===0&&dev.log.ld[dev.log.ld.length-1]==='hide'&&dev.log.ld.filter(x=>x==='hide').length===1,'(5) 幕は最後に1回だけ閉じる',dev.log.ld.slice(-3));
+  ok(dev.band.hidden===true&&dev.sb._hbBackfill===null,'帯は出ない');
+}
+
+/* ════════ 6. autoLockSafe ════════ */
+head('6. 自動ロックの消去の判定');
+{
+  const dev=makeDevice(makeServer(GAS,makeBoard(2,1)),{ls:{hbcr_last_sync_ts:String(Date.now())}});
+  ok(dev.sb.autoLockSafe()===true,'前提: 何も無ければ消してよい');
+  dev.sb._hbBackfill={done:31,total:180,from:'2000-01-01'};
+  ok(dev.sb.autoLockSafe()===false,'(6) 受け取り中の印がある間は消さない');
+  dev.sb._hbBackfill=null;dev.sb._catchUpP=Promise.resolve(true);
+  ok(dev.sb.autoLockSafe()===false,'(6) 追いつきの途中は消さない');
+  dev.sb._catchUpP=null;
+  ok(dev.sb.autoLockSafe()===true,'終われば今までどおり');
+}
+
+/* ════════ 7. 受け取り中は深い履歴の数字を出さない ════════ */
+head('7. 受け取り中は3か月の平均・帳票・CSV の数字を出さない');
+{
+  const els={};
+  const el=id=>els[id]||(els[id]={id:id,innerHTML:'',textContent:'',value:'',style:{},classList:{add(){},remove(){}},addEventListener(){},querySelector:()=>null,scrollIntoView(){}});
+  const log={toasts:[],stats:0,cal:0,csv:0};
+  const sb={console:{log(){},warn(){},error(){}},Promise,JSON,Object,Array,String,Number,Math,Date,RegExp,isNaN,Blob:function(){},
+    URL:{createObjectURL:()=>'blob:x',revokeObjectURL(){}}};
+  vm.createContext(sb);
+  vm.runInContext([X.varDecl('_hbBackfill'),X.varDecl('_hbFullMarked'),X.fn('hbFullMarkInit_'),X.fn('hbHistRunning_'),X.fn('hbHistPartial_'),X.fn('hbBackfillOn_'),X.fn('hbBackfillDeny_'),X.fn('showHist'),X.fn('rpBuildSheet'),X.fn('rpPrint'),X.fn('rpCsv'),X.fn('expCSV'),
+    X.fn('fmtEl')].join('\n'),sb);
+  Object.assign(sb,{
+    $:el,$$:()=>[],D:{residents:[{id:1,name:'入居者甲',room:'101'}],records:[],cfg:{}},
+    showToast:m=>{log.toasts.push(m)},hbFieldDeny:()=>false,
+    hbDcTag:()=>'',padSetHistHtml:()=>'[おむつ]',stoolCalHtml:()=>{log.cal++;return'[カレンダー]'},laxHistHtml:()=>'[下剤]',guideRateHtml:()=>'[誘導]',padUseHtml:()=>'[枚数]',
+    intervalStats:()=>{log.stats++;return{urine:{avgH:5,n:9},stool:{avgH:40,n:3},lax:{avgH:null,n:0},from:'2000-01-01',to:'2000-04-01',gaps:{n:0,days:0}}},
+    fmtDur:h=>h==null?'—':h+'時間',fmtMD:d=>d,escapeHtmlText:s=>String(s),recsByRes:()=>[],isUserRec:()=>true,_histRowHtml:()=>'',waterSvg:()=>'',
+    _localKeepDays:()=>180,_histAppendChunk:()=>{},openLaxModal:()=>{},STATS_GAP_H:48,STOOL_SMALL_WIN_H:48,STOOL_SMALL_N:3,_histState:null,curHistRid:null,
+    RP_VIEW:'monthly',rpMonthly:()=>{log.cal++;return'<div class="rp-pg">帳票</div>'},rpResidents:()=>[]
+  });
+  sb._hbBackfill={done:31,total:180,from:'2000-01-01'};
+  sb.showHist(1);
+  ok(log.stats===0&&/受け取り中/.test(el('mHistStats').innerHTML),'(7) 受け取り中は「過去3ヶ月」の平均の数字を出さず「受け取り中」と出す',el('mHistStats').innerHTML);
+  ok(log.cal===0&&/受け取っています/.test(el('mHistExtra').innerHTML)&&!/カレンダー\]|下剤\]|誘導\]|枚数\]/.test(el('mHistExtra').innerHTML),'(7) 履歴の排便カレンダー・下剤と反応・誘導・枚数を出さず、注記を出す',el('mHistExtra').innerHTML);
+  const t0=log.toasts.length;
+  sb.rpBuildSheet();
+  ok(log.cal===0&&el('rpSheet').innerHTML===''&&log.toasts.length===t0+1,'(7) 帳票の「画面に出す」は作らずに知らせる',log.toasts.slice(-1));
+  sb.rpPrint();sb.rpCsv();sb.expCSV();
+  ok(log.toasts.length===t0+4&&log.toasts.slice(t0).every(m=>/過去の記録を受け取っています/.test(m)),'(7) 印刷・帳票の CSV・全件の CSV の入口も止めて知らせる',log.toasts.slice(t0));
+  ok(sb.fmtEl(null)==='受け取り中','受け取り中は「未記録」の代わりに「受け取り中」');
+  sb._hbBackfill=null;
+  sb.showHist(1);
+  ok(log.stats===1&&/平均排尿間隔/.test(el('mHistStats').innerHTML),'受け取りが終われば平均の数字を出す（今までどおり）');
+  ok(log.cal===1,'終われば排便カレンダーも出す');
+  ok(sb.fmtEl(null)==='未記録','終われば「未記録」（今までどおり）');
+}
+
+/* ════════ lastR: 窓で切った記録で、最後の排便1回分を軽く見せない（総当たり） ════════ */
+head('lastR: 少量の連なりが窓の頭で切れても、軽く見せない（乱数の並び 3000 通り）');
+{
+  const sb={console:{log(){},warn(){},error(){}},Promise,JSON,Object,Array,String,Number,Math,Date,RegExp,isNaN};
+  vm.createContext(sb);
+  vm.runInContext([X.varDecl('_hbBackfill'),X.varDecl('_hbFullMarked'),X.varDecl('LAST_FULL_KEY'),X.fn('hbFullMarkInit_'),X.fn('hbHistPartial_'),X.varDecl('STOOL_SMALL_N'),X.fn('stoolResetSeries'),X.fn('hbStoolAnchored_'),X.fn('lastR')].join('\n'),sb);
+  let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+  let lighterNoGuard=0,lighterGuard=0,nullGuard=0,exactGuard=0,cases=0;
+  const now=Date.UTC(2026,10,28,3,0,0);
+  for(let c=0;c<3000;c++){
+    const recs=[];let t=now-40*DAY;
+    const pSmall=[0.5,0.8,0.95,1][c%4];
+    while(t<now){
+      t+=(4+rnd()*(c%3===0?60:30))*3600000;if(t>=now)break;
+      const d=new Date(t+9*3600000),ds=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+      const dt=ds+'T'+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':00+09:00';
+      recs.push({id:'s'+recs.length,residentId:1,type:'stool',date:ds,datetime:dt,stoolAmt:rnd()<pSmall?'少量':'中等量'});
+    }
+    const cut=now-(10+Math.floor(rnd()*20))*DAY;
+    const part=recs.filter(r=>new Date(r.datetime).getTime()>=cut);
+    const pick=list=>{sb.recsByRes=()=>list;return sb.lastR(1,'s')};
+    sb._hbBackfill=null;
+    const full=pick(recs), noGuard=pick(part);
+    sb._hbBackfill={done:1,total:2,from:''};
+    const guard=pick(part);
+    cases++;
+    const ts=r=>r?new Date(r.datetime).getTime():-Infinity;
+    if(ts(noGuard)>ts(full))lighterNoGuard++;
+    if(guard&&ts(guard)>ts(full))lighterGuard++;
+    if(!guard)nullGuard++;else if(full&&guard.id===full.id)exactGuard++;
+  }
+  {const r1=[{id:'a',type:'stool',stoolAmt:'少量',datetime:'2026-11-20T08:00:00+09:00',date:'2026-11-20'},{id:'b',type:'stool',stoolAmt:'少量',datetime:'2026-11-21T08:00:00+09:00',date:'2026-11-21'},{id:'c',type:'stool',stoolAmt:'少量',datetime:'2026-11-22T08:00:00+09:00',date:'2026-11-22'}];
+    const lsm={};sb.localStorage={getItem:k=>k in lsm?lsm[k]:null};sb.apiUrl='https://script.google.com/macros/s/kakuu/exec';
+    sb.recsByRes=()=>r1;sb._hbBackfill=null;sb._hbFullMarked=null;
+    ok(sb.lastR(1,'s')===null,'(a) 接続先があり全日の照合済みの印が無い端末（読み込み直した後を含む）は、少量だけの並びを受け取り中にする');
+    lsm.hbcr_last_full_ts=String(Date.now()-3*DAY);sb._hbFullMarked=null;
+    ok(sb.lastR(1,'s')&&sb.lastR(1,'s').id==='c','(b) 全日の照合済みの印が24時間より古いだけなら部分にせず、今までどおり（3回目で1回分）');}
+  console.log('  （守りなしで軽く出た並び '+lighterNoGuard+' / 守りありで軽く出た並び '+lighterGuard+' / 受け取り中にした並び '+nullGuard+' / 一致した並び '+exactGuard+' / 全 '+cases+'）');
+  ok(lighterNoGuard>0,'前提: 窓で切るだけだと、最後の1回分が実際より新しく出る並びがある（守りが要る）',lighterNoGuard);
+  ok(lighterGuard===0,'受け取り中の守りがあると、最後の1回分が実際より新しく出る並びは0（軽く見せない）',lighterGuard);
+  ok(exactGuard+nullGuard===cases,'守りありの答えは「全部の記録の時と同じ」か「受け取り中（null）」のどちらか',{exactGuard,nullGuard,cases});
+  ok(exactGuard>cases*0.5,'ふつうの並び（少量だけが続かない）では、ほとんどそのまま出せる（'+exactGuard+'/'+cases+'）');
+  sb._hbBackfill=null;sb.apiUrl='';
+}
+
+/* ════════ 8. IndexedDB を開く待ち ════════ */
+head('8. IndexedDB を開く待ち（移し替え済み＋写し無しの時だけ長く）');
+{
+  const mem={};
+  const sb={console:{log(){},warn(){},error(){}},localStorage:{getItem(k){return k in mem?mem[k]:null},setItem(k,v){mem[k]=String(v)},removeItem(k){delete mem[k]}}};
+  vm.createContext(sb);
+  vm.runInContext([X.varDecl('IDB_MIGRATED_KEY'),X.varDecl('IDB_OPEN_TIMEOUT_MS'),X.varDecl('IDB_OPEN_TIMEOUT_LONG_MS'),X.fn('_idbWaitMs')].join('\n'),sb);
+  const w=()=>JSON.stringify(sb._idbWaitMs());
+  ok(w()===JSON.stringify({open:3000,read:8000}),'移し替え前は今までどおり 3秒/8秒',w());
+  mem.hbcr_idb_migrated='1';
+  ok(w()===JSON.stringify({open:15000,read:20000}),'(8) 移し替え済みで写し（hbcr_v2）が無い時だけ 15秒/20秒',w());
+  mem.hbcr_v2='{}';
+  ok(w()===JSON.stringify({open:3000,read:8000}),'移し替え済みでも写しがある時は 3秒/8秒',w());
+  delete mem.hbcr_idb_migrated;
+  ok(w()===JSON.stringify({open:3000,read:8000}),'写しだけある時も 3秒/8秒');
+  ok(/return _idbOpen\(_w\.open\)\.then/.test(X.fn('_storeLoad'))&&/_idbReadAll\(db,_w\.read\)/.test(X.fn('_storeLoad')),'起動の読み込み（_storeLoad）がこの待ちを使う');
+}
+
+console.log('\n══════════════════════════════════');
+console.log('  ✅ '+pass+' 件  /  ❌ '+fail+' 件');
+console.log('══════════════════════════════════');
+process.exit(fail?1:0);
+})().catch(e=>{console.error(e);process.exit(1)});

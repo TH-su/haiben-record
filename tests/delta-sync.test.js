@@ -222,7 +222,7 @@ head('⑦ クライアント: 復旧経路（🔄更新・同期）が差分だ�
   const full=(SRC.match(/syncFromAPI\([^)]*full:true[^)]*\)/g)||[]);
   const inCatch=(X.fn('_syncCatchUpRun').match(/syncFromAPI\([^)]*full:true[^)]*\)/g)||[]).length+(X.fn('_verifyByDigestRun').match(/syncFromAPI\([^)]*full:true[^)]*\)/g)||[]).length;
   ok(full.length===inCatch&&full.length===4,'全件の取得は追いつきと照合の中の安全網（旧 GAS・日付の回復）だけ（'+full.length+' か所）');
-  ok(/var _wantVerify=_needFullSync\(\);/.test(SRC)&&/\(_wantVerify&&!_byDigest\?syncCatchUp\(_startupBlock\):syncFromAPI\(_startupBlock,\{\}\)\)/.test(SRC)&&/if\(ok&&_byDigest\)\{\s*verifyByDigest\(\)/.test(SRC),
+  ok(/var _wantVerify=_needFullSync\(\);/.test(SRC)&&/\(_wantVerify&&!_byDigest\?syncCatchUp\(_startupBlock,\{stage:true\}\):syncFromAPI\(_startupBlock,\{\}\)\)/.test(SRC)&&/if\(ok&&_byDigest\)\{\s*verifyByDigest\(\)/.test(SRC),
     '起動時は 1日1回だけ照合（記録と基準がある端末は日別の照合・無い端末は追いつき。それ以外は差分）');
   if(/_startupBlock/.test(SRC))ok(/var _startupBlock=!\(D&&Array\.isArray\(D\.records\)&&D\.records\.length>0\);/.test(SRC),'起動時の全画面の「取得中」は、端末に記録が無い時だけ（2026-10-07）');
   const nf={};vm.createContext(nf);
