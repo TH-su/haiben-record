@@ -104,7 +104,7 @@ const SESSION = { 'sb-abcdefgh-auth-token': '{"access_token":"x"}' };
     const i = SRC.indexOf('function _applyDevCfg(');
     const blk = SRC.slice(i, SRC.indexOf('\n  }\n', i));
     t('5. 配った値で同期する時は端末に書かない（保存の関数を呼ばない）', i > 0 && !/saveApiUrl|saveApiToken|clearApiToken/.test(blk), blk.slice(0, 120));
-    t('5. 見本の入居者を外してから同期する', /_seed/.test(blk) && /syncCatchUp\(true,\{reset:true\}\)/.test(blk));
+    t('5. 見本の入居者を外してから同期する', /_seed/.test(blk) && /syncCatchUp\(true,\{reset:true,stage:_noRec\}\)/.test(blk));
     t('5. 端末に接続先が無い時だけ受け取る', /if\(!apiUrl\)\{\s*hbDevCfgLoad_\(\)\.then\(function\(c\)\{\s*if\(!c\|\|apiUrl\|\|_locked\)return;/.test(SRC));
     t('5. 手で入れた時は配った値の印を下ろす', /function _applyApiSave\(url,tk\)\{\s*_hbDevCfg=false;/.test(SRC));
     t('5. 解除した時も配った値の印を下ろす', /_hbDevCfg=false;\s*apiUrl='';clearApiUrl\(\);/.test(SRC));
