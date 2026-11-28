@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-UgPrx7k2CsKWDv8McuOReRwbAgf2qcdVtMZW6pu20dw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-d43JuSH4y6XpnxqFgEVmbamadweAZR1DgmxFlXbvEJQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -2398,7 +2398,17 @@ function loadApiUrl(){
   if(!u){try{u=sessionStorage.getItem(API_KEY)||''}catch(e){}}
   if(!u){u=_getCookie(API_COOKIE)||''}
   if(!u){u=_getCookie(API_COOKIE_BAK)||''}
-  if(!u){var m=(location.hash||'').match(/[#&]api=([^&]+)/);if(m){try{u=decodeURIComponent(m[1])}catch(e){u=m[1]}}}
+  if(!u){var m=(location.hash||'').match(/[#&]api=([^&]+)/);if(m){var hu='';try{hu=decodeURIComponent(m[1])}catch(e){hu=m[1]}
+    /* 2026-11-28 点検: リンク（#api=）で入れる接続先も、手で保存する時と同じ確かめを通す。
+       現場端末では使わない（接続先の変更は事務所PCで）・GAS の URL の形だけ・使う前に確かめる。読んだらリンクの印を消す（履歴に残さない） */
+    var hbFieldDev=false;try{hbFieldDev=localStorage.getItem('su_device_role')==='field'}catch(e){}
+    hu=String(hu||'').trim();
+    if(!hbFieldDev&&hu.startsWith('https://script.google.com/')){
+      var okUse=false;try{okUse=window.confirm('リンクに書かれた接続先を、この端末の接続先にしますか？\n（心当たりが無い時は「キャンセル」を押してください）')}catch(e){okUse=false}
+      if(okUse)u=hu;
+    }
+    try{var h2=(location.hash||'').replace(/([#&])api=[^&]*&?/,'$1').replace(/[#&]$/,'');history.replaceState(null,'',location.pathname+location.search+h2)}catch(e){}
+  }}
   // どこかから復元できたら他にも書き戻して再発防止
   if(u)saveApiUrl(u);
   // 非同期で IndexedDB からの復旧も試みる（同期層が全滅していた場合の最終救済）
@@ -3426,8 +3436,20 @@ function isDroppableOnOldGas(action,resp){
 function enqueuePending(action,data){
   var q=loadPendingQueue();
   q.push({action:action,data:data,at:Date.now()});
-  // 過大化防止（最大500件）
-  if(q.length>500)q=q.slice(-500);
+  // 過大化防止（最大500件）。2026-11-28 点検: 黙って捨てない。
+  //   ・再送の途中は削らない（再送の後の合流は「末尾に足された分」を件数で見分けるため、途中で削ると足した分まで消える）
+  //   ・削るのは、後で自動で送り直せる記録の追加（addRecord＝サーバーに無い記録の送り直し・14日以内）の古い分から。
+  //     修正・削除・予定・入院の印・設定は戻らないので、それでも足りない時だけ古い順に削る
+  //   ・削った時は知らせを出し、帯を「送れていない」にする
+  if(q.length>500&&!_pqFlushing){
+    var over=q.length-500,kept=[];
+    for(var qi=0;qi<q.length;qi++){if(over>0&&q[qi]&&q[qi].action==='addRecord'){over--;continue}kept.push(q[qi])}
+    var lostOther=over>0;
+    if(over>0)kept=kept.slice(over);
+    q=kept;
+    try{apiSetStatus('er','未送信が多すぎます','書き込み');}catch(e){}
+    try{showToast(lostOther?'⚠️ 未送信が500件を超えたため、古い修正・削除の一部を保持できませんでした。接続と合言葉を確かめてください':'⚠️ 未送信が500件を超えています。接続と合言葉を確かめてください（古い記録の追加は、つながった後に送り直します）')}catch(e){}
+  }
   savePendingQueue(q)}
 var _pqFlushing=false;
 /* done … 省略可の完了コールバック。引数 true = キューを送り切った。
@@ -3441,7 +3463,7 @@ function flushPendingQueue(done){
   if(!q.length){_fin(true);return}
   _pqFlushing=true;
   // 順番に再送する
-  var remain=[];var i=0;
+  var remain=[];var i=0;var _pqBad=false;
   function next(){
     if(i>=q.length){
       // enqueuePending は末尾追記のみ＝ q.length 以降はフラッシュ中の追記分。全置換で消さず合流保存する
@@ -3449,7 +3471,7 @@ function flushPendingQueue(done){
       var extra=fresh.length>q.length?fresh.slice(q.length):[];
       savePendingQueue(remain.concat(extra));
       var _drained=(remain.length===0&&extra.length===0);
-      if(_drained&&q.length>0)showToast('✅ 未送信データを同期しました');
+      if(_drained&&q.length>0&&!_pqBad)showToast('✅ 未送信データを同期しました');
       _pqFlushing=false;_fin(_drained);return}
     var item=q[i++];
     apiPost(item.action,item.data||{})
@@ -3463,6 +3485,10 @@ function flushPendingQueue(done){
             console.log('[hbcr] setMasterState は旧GASのため破棄・状態は名簿同期で復元されます');
           }else if(r&&r.code==='hb_bad'){
             console.warn('[hbcr] 送れない形のため送らない:',item.action);   // 送り直しても通らない（統合 0064）。この端末の記録は残る
+            // 2026-11-28 点検: 初めて送る時の道と同じく知らせる（黙って行列から外すと「同期済み」に見えていた）
+            _pqBad=true;
+            try{apiSetStatus('er','送れない記録があります','書き込み');}catch(e){}
+            try{showToast('⚠️ 日付などが読めない記録をサーバーへ送れませんでした（この端末には残っています。記録を開いて日付を確かめてください）')}catch(e){}
           }else{
             remain.push(item);
           }
@@ -11169,6 +11195,9 @@ function _initRest(){
         _saveDirty=false;if(_saveTimer!=null){clearTimeout(_saveTimer);_saveTimer=null;}
         localStorage.removeItem('hbcr_v2');
         try{localStorage.removeItem(LINK_BAK_KEY)}catch(e){}  // 修復前バックアップも消す（氏名・記録を含む）
+        /* 2026-11-28 点検: 記録の予備の写し・最後の記録者・名簿・職員の写し（氏名・記録を含む）も自動ロックの消去と同じく消す。
+           同期の時刻・未送信の行列・削除済みの番号の控えは今までどおり残す（消すと動きが変わるため） */
+        ['hbcr_v2_bak','hbcr_ls',MASTER_ROSTER_KEY,SYS_STAFF_SNAPSHOT_LOCAL_KEY].forEach(function(k){try{if(k)localStorage.removeItem(k)}catch(e){}});
         _storeHalt=true;   // 消し終わるまでの間に保存が走って写しを書き戻さないように
         _idbJournalKeys().forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
         try{localStorage.removeItem(IDB_MIGRATED_KEY);localStorage.removeItem(IDB_STALE_KEY)}catch(e){}
