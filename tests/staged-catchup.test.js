@@ -675,6 +675,21 @@ head('9. 記録の無い端末の起動: 幕が外れるまでの通信は窓の
   ok(localDiff(dev,srv).length===0,'全部の日がサーバーとそろう');
   ok(dev.log.toasts.length===0,'知らせは出ない',dev.log.toasts);
 }
+/* 配った接続先（_applyDevCfg の reset＋stage）で記録の無い端末も同じ道に入る（反証 2026-11-28 の指摘で足した） */
+head('9. 配った接続先（reset＋stage）・記録の無い端末');
+{
+  const sheet=makeBoard(60,3);
+  const srv=makeServer(GAS,sheet);
+  const OLD=String(Date.now()-40*DAY);
+  const dev=makeDevice(srv,{ls:{hbcr_last_sync_ts:OLD,hbcr_last_full_ts:OLD},net:{delay:b=>b.action==='digest'?30:10}});
+  const r=await dev.sb.syncCatchUp(true,{reset:true,stage:true});
+  ok(r===true,'追いつきが成功する',dev.log.toasts);
+  const ev=dev.log.ev, iR=liftIdx(dev), iH=ev.lastIndexOf('hide',iR);
+  const pre=reqs(ev.slice(0,iH));
+  ok(iR>0&&pre.length===2&&pre.indexOf('req:digest')>=0&&pre.some(e=>/^req:getDays:/.test(e)),'幕が外れるまでの要求は窓の getDays と digest の2本',pre);
+  ok(dev.mem.hbcr_last_sync_ts!==OLD&&Number(dev.mem.hbcr_last_sync_ts)>Number(OLD),'前の接続先の基準は使わず、新しい接続先の digest から基準を作り直す',dev.mem.hbcr_last_sync_ts);
+  ok(dev.log.markFull===1&&dev.sb.hbHistPartial_()===false&&localDiff(dev,srv).length===0,'最後に全部の日がそろい、照合済みの印が付く');
+}
 for(const order of ['digest が先に読む','窓が先に読む']){
   head('9. 窓と digest の読みの間にサーバーで追加・削除（'+order+'）');
   const sheet=makeBoard(200,6), delSheet=[['id','deletedAt','date']];

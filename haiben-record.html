@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-2y+ETX0mnDzE80Bl9IkW/2LLj25eM9CaiL6BHJB+Hvw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-ErcD963tFOp3FhnX6H66GcurrkWvrC2N9j3ZatFz2qg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -2815,7 +2815,8 @@ async function _syncCatchUpRun(showLoader,opts){
     var sj=null,ok;
     /* 記録の無い端末の起動（2026-11-28）: 幕が外れるまでの直列の通信を1本にする。
        digest を先に始め（読むだけ・取り込みの基準と関係しない）、1本目で今日だけでなく直近の窓の日を全部受け取る。
-       ★条件はここで1回だけ決める（1本目の取り込みの後は記録があるため）。手動の更新・reset・基準のある端末の道は今までどおり */
+       ★条件はここで1回だけ決める（1本目の取り込みの後は記録があるため）。手動の更新・基準のある端末・記録のある端末の道は今までどおり。
+       reset でも、記録の無い端末に stage を付けた時（配った接続先＝_applyDevCfg）はこの道に入る（基準は新しい接続先の digest から作る） */
     var _par=_stg&&noCursor&&!(Array.isArray(D.records)&&D.records.some(function(r){return isUserRec(r)}));
     var _dP=null,_dFrom='';
     if(_par){_dFrom=_hbKeepFrom();_dP=_hbDigestFetch(_dFrom);_dP.catch(function(){});}   // 途中で抜けて待たない時も、拒否を未処理にしない
