@@ -52,7 +52,7 @@ const rowObj=r=>{const o={};REC_HEADERS_FULL.forEach((h,i)=>{o[h]=r[i]});return 
 
 function makeServer(src,sheet,opts){
   opts=opts||{};
-  const ctx=makeGasCtx(src,sheet,{writable:false,sheets:{Deleted:[['id','deletedAt','date']]},
+  const ctx=makeGasCtx(src,sheet,{writable:false,sheets:{Deleted:opts.delSheet||[['id','deletedAt','date']]},config:opts.config,
     residents:[{id:1,name:'入居者甲',room:'101',active:true},{id:2,name:'入居者乙',room:'102',active:true}]});
   const calls=[];
   function post(bodyStr){
@@ -80,9 +80,9 @@ function makeDevice(server,init){
     X.varDecl('SYNC_OVERLAP_MS'),X.fn('_cursorFromResponse'),X.varDecl('LAST_SYNC_KEY'),X.fn('_getLastSyncTs'),X.fn('_setLastSyncTs'),
     X.varDecl('LAST_FULL_KEY'),X.varDecl('FULL_SYNC_INTERVAL_MS'),X.fn('_needFullSync'),
     X.varDecl('HB_DIGEST_CHUNK'),X.varDecl('_verifyBusy'),X.fn('_hbIdHash32'),X.fn('_hbKeepFrom'),X.fn('_hbDigestLocal'),X.fn('_hbTsGas'),X.fn('_hbDigestDiff'),
-    X.varDecl('_verifyP'),X.fn('verifyByDigest'),X.fn('_verifyByDigestRun'),
+    X.varDecl('_verifyP'),X.fn('verifyByDigest'),X.fn('_hbDigestFetch'),X.fn('_verifyByDigestRun'),
     X.varDecl('_catchUpP'),X.varDecl('_catchUpLoaderOn'),X.fn('_hbUnknownAction'),X.fn('_hbTodayYmd'),X.fn('syncCatchUp'),X.fn('_syncCatchUpRun'),
-    X.varDecl('_hbBackfill'),X.varDecl('HIST_PARTIAL_KEY'),X.fn('hbHistMarkLoad_'),X.fn('hbHistMarkSet_'),X.fn('hbHistMarkIfEmpty_'),X.fn('hbHistRunning_'),X.fn('hbBackfillBusyDeny_'),X.fn('hbCatchUpDoneRender_'),X.fn('hbCatchUpFailRender_'),X.fn('hbBackfillOn_'),X.fn('hbHistPartial_'),X.fn('hbStageW_'),X.fn('hbStageFrom_'),X.fn('hbBackfillSet_'),X.fn('hbBackfillBand_'),X.fn('hbStageRender_'),X.fn('hbBackfillDeny_'),
+    X.varDecl('_hbBackfill'),X.varDecl('HIST_PARTIAL_KEY'),X.fn('hbHistMarkLoad_'),X.fn('hbHistMarkSet_'),X.fn('hbHistMarkIfEmpty_'),X.fn('hbHistRunning_'),X.fn('hbBackfillBusyDeny_'),X.fn('hbCatchUpDoneRender_'),X.fn('hbCatchUpFailRender_'),X.fn('hbBackfillOn_'),X.fn('hbHistPartial_'),X.fn('hbStageW_'),X.fn('hbStageFrom_'),X.fn('_hbStageDays_'),X.fn('hbBackfillSet_'),X.fn('hbBackfillBand_'),X.fn('hbStageRender_'),X.fn('hbBackfillDeny_'),
     X.varDecl('DATEFIX_HEAL_KEY'),X.varDecl('_dateHealNeeded'),
     X.fn('toNum'),X.varDecl('RECENT_DEL_MS'),X.varDecl('_recentDel'),X.fn('_recentDelHas'),
     X.varDecl('SYS_STAFF_SNAPSHOT_ID'),X.varDecl('SYS_STAFF_SNAPSHOT_MARKER'),X.fn('isUserRec'),X.fn('_findStaffSnapshot'),
@@ -104,7 +104,7 @@ function makeDevice(server,init){
     _delRecHas:id=>!!delIds[String(id)],_delRecAddMany:ids=>{ids.forEach(i=>{delIds[String(i)]=1})},
     syncMasterRoster:()=>{log.roster++},
     showToast:m=>{log.toasts.push(m)},
-    _localKeepDays:()=>init.keepDays||180,
+    _localKeepDays:()=>init.keepFromCfg?(Number(sb.D.cfg&&sb.D.cfg.localKeepDays)||180):(init.keepDays||180),   // keepFromCfg＝実物と同じく設定の値を読む
     hbMasterPending:false,hbApplyMasterIdParam:()=>{},
     buildResSel:()=>{log.render.push('resSel')},renderCfg:()=>{log.render.push('cfg')},
     renderBoard:()=>{
@@ -119,6 +119,17 @@ function makeDevice(server,init){
     document:{getElementById:id=>id==='hbBackfill'?band:id==='hbBackfillMsg'?bandMsg:null,querySelector:()=>screen},
     fetchTO:async(url,o)=>{
       const body=JSON.parse(o.body);
+      /* init.net（2026-11-28）: 要求を出した時と答えが届いた時を分けて記録し、答えを遅らせる（同時に出ているかを見るため）。
+         サーバーが読むのは答えを返す直前（before で読む前に盤面を変えられる） */
+      if(init.net){
+        const tag=body.action+(body.action==='getDays'?':'+body.days.length:'');
+        log.ev.push('req:'+tag);
+        await new Promise(r=>setTimeout(r,(init.net.delay&&init.net.delay(body))||5));
+        if(init.net.fail&&init.net.fail(body)){log.ev.push('err:'+tag);throw new Error('offline（試験で切った）')}
+        if(init.net.before)init.net.before(body);
+        const s=server.post(o.body);log.ev.push('res:'+tag);
+        return{ok:true,json:async()=>JSON.parse(s)}
+      }
       if(init.failGetDaysAfter!=null&&body.action==='getDays'){
         sb.__gd=(sb.__gd||0)+1;
         if(sb.__gd>init.failGetDaysAfter)throw new Error('offline（試験で切った）');
@@ -135,6 +146,8 @@ const localDiff=(dev,server)=>{
 };
 
 (async function main(){
+/* 未処理の Promise 拒否を最初から数える（先に始めた digest を待たずに抜ける道で出ないことを、下の 9 で確かめる） */
+let unhandled=0;process.on('unhandledRejection',()=>{unhandled++});
 
 /* ════════ 1〜3. 記録の無い端末の起動（stage）: 新しい日から・窓で幕を外す・照合済みの印は最後だけ ════════ */
 head('1〜3. 記録の無い端末の起動の追いつき（stage）');
@@ -146,13 +159,17 @@ head('1〜3. 記録の無い端末の起動の追いつき（stage）');
   ok(r===true,'追いつきが成功する',dev.log.toasts);
   const gd=srv.calls.filter(c=>c.action==='getDays');
   const today=ymdLocal(Date.now());
-  ok(gd.length>=3&&gd[0].body.days.length===1&&gd[0].body.days[0]===today,'最初の1本は今日の分（今までどおり）',gd[0]&&gd[0].body.days);
+  // 2026-11-28 1本目を窓に広げたため期待値を変えた
+  const winWant=[];for(let k=0;k<=14;k++)winWant.push(ymdLocal(Date.now()-k*DAY));
+  ok(gd.length>=3&&winWant[14]===dev.sb.hbStageFrom_()&&JSON.stringify(gd[0].body.days)===JSON.stringify(winWant)&&gd[0].body.sys===true&&winWant[0]===today,
+    '最初の1本は今日から hbStageFrom_() の日（'+winWant[14]+'）までの15日・新しい順・職員の一覧の控えつき',gd[0]&&gd[0].body);
   const chunks=gd.slice(1).map(c=>c.body.days);
   const desc=chunks.every(ds=>ds.every((d,i)=>i===0||ds[i-1]>d));
   const across=chunks.every((ds,i)=>i===0||chunks[i-1][chunks[i-1].length-1]>ds[0]);
   ok(desc&&across,'(1) 取り直しは新しい日から古い日へ進む（本の中も本どうしも降順）',chunks.map(ds=>ds[0]+'..'+ds[ds.length-1]));
-  const yest=ymdLocal(Date.now()-DAY);
-  ok(chunks[0][0]===yest,'(1) 照合の最初の本は昨日から始まる',chunks[0][0]);
+  // 2026-11-28 1本目を窓に広げたため期待値を変えた
+  const preWin=ymdLocal(Date.now()-15*DAY);
+  ok(chunks[0][0]===preWin&&chunks.every(ds=>ds.every(d=>d<dev.sb.hbStageFrom_())),'(1) 照合の最初の本は窓より前の日（'+preWin+'）から始まり、窓の日は取り直さない',chunks.map(ds=>ds[0]));
   // (2)
   const ev=dev.log.ev, iR=ev.indexOf('render'), iH=ev.lastIndexOf('hide',iR);
   ok(iR>0&&iH>=0&&iH<iR,'(2) 幕を外してから描き直す',ev);
@@ -164,8 +181,11 @@ head('1〜3. 記録の無い端末の起動の追いつき（stage）');
   const at=dev.log.atLift||{days:new Set()};
   ok([...want].every(d=>at.days.has(d)),'(2) 幕を外した時点で、今日から'+W+'日前（'+from+'）までの日が全部手元にある',[...want].filter(d=>!at.days.has(d)));
   ok(gd.length-1>=2&&chunks[0].length===31,'(2) 新しい GAS（31日ずつ）では最初の1本で外れる',chunks.map(c=>c.length));
-  ok(at.bf&&at.bf.done===31&&at.bf.total>=170,'(2) 受け取り中の印は「済み/全部」の日数を持つ',at.bf);
-  ok(at.band===true&&/31\/\d+日/.test(at.bandMsg),'(2) 受け取り中の帯が出る（日数つき）',at.bandMsg);
+  // 2026-11-28 1本目を窓に広げたため期待値を変えた
+  const kf=dev.sb._hbKeepFrom(), restN=new Set(sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)&&o.date>=kf&&o.date<from).map(o=>o.date)).size;
+  ok(at.bf&&at.bf.done===15&&at.bf.total===181&&restN===166,'(2) 受け取り中の印は「済み/全部」＝窓の15日を足した 15/181 日（残りの違う日 166＋窓 15）',{bf:at.bf,restN});
+  // 2026-11-28 1本目を窓に広げたため期待値を変えた
+  ok(at.band===true&&/（15\/181日）/.test(at.bandMsg),'(2) 受け取り中の帯が出る（15/181日）',at.bandMsg);
   // (3)
   ok(at.lastFull===undefined&&at.markFull===0,'(3) 幕を外した時点では照合済みの印（LAST_FULL）が無い',at);
   ok(dev.log.markFull===1&&!!dev.mem.hbcr_last_full_ts,'(3) 全部終わった後にだけ照合済みの印が付く');
@@ -184,7 +204,12 @@ head('getDaysMax を返さない GAS（7日刻み）');
   const dev=makeDevice(srv);
   const r=await dev.sb.syncCatchUp(true,{stage:true});
   ok(r===true,'追いつきが成功する');
-  ok(dev.log.atLift&&dev.log.atLift.bf.done===14,'7日ずつの時は2本（14日）で幕が外れる',dev.log.atLift&&dev.log.atLift.bf);
+  // 2026-11-28 1本目を窓に広げたため期待値を変えた
+  const at7=dev.log.atLift||{days:new Set()}, from7=dev.sb.hbStageFrom_();
+  const gd7=srv.calls.filter(c=>c.action==='getDays');
+  const winDays=[];for(let k=0;k<=14;k++)winDays.push(ymdLocal(Date.now()-k*DAY));
+  ok(!!dev.log.atLift&&winDays[14]===from7&&winDays.every(d=>at7.days.has(d))&&at7.bf.done===15&&at7.bf.total===120,'7日ずつの GAS でも、幕が外れた時点で窓の15日（'+from7+' から今日）がそろい、帯は 15/120 日',at7.bf);
+  ok(gd7[0].body.days.length===15&&gd7.slice(1).every(c=>c.body.days.length<=7&&c.body.days.every(d=>d<from7)),'残りは7日ずつ・窓より前の日だけ',gd7.slice(0,3).map(c=>c.body.days.length));
   ok(localDiff(dev,srv).filter(d=>d>=ymdLocal(Date.now()-189*DAY)).length===0,'全部終わると比べる日がそろう');
 }
 
@@ -608,6 +633,204 @@ head('lastR: 少量の連なりが窓の頭で切れても、軽く見せない�
   sb._hbBackfill=null;
 }
 
+/* ════════ 9. 記録の無い端末の起動: digest を先に始め、1本目で窓を受け取る（2026-11-28） ════════ */
+const reqs=ev=>ev.filter(e=>/^req:/.test(e));
+const liftIdx=dev=>dev.log.ev.indexOf('render');
+const sheetIds=(sheet,from)=>sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(String(o.id))&&String(o.date)>=from).map(o=>String(o.id)).sort();
+const devIds=dev=>dev.sb.D.records.filter(r=>!/^sys_/.test(String(r.id))).map(r=>String(r.id)).sort();
+function addRow(sheet,id,daysAgo){
+  const t=Date.now()-daysAgo*DAY, ds=ymdJst(t);
+  const row={id:id,residentId:1,date:ds,time:'11:00',datetime:ds+'T11:00',type:'urine',urineAmt:'中',consistency:'',notes:'',staff:'職員甲',
+    createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  sheet.push(REC_HEADERS_FULL.map(h=>row[h]===undefined?'':row[h]));
+}
+function delRow(sheet,delSheet,daysAgo){
+  const ds=ymdJst(Date.now()-daysAgo*DAY);
+  const k=sheet.findIndex((r,i)=>i>0&&rowObj(r).date===ds&&!/^sys_/.test(String(rowObj(r).id)));
+  const id=String(rowObj(sheet[k]).id);sheet.splice(k,1);delSheet.push([id,Date.now(),ds]);return id;
+}
+head('9. 記録の無い端末の起動: 幕が外れるまでの通信は窓の getDays と digest の2本（同時に出す）');
+{
+  const sheet=makeBoard(200,6);
+  const srv=makeServer(GAS,sheet);
+  const dev=makeDevice(srv,{net:{delay:b=>b.action==='digest'?30:10}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true,'追いつきが成功する',dev.log.toasts);
+  const ev=dev.log.ev, iR=liftIdx(dev), iH=ev.lastIndexOf('hide',iR);
+  const pre=reqs(ev.slice(0,iH));
+  ok(iR>0&&iH>=0,'幕が先に外れる',ev.slice(0,12));
+  ok(pre.length===2&&pre.indexOf('req:digest')>=0&&pre.indexOf('req:getDays:15')>=0,'幕が外れるまでに出た要求は「窓（15日）の getDays」と digest の2本だけ',pre);
+  ok(ev.indexOf('req:digest')<ev.indexOf('res:getDays:15')&&ev.indexOf('req:getDays:15')<ev.indexOf('res:digest'),'2本は同時に出ている（digest の要求は窓の答えより前・窓の要求は digest の答えより前）',ev.slice(0,6));
+  const w=srv.calls.find(c=>c.action==='getDays');
+  ok(w&&w.body.sys===true&&w.body.days[0]===ymdLocal(Date.now())&&w.body.days.every((d,i)=>i===0||w.body.days[i-1]>d),'窓の getDays は今日から新しい順・職員の一覧の控えつき',w&&w.body);
+  const post=reqs(ev.slice(iR));
+  ok(post.length>=1&&post.every(e=>/^req:getDays:/.test(e)),'3本目以降（残りの日）は幕の後',post.slice(0,3));
+  ok(srv.calls.filter(c=>c.action==='digest').length===1,'digest は1本だけ（先に始めた分を照合で使う）');
+  const from=dev.sb.hbStageFrom_(), at=dev.log.atLift||{days:new Set()};
+  const want=new Set(sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)&&o.date>=from).map(o=>o.date));
+  ok([...want].every(d=>at.days.has(d)),'幕を外した時点で、窓の日（'+from+' から今日）が全部手元にある',[...want].filter(d=>!at.days.has(d)));
+  ok(at.lastFull===undefined&&at.markFull===0&&at.lockSafe===false&&at.band===true,'幕を外した時点では照合済みの印が無く、自動ロックで消さず、帯が出ている',at);
+  ok(Number(dev.mem.hbcr_last_sync_ts)>0,'差分の基準は digest の読み始めから作られている');
+  ok(dev.log.markFull===1&&!('hbcr_hist_partial' in dev.mem)&&dev.sb.hbHistPartial_()===false&&dev.band.hidden===true&&dev.sb._hbBackfill===null,'最後に照合済みの印が付き、印と帯が消える');
+  ok(localDiff(dev,srv).length===0,'全部の日がサーバーとそろう');
+  ok(dev.log.toasts.length===0,'知らせは出ない',dev.log.toasts);
+}
+/* 配った接続先（_applyDevCfg の reset＋stage）で記録の無い端末も同じ道に入る（反証 2026-11-28 の指摘で足した） */
+head('9. 配った接続先（reset＋stage）・記録の無い端末');
+{
+  const sheet=makeBoard(60,3);
+  const srv=makeServer(GAS,sheet);
+  const OLD=String(Date.now()-40*DAY);
+  const dev=makeDevice(srv,{ls:{hbcr_last_sync_ts:OLD,hbcr_last_full_ts:OLD},net:{delay:b=>b.action==='digest'?30:10}});
+  const r=await dev.sb.syncCatchUp(true,{reset:true,stage:true});
+  ok(r===true,'追いつきが成功する',dev.log.toasts);
+  const ev=dev.log.ev, iR=liftIdx(dev), iH=ev.lastIndexOf('hide',iR);
+  const pre=reqs(ev.slice(0,iH));
+  ok(iR>0&&pre.length===2&&pre.indexOf('req:digest')>=0&&pre.some(e=>/^req:getDays:/.test(e)),'幕が外れるまでの要求は窓の getDays と digest の2本',pre);
+  ok(dev.mem.hbcr_last_sync_ts!==OLD&&Number(dev.mem.hbcr_last_sync_ts)>Number(OLD),'前の接続先の基準は使わず、新しい接続先の digest から基準を作り直す',dev.mem.hbcr_last_sync_ts);
+  ok(dev.log.markFull===1&&dev.sb.hbHistPartial_()===false&&localDiff(dev,srv).length===0,'最後に全部の日がそろい、照合済みの印が付く');
+}
+for(const order of ['digest が先に読む','窓が先に読む']){
+  head('9. 窓と digest の読みの間にサーバーで追加・削除（'+order+'）');
+  const sheet=makeBoard(200,6), delSheet=[['id','deletedAt','date']];
+  const srv=makeServer(GAS,sheet,{delSheet});
+  let reads=0, delIn=null, delOut=null;
+  const before=b=>{
+    if(b.action==='digest'||(b.action==='getDays'&&b.days.length>1&&reads<2)){
+      reads++;
+      if(reads===2){addRow(sheet,'r_naka_tsuika',3);addRow(sheet,'r_soto_tsuika',60);delIn=delRow(sheet,delSheet,2);delOut=delRow(sheet,delSheet,50)}
+    }
+  };
+  const dFirst=order==='digest が先に読む';
+  const dev=makeDevice(srv,{net:{delay:b=>b.action==='digest'?(dFirst?5:30):(dFirst?30:5),before}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true&&reads===2,'追いつきが成功する（間に変更を入れた）',{r,reads});
+  const ev=dev.log.ev;
+  ok(dFirst?ev.indexOf('res:digest')<ev.indexOf('res:getDays:15'):ev.indexOf('res:getDays:15')<ev.indexOf('res:digest'),'前提: 読む順が '+order,ev.slice(0,6));
+  const from=dev.sb._hbKeepFrom(), ids=new Set(devIds(dev));
+  ok(ids.has('r_naka_tsuika')&&ids.has('r_soto_tsuika'),'間に足された記録（窓の中・窓の外）を取りこぼさない');
+  ok(!ids.has(delIn)&&!ids.has(delOut),'間に消された記録（窓の中・窓の外）が手元に戻らない',{delIn,delOut});
+  ok(JSON.stringify(devIds(dev))===JSON.stringify(sheetIds(sheet,from)),'手元の記録がサーバーと1件残らず一致する');
+  ok(localDiff(dev,srv).length===0&&dev.log.markFull===1,'全部の日がそろい、照合済みの印が付く');
+}
+head('9. 届いた設定で窓が広がる時（危険の日数を大きく）');
+for(const c of [{srvD:10,locD:3,first:15,W:21},{srvD:20,locD:20,first:31,W:41}]){
+  const sheet=makeBoard(200,4);
+  const srv=makeServer(GAS,sheet,{config:{stoolDangerD:c.srvD}});
+  const dev=makeDevice(srv,{cfg:{stoolDangerD:c.locD},net:{delay:()=>5}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  const w=srv.calls.find(x=>x.action==='getDays');
+  ok(r===true&&w.body.days.length===c.first,'1本目の窓は手元の設定で '+c.first+' 日（31日まで）',w.body.days.length);
+  ok(dev.sb.hbStageW_()===c.W,'届いた設定で窓は '+c.W+' 日になる',dev.sb.hbStageW_());
+  const from=dev.sb.hbStageFrom_(), at=dev.log.atLift||{days:new Set()};
+  const want=new Set(sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)&&o.date>=from).map(o=>o.date));
+  ok(!!dev.log.atLift&&[...want].every(d=>at.days.has(d)),'幕は早く外れない（外れた時点で広がった窓の '+want.size+' 日が全部手元にある）',[...want].filter(d=>!at.days.has(d)));
+  ok(localDiff(dev,srv).length===0&&dev.log.markFull===1,'最後に全部の日がそろう');
+}
+head('9. 届いた設定で保持日数が延びる時（先に始めた digest の始まりの日より前の日がある）');
+{
+  const sheet=makeBoard(300,2);
+  const srv=makeServer(GAS,sheet,{config:{localKeepDays:270}});
+  const dev=makeDevice(srv,{keepFromCfg:true,net:{delay:()=>5}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  const dg=srv.calls.filter(c=>c.action==='digest');
+  ok(r===true&&dev.sb._localKeepDays()===270,'前提: 1本目で届いた設定で保持日数が 180→270 日になる',dev.sb._localKeepDays());
+  ok(dg.length===2&&dg[0].body.from>dg[1].body.from,'先に始めた digest（180日）は使わず、270日の始まりで取り直す',dg.map(c=>c.body.from));
+  ok(JSON.stringify(devIds(dev))===JSON.stringify(sheetIds(sheet,dev.sb._hbKeepFrom()))&&dev.log.markFull===1,'270日ぶんを1件残らず受け取ってから照合済みの印を付ける');
+}
+head('9. 旧 GAS への戻り道');
+{
+  // GETDAYS_MAX が 7 の GAS（1回7日まで）
+  const src7=GAS.replace('const GETDAYS_MAX = 31;','const GETDAYS_MAX = 7;');
+  ok(src7!==GAS,'前提: GAS の GETDAYS_MAX を 7 に置き換えられた');
+  const sheet=makeBoard(120,4);
+  const srv=makeServer(src7,sheet);
+  const dev=makeDevice(srv,{net:{delay:()=>5}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  const gd=srv.calls.filter(c=>c.action==='getDays');
+  ok(r===true,'1回7日までの GAS でも起動が成功する',dev.log.toasts);
+  ok(gd[0].body.days.length===15&&gd[1].body.days.length===1&&gd[1].body.sys===true&&gd.slice(2).every(c=>c.body.days.length<=7),'窓（15日）を断られたら今日1日＋控えでやり直し、残りは7日ずつ',gd.slice(0,4).map(c=>c.body.days.length));
+  ok(dev.log.toasts.length===0,'断られた1本目で失敗の知らせを出さない',dev.log.toasts);
+  const from=dev.sb.hbStageFrom_(), at=dev.log.atLift||{days:new Set()};
+  const want=new Set(sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)&&o.date>=from).map(o=>o.date));
+  ok(!!dev.log.atLift&&[...want].every(d=>at.days.has(d)),'幕が外れた時点で窓の日が全部手元にある');
+  ok(localDiff(dev,srv).length===0&&dev.log.markFull===1&&dev.sb.hbHistPartial_()===false,'全部そろって印が消える');
+}
+{
+  // digest を知らない GAS
+  const sheet=makeBoard(60,4);
+  const base=makeServer(GAS,sheet);
+  const srv={ctx:base.ctx,calls:base.calls,post(b){const j=JSON.parse(b);if(j.action==='digest'){base.calls.push({action:'digest',body:j});return JSON.stringify({ok:false,error:'unknown action: digest'})}return base.post(b)}};
+  const dev=makeDevice(srv,{net:{delay:()=>5},ls:{hbcr_datefix_heal_v1:'1'}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true&&srv.calls.some(c=>c.full),'digest を知らない GAS は今までどおり全件へ戻って成功する',srv.calls.map(c=>c.action));
+  ok(dev.log.markFull>=1&&dev.sb.hbHistPartial_()===false&&JSON.stringify(devIds(dev))===JSON.stringify(sheetIds(sheet,dev.sb._hbKeepFrom())),'全件で受け取り、印が消え、手元がサーバーと一致する');
+}
+{
+  // sys を知らない GAS（sysVer を返さない版）
+  const srcNoSys=GAS.replace('sysVer: wantSys ? 1 : undefined','sysVer: undefined');
+  ok(srcNoSys!==GAS,'前提: GAS の sysVer を返さない版を作れた');
+  const sheet=makeBoard(60,4);
+  const srv=makeServer(srcNoSys,sheet);
+  const dev=makeDevice(srv,{net:{delay:()=>5}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  ok(r===true&&srv.calls.some(c=>c.full)&&dev.log.markFull>=1&&dev.sb.hbHistPartial_()===false,'sys を知らない GAS は今までどおり全件へ戻って成功する',srv.calls.map(c=>c.action));
+  await new Promise(r=>setTimeout(r,50));
+  ok(unhandled===0,'先に始めた digest を使わずに抜けても、未処理の拒否が出ない',unhandled);
+}
+head('9. digest の通信が失敗した時');
+{
+  const sheet=makeBoard(200,4);
+  const srv=makeServer(GAS,sheet);
+  const dev=makeDevice(srv,{net:{delay:()=>5,fail:b=>b.action==='digest'}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  await new Promise(r=>setTimeout(r,50));
+  ok(r===false,'追いつきは失敗を返す');
+  ok(dev.log.ld[dev.log.ld.length-1]==='hide'&&dev.sb._catchUpLoaderOn===false&&!dev.log.atLift,'幕は閉じる（先に外さない）',dev.log.ld);
+  ok(dev.sb.hbHistPartial_()===true&&dev.mem.hbcr_hist_partial==='1'&&dev.log.markFull===0&&!dev.mem.hbcr_last_full_ts,'印は残り、照合済みにしない');
+  ok(!srv.calls.some(c=>c.full),'通信の失敗では全件に戻さない（今までどおり）');
+  ok(unhandled===0,'未処理の Promise 拒否が出ない',unhandled);
+}
+{
+  // 窓の getDays と digest の両方が通信の失敗（先に始めた digest を待たずに抜ける道）
+  const srv=makeServer(GAS,makeBoard(30,4));
+  const dev=makeDevice(srv,{net:{delay:b=>b.action==='digest'?30:5,fail:()=>true}});
+  const r=await dev.sb.syncCatchUp(true,{stage:true});
+  await new Promise(r=>setTimeout(r,80));
+  ok(r===false&&dev.log.ld[dev.log.ld.length-1]==='hide'&&dev.sb.hbHistPartial_()===true,'両方切れても幕は閉じ、印は残る');
+  ok(dev.log.toasts.length===1&&/API同期失敗/.test(dev.log.toasts[0]),'1本目の通信の失敗は今までと同じ知らせを1回出す',dev.log.toasts);
+  ok(unhandled===0,'未処理の Promise 拒否が出ない',unhandled);
+}
+head('9. 記録のある端末・基準のある端末の通信の順序は今までどおり');
+{
+  const sheet=makeBoard(60,4);
+  const recs=sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)).map(o=>Object.assign({},o,{residentId:Number(o.residentId)}));
+  // 記録あり・基準なし（stage を渡しても）
+  const s1=makeServer(GAS,sheet);
+  const d1=makeDevice(s1,{records:recs.slice(),net:{delay:()=>5},ls:{hbcr_datefix_heal_v1:'1'}});
+  const r1=await d1.sb.syncCatchUp(true,{stage:true});
+  const e1=d1.log.ev.filter(e=>/^(req|res):/.test(e));
+  ok(r1===true&&JSON.stringify(e1.slice(0,4))===JSON.stringify(['req:getDays:1','res:getDays:1','req:digest','res:digest'])&&s1.calls[0].body.sys===true,'記録のある端末: 今日1日＋控え → 答えの後に digest（今までどおり）',e1.slice(0,4));
+  // 記録なし・基準あり（全データ削除の後）
+  const s2=makeServer(GAS,sheet);
+  const d2=makeDevice(s2,{net:{delay:()=>5},ls:{hbcr_last_sync_ts:String(Date.now()-60000),hbcr_datefix_heal_v1:'1'}});
+  const r2=await d2.sb.syncCatchUp(true,{stage:true});
+  const e2=d2.log.ev.filter(e=>/^(req|res):/.test(e));
+  ok(r2===true&&JSON.stringify(e2.slice(0,6))===JSON.stringify(['req:getDays:1','res:getDays:1','req:getAll','res:getAll','req:digest','res:digest'])&&s2.calls[1].body.since>0,'基準のある端末: 今日1日 → 差分（窓つき） → digest（今までどおり）',e2.slice(0,6));
+  // 手動の更新（stage なし・記録なし）
+  const s3=makeServer(GAS,sheet);
+  const d3=makeDevice(s3,{net:{delay:()=>5}});
+  const r3=await d3.sb.syncCatchUp(true);
+  const e3=d3.log.ev.filter(e=>/^(req|res):/.test(e));
+  ok(r3===true&&JSON.stringify(e3.slice(0,4))===JSON.stringify(['req:getDays:1','res:getDays:1','req:digest','res:digest'])&&!d3.log.atLift,'手動の更新（stage なし）: 今日1日 → digest・最後まで幕（今までどおり）',e3.slice(0,4));
+  // reset（記録なしでも stage なし）
+  const s4=makeServer(GAS,sheet);
+  const d4=makeDevice(s4,{net:{delay:()=>5},ls:{hbcr_last_sync_ts:String(Date.now()-60000),hbcr_datefix_heal_v1:'1'}});
+  const r4=await d4.sb.syncCatchUp(true,{reset:true});
+  const e4=d4.log.ev.filter(e=>/^(req|res):/.test(e));
+  ok(r4===true&&JSON.stringify(e4.slice(0,4))===JSON.stringify(['req:getDays:1','res:getDays:1','req:digest','res:digest']),'接続先の保存（reset・stage なし）: 今日1日 → digest（今までどおり）',e4.slice(0,4));
+}
+
 /* ════════ 8. IndexedDB を開く待ち ════════ */
 head('8. IndexedDB を開く待ち（移し替え済みの端末＝手元の localStorage に写しが無く、諦めると全部の取り直しになる時だけ長く）');
 {
@@ -625,6 +848,9 @@ head('8. IndexedDB を開く待ち（移し替え済みの端末＝手元の loc
   ok(w()===JSON.stringify({open:3000,read:8000}),'写しだけある時も 3秒/8秒');
   ok(/return _idbOpen\(_w\.open\)\.then/.test(X.fn('_storeLoad'))&&/_idbReadAll\(db,_w\.read\)/.test(X.fn('_storeLoad')),'起動の読み込み（_storeLoad）がこの待ちを使う');
 }
+
+await new Promise(r=>setTimeout(r,100));
+ok(unhandled===0,'試験の全体を通して、未処理の Promise 拒否が出ない',unhandled);
 
 console.log('\n══════════════════════════════════');
 console.log('  ✅ '+pass+' 件  /  ❌ '+fail+' 件');

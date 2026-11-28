@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-ELd8/GkmtNdcTgJcbd2Gs1HAf7cQiErwlN7ENLxNcFM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-ErcD963tFOp3FhnX6H66GcurrkWvrC2N9j3ZatFz2qg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -2693,19 +2693,35 @@ function verifyByDigest(opts){
   if(typeof hbBackfillBand_==='function'){try{hbBackfillBand_()}catch(e){}}   // 照合の始まり（帯の文を「受け取っています」へ）
   return _verifyP;
 }
+/* digest の取得（2026-11-28 に _verifyByDigestRun から切り出した。中身は今までと同じ）。
+   答えが ok でない時は例外にし、返っていた答えを例外の hbJ に載せる（呼んだ側が「知らない口か」を見るため） */
+async function _hbDigestFetch(from){
+  var j=null;
+  try{
+    var body={action:'digest',from:from};if(apiToken)body.token=apiToken;
+    var _hbD=(typeof hbTryLive_==='function')?await hbTryLive_(body,30000,false):undefined;   // 保存先を切り替えた後は新しい保存先の要約（統合 0064）
+    if(_hbD!==undefined){j=_hbD}else{
+    var r=await fetchTO(apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),cache:'no-store'},30000);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    j=await r.json();
+    }
+    if(!j||j.ok!==true||!j.days||typeof j.days!=='object')throw new Error((j&&j.error)||'digest 非対応');
+    return j;
+  }catch(e){
+    if(e&&typeof e==='object'&&e.hbJ===undefined){try{e.hbJ=j}catch(_){}}
+    throw e;
+  }
+}
 async function _verifyByDigestRun(opts){
   try{
     var from=(typeof opts.from==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(opts.from))?opts.from:_hbKeepFrom(),j=null;
+    /* 先に始めた digest（opts.digestP・記録の無い端末の起動だけ・2026-11-28）。先に決めた始まりの日（opts.digestFrom）が
+       今の始まりの日より後の時（1本目で届いた設定で保持日数が延びた時）は、その間の日を比べられないので使わずに取り直す */
+    var _dp=(opts.digestP&&typeof opts.digestP.then==='function'&&!(typeof opts.digestFrom==='string'&&opts.digestFrom>from))?opts.digestP:null;
     try{
-      var body={action:'digest',from:from};if(apiToken)body.token=apiToken;
-      var _hbD=(typeof hbTryLive_==='function')?await hbTryLive_(body,30000,false):undefined;   // 保存先を切り替えた後は新しい保存先の要約（統合 0064）
-      if(_hbD!==undefined){j=_hbD}else{
-      var r=await fetchTO(apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),cache:'no-store'},30000);
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      j=await r.json();
-      }
-      if(!j||j.ok!==true||!j.days||typeof j.days!=='object')throw new Error((j&&j.error)||'digest 非対応');
+      j=_dp?await _dp:await _hbDigestFetch(from);
     }catch(e){
+      if(e&&e.hbJ!==undefined)j=e.hbJ;   // 答えが返っていた時は、その答えで「digest を知らない GAS」かを見る（今までと同じ）
       /* ★全件に戻すのは「digest を知らない GAS」と分かった時だけ（2026-10-28）。通信の失敗・時間切れ・混雑（割当の超過など）で
          全件に戻すと、GAS が遅い時ほど最大46秒の全件を呼ぶ。その時は照合済みにせず、次の機会に改めて照合する */
       if(!_hbUnknownAction(j,'digest')){console.warn('[hbcr] 日別の照合ができない（次の機会に照合する）:',e&&e.message);return false}
@@ -2732,16 +2748,16 @@ async function _verifyByDigestRun(opts){
     var diff=_hbDigestDiff(j.days,_hbDigestLocal(from,D.records),from).slice().reverse();
     var _staged=false;
     for(var i=0;i<diff.length;i+=_chunk){
+      /* 段階の受け取り（起動の追いつきだけ・2026-11-28）: まだ取っていない違う日が全部「直近の窓の始まり」より前になったら、
+         呼んだ側へ1回だけ知らせる（幕を外して、残りは裏で受け取る）。窓の始まりは知らせる時点で決める（名簿・設定は1本目で届く）。
+         ★各回の取得の前に見る（2026-11-28）。1本目で窓を受け取った端末は、最初の回（i=0）で外れる。前は取得の後に見ていた（i>0 の並びは同じ） */
+      if(!_staged&&typeof opts.stageFrom==='function'&&typeof opts.onStage==='function'){
+        var _sf='';try{_sf=opts.stageFrom()}catch(e){console.warn('[hbcr] 直近の窓の始まりを決められない:',e&&e.message)}
+        if(_sf&&diff[i]<_sf){_staged=true;try{opts.onStage(i,diff.length)}catch(e){console.warn('[hbcr] 段階の受け取りの切り替えに失敗:',e&&e.message)}}
+      }
       if(typeof opts.progress==='function'){try{opts.progress(i,diff.length)}catch(e){}}
       var ok=await syncFromAPI(false,{quiet:true,days:diff.slice(i,i+_chunk),keepLoader:!!opts.inner,noRoster:!!opts.inner});
       if(ok!==true)return false;   // 途中で失敗＝照合済みにしない（次の起動で改めて照合する。取り込めた日は次の digest で一致する）
-      /* 段階の受け取り（起動の追いつきだけ・2026-11-28）: まだ取っていない違う日が全部「直近の窓の始まり」より前になったら、
-         呼んだ側へ1回だけ知らせる（幕を外して、残りは裏で受け取る）。窓の始まりは知らせる時点で決める（名簿・設定は今日分で届く） */
-      var _done=Math.min(i+_chunk,diff.length);
-      if(!_staged&&typeof opts.stageFrom==='function'&&typeof opts.onStage==='function'&&_done<diff.length){
-        var _sf='';try{_sf=opts.stageFrom()}catch(e){console.warn('[hbcr] 直近の窓の始まりを決められない:',e&&e.message)}
-        if(_sf&&diff[_done]<_sf){_staged=true;try{opts.onStage(_done,diff.length)}catch(e){console.warn('[hbcr] 段階の受け取りの切り替えに失敗:',e&&e.message)}}
-      }
     }
     if(!opts.noMark)_markFullSync();   // 直近14日だけの照合（_healByDigest）は全日の照合済みにしない
     if(diff.length)console.log('[hbcr] 日別の照合: 違った日',diff.length,'日を取り直しました');
@@ -2797,28 +2813,48 @@ async function _syncCatchUpRun(showLoader,opts){
   if(showLoader){ldShow('サーバーから受け取っています...');_catchUpLoaderOn=true}
   try{
     var sj=null,ok;
-    ok=await syncFromAPI(false,{quiet:!showLoader,keepLoader:true,noRoster:true,days:[_hbTodayYmd()],
-      fetch:async function(){sj=await apiGet({days:[_hbTodayYmd()],sys:true});return sj}});
+    /* 記録の無い端末の起動（2026-11-28）: 幕が外れるまでの直列の通信を1本にする。
+       digest を先に始め（読むだけ・取り込みの基準と関係しない）、1本目で今日だけでなく直近の窓の日を全部受け取る。
+       ★条件はここで1回だけ決める（1本目の取り込みの後は記録があるため）。手動の更新・基準のある端末・記録のある端末の道は今までどおり。
+       reset でも、記録の無い端末に stage を付けた時（配った接続先＝_applyDevCfg）はこの道に入る（基準は新しい接続先の digest から作る） */
+    var _par=_stg&&noCursor&&!(Array.isArray(D.records)&&D.records.some(function(r){return isUserRec(r)}));
+    var _dP=null,_dFrom='';
+    if(_par){_dFrom=_hbKeepFrom();_dP=_hbDigestFetch(_dFrom);_dP.catch(function(){});}   // 途中で抜けて待たない時も、拒否を未処理にしない
+    var _d1=_par?_hbStageDays_():[_hbTodayYmd()], _fe=null;
+    ok=await syncFromAPI(false,{quiet:_d1.length>1?true:!showLoader,keepLoader:true,noRoster:true,days:_d1,
+      fetch:async function(){try{sj=await apiGet({days:_d1,sys:true})}catch(e){_fe=e;throw e}return sj}});   // 取得は必ずここで始める（_fetchStartAt より後）
+    if(ok!==true&&_d1.length>1){
+      /* 窓を広げて頼んだ1本目が通らない時: 旧 GAS（1回7日まで等）が答えた時は、今日1日だけで今までどおりやり直す。
+         通信の失敗は今までと同じ知らせを出して失敗とする（1本目は知らせを出さずに頼んだため） */
+      if(!_hbUnknownAction(sj,'getDays')&&sj&&typeof sj==='object'){
+        sj=null;_d1=[_hbTodayYmd()];
+        ok=await syncFromAPI(false,{quiet:!showLoader,keepLoader:true,noRoster:true,days:_d1,
+          fetch:async function(){sj=await apiGet({days:_d1,sys:true});return sj}});
+      }else if(!sj&&showLoader){try{showToast('⚠️ API同期失敗: '+((_fe&&_fe.message)||'通信できません'))}catch(e){}}
+    }
     if(ok!==true){
       /* getDays を知らない旧 GAS（2026-10-07 より前の版）＝今までどおり全件。通信の失敗・時間切れ・混雑・合言葉の違いは、
          全件にしても同じか重くなるだけなので、ここで失敗とする（全件に戻すのは旧版と分かった時だけ） */
       if(_hbUnknownAction(sj,'getDays'))return await syncFromAPI(false,{full:true,keepLoader:true});
       return false;   // 失敗の知らせは呼んだ側（「更新に失敗しました」等）とヘッダの接続表示が出す
     }
+    /* 1本目で窓を受け取れた日数（表示だけに足す・2026-11-28）。照合の違う日・刻みには入らないので、幕と帯の「済み/全部」に足して見せる。
+       やり直し（今日1日に戻した時）と、窓で頼まない道は 0 */
+    var _w=(_par&&_d1.length>1)?_d1.length:0;
     var sysOk=!!(sj&&Number(sj.sysVer)>=1);
     if(!sysOk&&(opts.needSys||noCursor))return await syncFromAPI(false,{full:true,keepLoader:true});
     if(!noCursor){
       ok=await syncFromAPI(false,{heal:true,keepLoader:true,noRoster:true});
       if(ok!==true)return false;
     }
-    var v=await verifyByDigest({setCursor:noCursor,inner:true,progress:showLoader?function(i,n){
-      if(_lifted){hbBackfillSet_(i,n);return}   // 幕を外した後は幕を出さず、帯の日数だけ進める
-      ldShow('サーバーから受け取っています（'+i+'/'+n+'日）...');
+    var v=await verifyByDigest({setCursor:noCursor,inner:true,digestP:_dP||undefined,digestFrom:_dP?_dFrom:undefined,progress:showLoader?function(i,n){
+      if(_lifted){hbBackfillSet_(i+_w,n+_w);return}   // 幕を外した後は幕を出さず、帯の日数だけ進める
+      ldShow('サーバーから受け取っています（'+(i+_w)+'/'+(n+_w)+'日）...');
     }:null,
       stageFrom:_stg?hbStageFrom_:null,
       onStage:_stg?function(done,n){
         _lifted=true;_hbStageLifted=true;
-        _hbBackfill={done:done,total:n,from:hbStageFrom_()};
+        _hbBackfill={done:done+_w,total:n+_w,from:hbStageFrom_()};
         _catchUpLoaderOn=false;ldHide();
         hbBackfillBand_();
         hbStageRender_();
@@ -2877,6 +2913,16 @@ function hbStageW_(){
 function hbStageFrom_(){
   var d=new Date();d.setDate(d.getDate()-hbStageW_());
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+/* 記録の無い端末の起動の1本目で受け取る日（2026-11-28）: 今日から直近の窓の始まりの日まで・新しい順・31日まで（GAS の GETDAYS_MAX） */
+function _hbStageDays_(){
+  var out=[],from=hbStageFrom_(),d=new Date();
+  for(var k=0;k<31;k++){
+    var s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(s<from)break;
+    out.push(s);d.setDate(d.getDate()-1);
+  }
+  return out.length?out:[_hbTodayYmd()];
 }
 function hbBackfillSet_(i,n){if(!_hbBackfill)return;_hbBackfill.done=i;_hbBackfill.total=n;hbBackfillBand_()}
 /* 帯の出し入れはここ1か所（追いつき・照合の始まりと終わり・_markFullSync・控えを false にする所から呼ぶ）。
