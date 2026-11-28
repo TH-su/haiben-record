@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-21d9pBoggSIJt9vk/pKbOL6jGkDJWBGQ6+JDoT++Dqk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-w8dgxicqRmRQElSLuQea9Q08p8c1lM3nwwT5eid1Z2k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -1135,7 +1135,7 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
      切り替えた後の帯（hbNoLogin）が出ている間は出さない -->
 <div class="hb-nologin" id="hbPreLogin" role="status" hidden>この端末はまだログインしていません。排泄ケア記録の保存先の切り替えに向けて、事務所で「端末登録の QR」を出してもらい、この端末のカメラで読んでください。<span class="hb-nologin-sub">ホーム画面のアイコンから開いている時は、カメラで読んでもこの画面には届きません。<a class="hb-nologin-a" href="../care-tools/login.html">ログインの画面</a>を開き、QR の下の8文字の「登録の番号」を入れてください。</span></div>
 <!-- 記録の無い端末の起動で、直近の窓を受け取って幕を外した後、残りの過去の記録を裏で受け取っている間の帯（hbBackfillBand_ が出し入れする・2026-11-28・文は仮置き）。画面だけ・印刷しない -->
-<div class="hb-nologin" id="hbBackfill" role="status" hidden><span id="hbBackfillMsg">過去の記録を受け取っています。記録の入力はできます。</span><span class="hb-nologin-sub">3か月の平均・帳票・過去の履歴は、受け取りが終わってからご覧ください。</span></div>
+<div class="hb-nologin" id="hbBackfill" role="status" hidden><span id="hbBackfillMsg">過去の記録を受け取っています。入力はできます。平均・帳票・履歴は終わってから見られます。</span></div>
 <div class="hb-nologin" id="hbNoLogin" role="status" hidden>この端末はログインしていません。排泄ケア記録の保存先を切り替えた後は、ログインしていないと記録をサーバーへ送れません。入れた記録はこの端末に控えてあり、ログインすると送ります。メニューの『ログイン』からログインしてください。</div>
 
 <!-- 入居者マスタから本人単位で開いた時の確認バー（誰を開いているかを示す＝取り違え防止）。既定は非表示 -->
@@ -2607,7 +2607,7 @@ function _needFullSync(){
     return (Date.now()-v)>=FULL_SYNC_INTERVAL_MS;
   }catch(e){return true}
 }
-function _markFullSync(){try{localStorage.setItem(LAST_FULL_KEY,String(Date.now()))}catch(e){}if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(true)}   // 全部の日がそろった＝「過去の記録が欠けている」の控えも外す（2026-11-28）
+function _markFullSync(){try{localStorage.setItem(LAST_FULL_KEY,String(Date.now()))}catch(e){}if(typeof hbHistMarkSet_==='function')hbHistMarkSet_(false)}   // 全部の日がそろった＝「過去の記録が欠けている」の控えも外す（2026-11-28）
 
 /* ════════ 日別の照合（2026-10-07・1日1回の全件取得の代わり） ════════
    全件取得は全記録（約1.8万件・約4.4MB）を受け取り、GAS の読み取りに最大46秒かかっていた（10/06 実測）。
@@ -2781,6 +2781,7 @@ function syncCatchUp(showLoader,opts){
 }
 async function _syncCatchUpRun(showLoader,opts){
   if(!apiUrl)return false;
+  if(typeof hbHistMarkIfEmpty_==='function')hbHistMarkIfEmpty_();   // 手元に利用者の記録が無い＝過去の記録がそろうまで守る（2026-11-28）
   var noCursor=!!opts.reset||!(_getLastSyncTs()>0);   // reset＝接続先を保存した直後（前の接続先の基準を使わない。消すのは照合で新しい基準を作れた時）
   /* 日付の一度きりの回復（2026-06）は、直す前の記録を持つ端末のためのもの。記録も基準も無い端末には直す記録が無いので、
      印を立てて全件を強制しない（立てないと、この端末は最初の同期で必ず全件になる） */
@@ -2789,7 +2790,7 @@ async function _syncCatchUpRun(showLoader,opts){
   }
   if(_dateHealNeeded)return await syncFromAPI(showLoader,{full:true});   // 誤日付の記録を持つかもしれない旧い端末だけ（一度きり）
   /* 接続先を保存した直後: 前の接続先の照合済みの印は外す（失敗して前の基準が残っても、次の起動で新しい接続先と照合する） */
-  if(opts.reset){try{localStorage.removeItem(LAST_FULL_KEY)}catch(e){}if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(false)}
+  if(opts.reset){try{localStorage.removeItem(LAST_FULL_KEY)}catch(e){}}
   /* opts.stage（2026-11-28）＝起動の追いつきだけ。直近の窓が入った時点で幕を外し、残りは裏で受け取る（手動の更新・接続先の保存は最後まで幕） */
   var _stg=!!(opts.stage&&showLoader),_lifted=false;
   if(_stg)_hbStageLifted=false;
@@ -2838,24 +2839,32 @@ async function _syncCatchUpRun(showLoader,opts){
    窓の中に排便1回分が無い方は、超過の日数が W 日を超える＝赤（危険）の判定は正しい。ただし日数の文は「受け取り中」にする（lastR・fmtEl）。
    受け取っている間の印 _hbBackfill（{done,total,from}）はメモリだけに持ち、端末に保存しない */
 var _hbBackfill=null, _hbStageLifted=false;
-/* 過去の記録がまだ欠けているか（反証レビュー 2026-11-28）。端末に残る状態から決める＝読み込み直し・タブの破棄の後も守りが続く。
-   接続先があり、全日の照合済みの印（LAST_FULL_KEY）が無い間は「部分」。印が24時間より古いだけの端末は部分にしない
-   （全日を一度そろえた端末の日々の照合は、変わった日だけの取り直しのため）。接続先の無い端末（オフライン運用）は部分にしない。
-   lastR は描画のたびに何度も呼ばれるので、印の有無はメモリに控える（_hbFullMarked: null＝まだ読んでいない）。
-   控えは _markFullSync で true、LAST_FULL_KEY を消す所（autoLockWipe・_idbForceFullSync・追いつきの reset）で false にする */
-var _hbFullMarked=null, _hbConnStored=false;
-function hbFullMarkInit_(){
-  try{_hbFullMarked=Number(localStorage.getItem(LAST_FULL_KEY)||0)>0}catch(e){_hbFullMarked=true}   // 読めない端末は部分にしない（守りが永久に外れなくなるため・仮置き）
-  try{_hbConnStored=(typeof _hasApiUrlStored==='function')&&_hasApiUrlStored()}catch(e){_hbConnStored=false}   // 起動の初めの描画（接続先を読む前）でも接続先のある端末と分かるように
-  return _hbFullMarked;
+/* 過去の記録がまだそろっていないか（反証レビュー 2026-11-28・2回目で専用の印に分けた）。
+   印は localStorage の 'hbcr_hist_partial'（値は '1' だけ・個人情報なし）とメモリの控え。読み込み直し・タブの破棄の後も守りが続く。
+   立てる: 追いつき・起動の同期の始まりで接続先があり手元に利用者の記録が1件も無い時／自動ロックの消去／全データ削除（接続先がある時）／
+           IndexedDB を開けず手元に写しも無い時（_storeLoad の legacy）。記録がそろっている取り直し（IDB_STALE）・記録のある端末の reset では立てない。
+   消す: 全日の照合・全件の取得の成功（_markFullSync）と、連携解除だけ。
+   書けない時もメモリの控えは立てる（その回は守る）。読めない時は「印なし」 */
+var HIST_PARTIAL_KEY='hbcr_hist_partial', _hbHistMark=null;   // null＝まだ読んでいない
+function hbHistMarkLoad_(){var m=false;try{m=localStorage.getItem(HIST_PARTIAL_KEY)==='1'}catch(e){m=false}_hbHistMark=m||_hbHistMark===true;return _hbHistMark}   // 書けずにメモリだけ立てた印は、読み直しで下ろさない
+function hbHistMarkSet_(v){
+  _hbHistMark=!!v;
+  try{if(v)localStorage.setItem(HIST_PARTIAL_KEY,'1');else localStorage.removeItem(HIST_PARTIAL_KEY)}catch(e){console.warn('[hbcr] 過去の記録の印を書けない:',e&&e.message)}
+  try{hbBackfillBand_()}catch(e){}
 }
-function hbFullMarkSet_(v){_hbFullMarked=!!v;try{hbBackfillBand_()}catch(e){}}
+/* 接続先があり、手元に利用者の記録が1件も無い時に印を立てる（追いつき・起動の同期の始まり） */
+function hbHistMarkIfEmpty_(){
+  try{
+    if(!(typeof apiUrl==='string'&&apiUrl))return;
+    var has=Array.isArray(D.records)&&D.records.some(function(r){return isUserRec(r)});
+    if(!has)hbHistMarkSet_(true);
+  }catch(e){console.warn('[hbcr] 過去の記録の印の確かめ:',e&&e.message)}
+}
 function hbBackfillOn_(){return !!_hbBackfill}
 function hbHistPartial_(){
   if(_hbBackfill)return true;
-  if(_hbFullMarked===null)hbFullMarkInit_();
-  if(!((typeof apiUrl==='string'&&apiUrl)||_hbConnStored))return false;
-  return _hbFullMarked===false;
+  if(_hbHistMark===null)hbHistMarkLoad_();
+  return _hbHistMark===true;
 }
 /* 受け取りが動いているか（追いつき・照合の途中） */
 function hbHistRunning_(){return !!_hbBackfill||(typeof _catchUpP!=='undefined'&&!!_catchUpP)||(typeof _verifyBusy!=='undefined'&&!!_verifyBusy)}
@@ -2878,8 +2887,8 @@ function hbBackfillBand_(){
   if(on){
     var m=document.getElementById('hbBackfillMsg');
     if(m)m.textContent=hbHistRunning_()
-      ?'過去の記録を受け取っています'+(_hbBackfill?'（'+_hbBackfill.done+'/'+_hbBackfill.total+'日）':'')+'。記録の入力はできます。'
-      :'過去の記録の一部をまだ受け取れていません。記録の入力はできます。「🔄 更新」を押すと受け取り直します。';
+      ?'過去の記録を受け取っています'+(_hbBackfill?'（'+_hbBackfill.done+'/'+_hbBackfill.total+'日）':'')+'。入力はできます。平均・帳票・履歴は終わってから見られます。'
+      :'過去の記録の一部を受け取れていません。入力はできます。「🔄 更新」を押すと受け取り直します。';
   }
   b.hidden=!on;
   if(on!==was){try{layoutStickyTops();refitBoxes()}catch(e){}}   // 帯の出入りで表の位置が変わる＝貼り付く位置と表の高さを測り直す
@@ -4246,7 +4255,7 @@ var _idbJournalOwnKey=IDB_JOURNAL_KEY+':'+_idbTabId;
 var _storeHalt=false;
 var IDB_JOURNAL_MAX=500;   // 離脱時の控えに載せる記録の上限（件）      // 全データ削除の途中・ほかの画面がデータベースを消した後＝もう書かない
 var IDB_OPEN_TIMEOUT_MS=3000, IDB_READ_TIMEOUT_MS=8000;
-/* 移し替え済みで localStorage に写しが無い端末（2026-11-28）: ここで諦めると全件の取り直し（記録の無い端末の起動＝長い待ち）になるため、
+/* 移し替え済みの端末（2026-11-28）: 手元の localStorage に写しが無い＝ここで諦めると全部の取り直し（記録の無い端末の起動＝長い待ち）になるため、
    開く待ちと読む待ちを長くする。IndexedDB の中身は無事でも、開くのが遅いだけで捨てて取り直していた */
 var IDB_OPEN_TIMEOUT_LONG_MS=15000, IDB_READ_TIMEOUT_LONG_MS=20000;
 function _idbWaitMs(){
@@ -4466,7 +4475,6 @@ function _idbMigrate(){
    次に IndexedDB を読めた時も、その間の変化を取りこぼさないよう全件を取り直す（IDB_STALE_KEY） */
 function _idbForceFullSync(){
   try{localStorage.removeItem(LAST_SYNC_KEY);localStorage.removeItem(LAST_FULL_KEY)}catch(e){}
-  if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(false);
 }
 function _storeLoad(){
   var loaded=false;
@@ -4480,6 +4488,7 @@ function _storeLoad(){
       // （毎回全件にすると、全件取得の26〜46秒を起動のたびに払い続けるため・2026-10-16 レビュー指摘）
       if(!hasLs){
         _idbForceFullSync();
+        if(typeof hbHistMarkSet_==='function')hbHistMarkSet_(true);   // 手元に写しが無い＝過去の記録がそろっていない（2026-11-28）
         setTimeout(function(){try{showToast('⚠️ 端末の保存場所を開けませんでした。サーバーから全件を取り直します')}catch(e){}},600);
       }
     }
@@ -10774,6 +10783,7 @@ function init(){
   _storeLoad().then(function(){try{ldHide()}catch(e){}_initRest()},function(){try{ldHide()}catch(e){}_initRest()});
 }
 function _initRest(){
+  try{hbHistMarkLoad_();hbBackfillBand_()}catch(e){console.warn('[hbcr] 過去の記録の印の読み込み:',e&&e.message)}   // 最初の描画より前に、過去の記録がそろっているかの印を読む（2026-11-28）
   // 旧バージョン（999999単一行・特殊record）の遺留物を起動時に掃除
   if(typeof cleanupLegacyStaffsRec==='function')cleanupLegacyStaffsRec();
   /* 入居者マスタの共通情報を起動時に自動取り込み（連携キーが無ければ無処理）
@@ -11361,6 +11371,7 @@ function _initRest(){
         // 保留中の遅延保存をキャンセルしてから削除（削除後に上書きされるのを防ぐ）
         _saveDirty=false;if(_saveTimer!=null){clearTimeout(_saveTimer);_saveTimer=null;}
         localStorage.removeItem('hbcr_v2');
+        try{if(_hasApiUrlStored())hbHistMarkSet_(true)}catch(e){}   // 接続先のある端末は、次の起動で過去の記録がそろうまで守る（LAST_FULL_KEY は残るため・2026-11-28）
         try{localStorage.removeItem(LINK_BAK_KEY)}catch(e){}  // 修復前バックアップも消す（氏名・記録を含む）
         /* 2026-11-28 点検: 記録の予備の写し・最後の記録者・名簿の写し（氏名・記録を含む）も消す。
            職員の写し（SYS_STAFF_SNAPSHOT_LOCAL_KEY）は残す: 同期の時刻を残したまま消すと、次の起動で控えの行を取り直さず、
@@ -11428,7 +11439,6 @@ function _initRest(){
   // ── Google Sheets API 連携 ──
   apiUrl=loadApiUrl();
   apiToken=loadApiToken();
-  try{hbFullMarkInit_();hbBackfillBand_()}catch(e){console.warn('[hbcr] 過去の記録の欠けの確かめ:',e&&e.message)}   // 最初の描画より前に、全日の照合済みの印を控える（2026-11-28）
   if($('cfgApi'))$('cfgApi').value=apiUrl;
   if($('cfgApiToken'))$('cfgApiToken').value=apiToken;
 
@@ -11460,6 +11470,7 @@ function _initRest(){
          同期は裏で進む（ヘッダの🔄同期中・接続表示は従来どおり）。待たせていたのはサーバーの応答
          （差分2〜7秒・1日1回の全件照合は最大46秒・10/06 実測）で、その間は画面を一切触れなかった。
          記録が1件も無い端末（初回・消去の直後）だけは従来どおり全画面で待つ（空の画面で迷わせない）。 */
+    hbHistMarkIfEmpty_();   // 手元に利用者の記録が無い＝過去の記録がそろうまで守る（2026-11-28）
     var _startupBlock=!(D&&Array.isArray(D.records)&&D.records.length>0);
     /* ★1日1回の全件照合は、手元に記録と差分の基準がある端末では「日別の照合」に替える（2026-10-07）。
        起動の同期は差分（自己修復窓つき）で先に済ませ、照合は裏で続ける。記録が無い端末・基準が無い端末は従来どおり全件。 */
@@ -11588,6 +11599,7 @@ function _initRest(){
       _hbDevCfg=false;
       apiUrl='';clearApiUrl();
       apiToken='';clearApiToken();
+      try{hbHistMarkSet_(false)}catch(e){}   // 接続先の無い端末に「更新を押して」と出し続けない（2026-11-28）
       $('cfgApi').value='';
       if($('cfgApiToken'))$('cfgApiToken').value='';
       apiSetStatus('of');
@@ -11696,7 +11708,7 @@ function autoLockWipe(){
    MASTER_ROSTER_KEY,SYS_STAFF_SNAPSHOT_LOCAL_KEY,LAST_SYNC_KEY,LAST_FULL_KEY,WQ_KEY,LINK_BAK_KEY]
     .forEach(function(k){try{if(k)localStorage.removeItem(k)}catch(e){}});
   _idbWipe();   // IndexedDB の写し（記録・氏名を含む）と離脱時の控えも消す（2026-10-16）
-  if(typeof hbFullMarkSet_==='function')hbFullMarkSet_(false);
+  if(typeof hbHistMarkSet_==='function')hbHistMarkSet_(true);   // 記録を消した＝次の起動は過去の記録がそろうまで守る（印は消す対象でなく立てる・2026-11-28）
   try{localStorage.removeItem(IDB_MIGRATED_KEY);localStorage.removeItem(IDB_STALE_KEY)}catch(e){}
 }
 
