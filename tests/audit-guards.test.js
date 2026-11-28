@@ -13,7 +13,7 @@ let pass=0;const ok=(c,m)=>{assert.ok(c,m);pass++};
 
 /* ── 行列の上限 ── */
 function queueCtx(flushing){
-  const ctx={q:[],toasts:[],status:[],_pqFlushing:flushing,Date,setTimeout:(f)=>f()};
+  const ctx={q:[],toasts:[],status:[],delays:[],_pqFlushing:flushing,Date,setTimeout:(f,ms)=>{ctx.delays.push(ms);f()}};
   vm.createContext(ctx);
   vm.runInContext(`
     function loadPendingQueue(){return q.slice()}
@@ -33,6 +33,7 @@ function queueCtx(flushing){
   ok(c.q.filter(x=>x.action==='saveRecord').length===490,'修正は削らない');
   ok(c.toasts.length===2&&!/修正・削除の一部/.test(c.toasts[0]),'知らせを出し、差し替えられないよう少し後にも出す（修正・削除は失っていない文）');
   ok(c.status.includes('er'),'帯を送れていない側にする');
+  ok(c.delays.length===1&&c.delays[0]>2600,'出し直しは、差し替えた知らせが消えた後（2.6秒より後）');
 }
 {
   const c=queueCtx(false);

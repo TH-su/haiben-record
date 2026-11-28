@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-GIYWQkcS0NGxJtFckUQbvH0VhiWxaJh855Ox+TfZ5uM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-MHUNz6tjxDFFJutqi2Pd795jvOSemPgeBa0UZ8FVPKg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -3449,10 +3449,10 @@ function enqueuePending(action,data){
     if(over>0)kept=kept.slice(over);
     q=kept;
     try{apiSetStatus('er','未送信が多すぎます','書き込み');}catch(e){}
-    /* 呼び手がこの直後に「書き込み失敗」の知らせで差し替えるので、少し後に出し直す（知らせの枠は1つ＝反証 2026-11-28） */
+    /* 呼び手がこの直後に「書き込み失敗」の知らせで差し替えるので、その知らせが消えた後（showToast は 2.6 秒で消す）に出し直す（知らせの枠は1つ＝反証 2026-11-28） */
     var overMsg=lostOther?'⚠️ 未送信が500件を超えたため、古い修正・削除の一部を保持できませんでした。接続と合言葉を確かめてください':'⚠️ 未送信が500件を超えています。接続と合言葉を確かめてください（14日以内の古い記録の追加は、つながった後に送り直します）';
     try{showToast(overMsg)}catch(e){}
-    try{setTimeout(function(){try{showToast(overMsg)}catch(e){}},2500)}catch(e){}
+    try{setTimeout(function(){try{showToast(overMsg)}catch(e){}},2800)}catch(e){}
   }
   savePendingQueue(q)}
 var _pqFlushing=false;
