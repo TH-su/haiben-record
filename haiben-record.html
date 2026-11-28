@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-w8dgxicqRmRQElSLuQea9Q08p8c1lM3nwwT5eid1Z2k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-ELd8/GkmtNdcTgJcbd2Gs1HAf7cQiErwlN7ENLxNcFM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -2607,7 +2607,7 @@ function _needFullSync(){
     return (Date.now()-v)>=FULL_SYNC_INTERVAL_MS;
   }catch(e){return true}
 }
-function _markFullSync(){try{localStorage.setItem(LAST_FULL_KEY,String(Date.now()))}catch(e){}if(typeof hbHistMarkSet_==='function')hbHistMarkSet_(false)}   // 全部の日がそろった＝「過去の記録が欠けている」の控えも外す（2026-11-28）
+function _markFullSync(){try{localStorage.setItem(LAST_FULL_KEY,String(Date.now()))}catch(e){}if(typeof hbHistMarkSet_==='function'&&!(typeof _storeHalt!=='undefined'&&_storeHalt))hbHistMarkSet_(false)}   // 全部の日がそろった＝「過去の記録が欠けている」の控えも外す（2026-11-28）
 
 /* ════════ 日別の照合（2026-10-07・1日1回の全件取得の代わり） ════════
    全件取得は全記録（約1.8万件・約4.4MB）を受け取り、GAS の読み取りに最大46秒かかっていた（10/06 実測）。
@@ -2886,7 +2886,7 @@ function hbBackfillBand_(){
   var on=hbHistPartial_(),was=!b.hidden;
   if(on){
     var m=document.getElementById('hbBackfillMsg');
-    if(m)m.textContent=hbHistRunning_()
+    if(m)m.textContent=(hbHistRunning_()||!(typeof apiUrl==='string'&&apiUrl))   // 接続先がまだ届いていない間は「受け取っています」（日数なし）
       ?'過去の記録を受け取っています'+(_hbBackfill?'（'+_hbBackfill.done+'/'+_hbBackfill.total+'日）':'')+'。入力はできます。平均・帳票・履歴は終わってから見られます。'
       :'過去の記録の一部を受け取れていません。入力はできます。「🔄 更新」を押すと受け取り直します。';
   }
@@ -4488,7 +4488,7 @@ function _storeLoad(){
       // （毎回全件にすると、全件取得の26〜46秒を起動のたびに払い続けるため・2026-10-16 レビュー指摘）
       if(!hasLs){
         _idbForceFullSync();
-        if(typeof hbHistMarkSet_==='function')hbHistMarkSet_(true);   // 手元に写しが無い＝過去の記録がそろっていない（2026-11-28）
+        if(typeof hbHistMarkSet_==='function'&&_hasApiUrlStored())hbHistMarkSet_(true);   // 接続先のある端末だけ（オフライン運用の端末に消す道の無い印を残さない）。手元に写しが無い＝過去の記録がそろっていない（2026-11-28）
         setTimeout(function(){try{showToast('⚠️ 端末の保存場所を開けませんでした。サーバーから全件を取り直します')}catch(e){}},600);
       }
     }
@@ -6471,6 +6471,16 @@ async function refreshView(view){
       var ok=await syncFromAPI(false,{heal:true});   // 職員が「足りない」と感じて押す所＝直近14日も取り直す（2026-10-07）
       if(ok){buildResSel();showToast('✅ 最新データを取得しました')}
       else{showToast('⚠️ API取得失敗 — ローカルデータを表示します')}
+      /* 過去の記録がそろっていない印があり、受け取りが動いていない時だけ、裏で全日の照合を1回（幕なし・終わったら描き直す。起動の裏の照合と同じ形・2026-11-28） */
+      if(ok&&typeof hbHistPartial_==='function'&&hbHistPartial_()&&!hbHistRunning_()){
+        verifyByDigest().then(function(v){
+          if(v!==true||_locked)return;
+          try{buildResSel()}catch(e){}
+          var sc2=document.querySelector('.scr.on');
+          if(sc2&&sc2.id==='sc-board')renderBoard();
+          if(sc2&&sc2.id==='sc-tl')tlRenderKeepScroll();
+        },function(e){console.warn('[hbcr] 更新の後の照合に失敗:',e&&e.message)});
+      }
     }
     if(view==='board')renderBoard();else renderTL();
   }finally{
@@ -11475,6 +11485,7 @@ function _initRest(){
     /* ★1日1回の全件照合は、手元に記録と差分の基準がある端末では「日別の照合」に替える（2026-10-07）。
        起動の同期は差分（自己修復窓つき）で先に済ませ、照合は裏で続ける。記録が無い端末・基準が無い端末は従来どおり全件。 */
     var _wantVerify=_needFullSync();
+    if(!_wantVerify&&hbHistPartial_())_wantVerify=true;   // 過去の記録がそろっていない印がある端末は全日の照合へ（記録があれば裏の照合・0件なら段階の受け取り・2026-11-28）
     var _byDigest=_wantVerify&&!_startupBlock&&_getLastSyncTs()>0&&!_dateHealNeeded;
     /* 2026-10-28: 記録や基準の無い端末も全件を取らず、追いつき（syncCatchUp）で受け取る（旧 GAS の時は追いつきの中で全件に戻る） */
     /* 記録の無い端末は段階で受け取る（stage・2026-11-28）: 直近の窓が入ったら幕を外し、残りは裏で受け取る */

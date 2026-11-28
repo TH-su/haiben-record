@@ -86,7 +86,7 @@ function makeDevice(server,init){
     X.varDecl('DATEFIX_HEAL_KEY'),X.varDecl('_dateHealNeeded'),
     X.fn('toNum'),X.varDecl('RECENT_DEL_MS'),X.varDecl('_recentDel'),X.fn('_recentDelHas'),
     X.varDecl('SYS_STAFF_SNAPSHOT_ID'),X.varDecl('SYS_STAFF_SNAPSHOT_MARKER'),X.fn('isUserRec'),X.fn('_findStaffSnapshot'),
-    X.fn('autoLockSafe'),X.varDecl('WQ_KEY'),X.fn('_markFullSync').replace('function _markFullSync','function _markFullSyncReal')
+    X.fn('autoLockSafe'),X.varDecl('WQ_KEY'),X.fn('refreshView'),X.fn('_markFullSync').replace('function _markFullSync','function _markFullSyncReal')
   ];
   vm.runInContext(pieces.join('\n'),sb);
   const delIds={};
@@ -114,7 +114,7 @@ function makeDevice(server,init){
         lastFull:mem.hbcr_last_full_ts,markFull:log.markFull,bf:sb._hbBackfill?Object.assign({},sb._hbBackfill):null,lockSafe:sb.autoLockSafe(),
         band:!band.hidden,bandMsg:bandMsg.textContent};
     },
-    renderTL:()=>{log.render.push('tl')},
+    renderTL:()=>{log.render.push('tl')},tlRenderKeepScroll:()=>{log.render.push('tlKeep')},$:()=>null,_locked:false,
     layoutStickyTops:()=>{},refitBoxes:()=>{},
     document:{getElementById:id=>id==='hbBackfill'?band:id==='hbBackfillMsg'?bandMsg:null,querySelector:()=>screen},
     fetchTO:async(url,o)=>{
@@ -321,7 +321,7 @@ head('印を立てる場面・立てない場面');
   let marked=false;const ms=dev.sb.hbHistMarkSet_;dev.sb.hbHistMarkSet_=v=>{if(v)marked=true;ms(v)};
   const r=await dev.sb.syncCatchUp(false);
   ok(r===true&&!marked&&dev.sb.hbHistPartial_()===false,'IDB_STALE の取り直し（記録あり・基準と照合済みの印なし）では印を立てない');
-  ok(/if\(!hasLs\)\{\s*_idbForceFullSync\(\);\s*if\(typeof hbHistMarkSet_==='function'\)hbHistMarkSet_\(true\);/.test(SRC)&&!/function _idbForceFullSync\(\)\{[^}]*hbHistMark/.test(SRC),'印を立てるのは写しが無い道（legacy の !hasLs）だけで、_idbForceFullSync 自体は立てない');
+  ok(/if\(!hasLs\)\{\s*_idbForceFullSync\(\);\s*if\(typeof hbHistMarkSet_==='function'&&_hasApiUrlStored\(\)\)hbHistMarkSet_\(true\);/.test(SRC)&&!/function _idbForceFullSync\(\)\{[^}]*hbHistMark/.test(SRC),'印を立てるのは写しが無い道（legacy の !hasLs）だけで、_idbForceFullSync 自体は立てない');
 }
 {
   // 記録のある端末で reset の追いつきが失敗しても部分にならない（配った接続先の端末）
@@ -431,6 +431,74 @@ head('受け取り中の相乗りの知らせ・名簿の同期');
   await dev.sb.syncCatchUp(true,{stage:true});
   ok(/終わるまでそのままお待ちください/.test(toastAt||''),'受け取り中に「🔄 更新」等を押すと知らせて相乗りする',toastAt);
   ok(dev.log.roster===2,'名簿の同期は幕を外す時に1回・最後に1回',dev.log.roster);
+}
+
+
+/* ════════ 3回目の反証: 印があれば起動・一覧の更新で全日の照合へ進み、印が消える ════════ */
+head('印がある端末の起動・一覧の更新');
+const tick=async(cond,ms)=>{const t0=Date.now();while(Date.now()-t0<(ms||20000)){if(cond())return true;await new Promise(r=>setTimeout(r,20))}return false};
+{
+  ok(/var _wantVerify=_needFullSync\(\);\s*if\(!_wantVerify&&hbHistPartial_\(\)\)_wantVerify=true;[^\n]*\n\s*var _byDigest=_wantVerify&&!_startupBlock/.test(SRC),'起動の同期は、印があれば全日の照合が要る扱いにする（_initRest は閉じた関数のため形で確かめ、下で同じ道を通す）');
+  // 起動で印あり・記録あり・LAST_FULL が新しい → _byDigest の道（差分 → 裏の照合）
+  const sheet=makeBoard(60,4);
+  const srv=makeServer(GAS,sheet);
+  const recs=sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)).map(o=>Object.assign({},o,{residentId:Number(o.residentId)}));
+  const dev=makeDevice(srv,{records:recs,ls:{hbcr_hist_partial:'1',hbcr_last_full_ts:String(Date.now()),hbcr_last_sync_ts:String(Date.now()-60000),hbcr_datefix_heal_v1:'1'}});
+  const want=dev.sb._needFullSync()||dev.sb.hbHistPartial_();
+  ok(dev.sb._needFullSync()===false&&want===true,'前提: 照合済みの印は新しいが、印があるので照合へ進む');
+  const r1=await dev.sb.syncFromAPI(false,{}),v=await dev.sb.verifyByDigest();
+  ok(r1===true&&v===true&&dev.sb.hbHistPartial_()===false&&!('hbcr_hist_partial' in dev.mem),'起動の裏の照合が走り、印が消える');
+}
+{
+  // 一覧の「🔄 更新」: 印があれば差分の後に裏の照合を1回・無ければ呼ばない
+  const sheet=makeBoard(60,4);
+  const srv=makeServer(GAS,sheet);
+  const recs=sheet.slice(1).map(rowObj).filter(o=>!/^sys_/.test(o.id)).map(o=>Object.assign({},o,{residentId:Number(o.residentId)}));
+  const ls={hbcr_last_full_ts:String(Date.now()),hbcr_last_sync_ts:String(Date.now()-60000),hbcr_datefix_heal_v1:'1'};
+  const dev=makeDevice(srv,{records:recs.slice(),ls:Object.assign({hbcr_hist_partial:'1'},ls)});
+  let nv=0;const rv=dev.sb.verifyByDigest;dev.sb.verifyByDigest=function(o){nv++;return rv(o)};
+  await dev.sb.refreshView('board');
+  const done=await tick(()=>dev.sb.hbHistPartial_()===false);
+  ok(nv===1&&done&&dev.log.render.includes('board'),'印がある時の一覧の「🔄 更新」は、差分の後に裏で照合を1回し、印が消えて描き直す',{nv,done});
+  const dev2=makeDevice(srv,{records:recs.slice(),ls:Object.assign({},ls)});
+  let nv2=0;const rv2=dev2.sb.verifyByDigest;dev2.sb.verifyByDigest=function(o){nv2++;return rv2(o)};
+  await dev2.sb.refreshView('tl');await new Promise(r=>setTimeout(r,200));
+  ok(nv2===0&&srv.calls.filter(c=>c.action==='digest').length===1,'印が無い時は照合を呼ばない（今までどおり）',{nv2});
+  const dev3=makeDevice(srv,{records:recs.slice(),ls:Object.assign({hbcr_hist_partial:'1'},ls)});
+  dev3.sb._hbBackfill={done:1,total:2,from:''};
+  let nv3=0;const rv3=dev3.sb.verifyByDigest;dev3.sb.verifyByDigest=function(o){nv3++;return rv3(o)};
+  await dev3.sb.refreshView('board');
+  ok(nv3===0,'受け取りが動いている間は重ねて照合しない');
+}
+{
+  // 利用者の記録が本当に0件の施設: 起動のたびに印を立て直しても、digest 1本で消える
+  const srv=makeServer(GAS,[REC_HEADERS_FULL.slice()]);
+  let mem={hbcr_last_full_ts:String(Date.now()),hbcr_last_sync_ts:String(Date.now()-60000),hbcr_datefix_heal_v1:'1'};
+  for(let k=1;k<=2;k++){
+    const dev=makeDevice(srv,{ls:mem});
+    dev.sb.hbHistMarkIfEmpty_();   // 起動の同期の始まり（_initRest）と同じ
+    ok(dev.sb.hbHistPartial_()===true,'記録0件の施設・'+k+'回目の起動: 印が立つ');
+    const d0=srv.calls.filter(c=>c.action==='digest').length;
+    const r=await dev.sb.syncCatchUp(true,{stage:true});   // 印ありで記録0件＝段階の受け取りの道
+    const nd=srv.calls.filter(c=>c.action==='digest').length-d0;
+    ok(r===true&&nd===1&&dev.sb.hbHistPartial_()===false&&dev.band.hidden===true,k+'回目: digest 1本で照合が終わり、印と帯が消える',{nd});
+    mem=Object.assign({},dev.mem);
+  }
+}
+head('印の立て方・下ろし方の細部');
+{
+  ok(/if\(typeof hbHistMarkSet_==='function'&&_hasApiUrlStored\(\)\)hbHistMarkSet_\(true\);/.test(X.fn('_storeLoad')),'(2) 写しが無い道で印を立てるのは、接続先が保存されている時だけ（_storeLoad の中の閉じた関数のため形で確かめる）');
+  const dev=makeDevice(makeServer(GAS,makeBoard(2,1)));
+  dev.sb.hbHistMarkSet_(true);dev.sb._storeHalt=true;
+  dev.sb._markFullSyncReal();
+  ok(dev.sb.hbHistPartial_()===true&&dev.mem.hbcr_hist_partial==='1'&&!!dev.mem.hbcr_last_full_ts,'(3) 保存先を消された側のタブ（_storeHalt）は印を下ろさない（照合済みの印の書き込みは今までどおり）');
+  dev.sb._storeHalt=false;dev.sb._markFullSyncReal();
+  ok(dev.sb.hbHistPartial_()===false,'(3) ふだんは下ろす');
+  const d4=makeDevice(makeServer(GAS,makeBoard(2,1)),{ls:{hbcr_hist_partial:'1'}});
+  d4.sb.apiUrl='';d4.sb.hbBackfillBand_();
+  ok(d4.band.hidden===false&&/^過去の記録を受け取っています。/.test(d4.bandMsg.textContent),'(4) 接続先がまだ届いていない間は「受け取っています」（日数なし）',d4.bandMsg.textContent);
+  d4.sb.apiUrl='https://script.google.com/macros/s/kakuu/exec';d4.sb.hbBackfillBand_();
+  ok(/一部を受け取れていません/.test(d4.bandMsg.textContent),'(4) 接続先があって止まっている時は「受け取れていません」',d4.bandMsg.textContent);
 }
 
 /* ════════ 5. stage を渡さない手動の追いつきは最後まで幕 ════════ */
