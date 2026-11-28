@@ -7,6 +7,9 @@
    ★記録はすべて合成データ。実在の氏名・記録は使わない（入居者は「入居者甲」型・職員は「職員甲」型）。
    ══════════════════════════════════════════════════════════════════════ */
 'use strict';
+/* この画面は日本時間の端末で使う。試験の合成データは日本時間の日付で作るので、回す環境（CI は UTC）の時刻帯で
+   「今日」がずれないよう、日付を作る前に時刻帯を日本時間に固定する（日付が変わる前後の時間でも同じ結果にする） */
+process.env.TZ='Asia/Tokyo';
 const fs=require('fs'), path=require('path'), vm=require('vm');
 const {makeExtractor}=require('./_extract');
 const {makeGasCtx, REC_HEADERS_FULL}=require('./_gas-ctx');
