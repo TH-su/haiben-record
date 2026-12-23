@@ -36,9 +36,9 @@ function world(o) {
     apiPost: async () => o.postReply
   };
   vm.createContext(ctx);
-  const names = ['hbLiveFlag_', 'hbLiveMode_', 'hbLiveReset_', 'hbLiveOn_', 'hbReadSrc_', 'hbNoLoginBand_', 'hbTimeout_', 'hbTryLive_', 'hbMhLoadAuth_', '_writeDrain'];
+  const names = ['hbLiveFlag_', 'hbLiveMode_', 'hbLiveReset_', 'hbLiveOn_', 'hbReadSrc_', 'hbNoLoginBand_', 'hbTimeout_', 'hbTryLive_', 'hbMhLoadAuth_', '_opKey', '_wqFail', '_writeDrain'];
   const vars = SRC.match(/var HB_CT=[^\n]*/)[0] + '\n' + SRC.match(/var HB_SEEN_PUB=[^\n]*/)[0] + '\n' + SRC.match(/var HB_SB_URL=[^\n]*\nvar _hbLiveSt=[^\n]*/)[0]
-    + '\n' + SRC.match(/var HB_READ_SRC=[^\n]*/)[0] + '\nvar _writeQ=[], _writeSending=false, _wqCurrent=null;';
+    + '\n' + SRC.match(/var HB_READ_SRC=[^\n]*/)[0] + '\nvar _writeQ=[], _writeSending=false, _wqCurrent=null, _pqFlushing=false;';
   vm.runInContext(vars + '\n' + names.map(n => X.fn(n)).join('\n') + '\nthis.api={' + names.map(n => n + ':' + n).join(',') + '};this.q=function(){return _writeQ};', ctx);
   return { api: ctx.api, ctx, store, flags, modes, rpcs, toasts, pend, statuses, band, adv: ms => { now += ms; } };
 }

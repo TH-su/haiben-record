@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-yh7vebbP0Z91C5uHNh5g0m43rR/N/N/mMU9tPAa7Cpk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-1MyNZ25vqO3xKqLrg9DIEwZgQMhMBAa2FWDcXAkjwmo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -98,6 +98,12 @@ html.hb-daycare .dcbar{position:sticky;top:56px;z-index:98;
 /* アプリ間ジャンプ（care-schedule / daycare-roster と同じ見た目。共通部品が無いため各ファイルに持つ） */
 .hdr-btn{min-height:40px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);
   color:#fff;border-radius:6px;padding:6px 12px;font-size: 0.8125rem;cursor:pointer;white-space:nowrap}
+.hb-menu{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+/* 細い画面は見出しに余りが無いので出さず、入力の画面のいちばん下に置く（見出しの段を増やさない） */
+.hb-menu-b{display:none}
+@media screen and (max-width:599.98px){.hb-menu{display:none}
+  .hb-menu-b{display:flex;align-items:center;justify-content:center;min-height:44px;margin:12px 0 0;color:#0b3d91;font-weight:700;text-decoration:underline}}
+@media print{.hb-menu-b{display:none !important}}
 .hdr-btn:hover{background:rgba(255,255,255,.28)}
 .hdr-btn:focus-visible{outline:2px solid #fff;outline-offset:1px}
 /* 幅390px未満（iPhone の表示200%・小さい画面）でヘッダが横にはみ出さないようにする（2026-10-06）。
@@ -124,15 +130,19 @@ html.hb-daycare .dcbar{position:sticky;top:56px;z-index:98;
   .hdr{padding:8px 12px}
 }
 
+/* iPhone・iPad 縦では入力の文字を 16px にする（16px 未満の欄は、押すと iPhone が画面を勝手に拡大する・2026-12-23）。画面だけ */
+@media screen and (max-width:899px){
+  input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),select,textarea{font-size:1rem !important}
+}
 /* bottom nav */
 .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--g2);
   display:flex;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.1)}
 .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 4px 5px;
-  cursor:pointer;border:none;background:none;color:var(--g5);font-size: 0.625rem;gap:2px;
+  cursor:pointer;border:none;background:none;color:var(--g7);font-size: 0.6875rem;gap:2px;   /* 字が薄く小さく読めなかった（2.64:1・10px・2026-12-23） */
   transition:color .2s;font-family:inherit}
 .bnav button.on{color:var(--pri)}
 .bnav svg{width:22px;height:22px}
-.bnav button[data-sc="cfg"],.bnav button[data-sc="staff"]{flex:0 0 44px;opacity:.55;font-size: 0.5625rem}
+.bnav button[data-sc="cfg"],.bnav button[data-sc="staff"]{flex:0 0 44px;font-size: 0.6875rem}   /* 薄くするのをやめる（1.63:1・9px で読めなかった・2026-12-23） */
 .bnav button[data-sc="cfg"] svg,.bnav button[data-sc="staff"] svg{width:16px;height:16px}
 .bnav button[data-sc="cfg"].on,.bnav button[data-sc="staff"].on{opacity:1}
 
@@ -1035,7 +1045,7 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
 /* 夜間の切替はタブレット幅（600px以上）だけヘッダに置き、スマホ幅では下部ナビの右端（職員・設定の隣）に置く。
    ヘッダの右側に44pxを足すと、390〜430px でヘッダが1段→2段に伸びたため（2026-10-16 レビュー指摘・実測 74→120px）。
    スマホ幅のヘッダは従来と同じ中身＝同じ高さのまま */
-.bnav .hb-night-nav{flex:0 0 44px;font-size: 0.5625rem;color:var(--g6)}
+.bnav .hb-night-nav{flex:0 0 44px;font-size: 0.6875rem;color:var(--g6)}
 .bnav .hb-night-nav .nn-ic{font-size: 1rem;line-height:1.2}
 .bnav .hb-night-nav .nn-lb{white-space:nowrap}
 /* 表示200%相当（幅260px未満）では、ほかのナビの幅が詰まって「一覧表示」が折り返し、下部ナビが52→67pxに伸びるため置かない。
@@ -1121,6 +1131,7 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
            同一オリジン（th-su.github.io）なので ../care-tools/ で参照する。
          .hdr は justify-content:space-between のため右グループの【先頭に足す】と
          APIバッジ・時刻の位置が動かない。 -->
+    <a class="hdr-btn hb-menu" href="../care-tools/" title="メニューへ戻る">← メニュー</a>
     <button class="hdr-btn" id="btnMaster" aria-label="入居者マスタを新しいタブで開く" title="入居者マスタを開く（入居者情報の源泉）">👤 入居者マスタ</button>
     <div class="api-bd api-of" id="apiBd">●</div>
     <!-- 夜間の配色の切替（2026-10-16）。表示・ラベルは hbNightApply が今の状態に合わせて書き換える -->
@@ -1136,7 +1147,7 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
 <div class="hb-nologin" id="hbPreLogin" role="status" hidden>この端末はまだログインしていません。排泄ケア記録の保存先の切り替えに向けて、事務所で「端末登録の QR」を出してもらい、この端末のカメラで読んでください。<span class="hb-nologin-sub">ホーム画面のアイコンから開いている時は、カメラで読んでもこの画面には届きません。<a class="hb-nologin-a" href="../care-tools/login.html">ログインの画面</a>を開き、QR の下の8文字の「登録の番号」を入れてください。</span></div>
 <!-- 記録の無い端末の起動で、直近の窓を受け取って幕を外した後、残りの過去の記録を裏で受け取っている間の帯（hbBackfillBand_ が出し入れする・2026-11-28・文は仮置き）。画面だけ・印刷しない -->
 <div class="hb-nologin" id="hbBackfill" role="status" hidden><span id="hbBackfillMsg">過去の記録を受け取っています。入力はできます。平均・帳票・履歴は終わってから見られます。</span></div>
-<div class="hb-nologin" id="hbNoLogin" role="status" hidden>この端末はログインしていません。排泄ケア記録の保存先を切り替えた後は、ログインしていないと記録をサーバーへ送れません。入れた記録はこの端末に控えてあり、ログインすると送ります。メニューの『ログイン』からログインしてください。</div>
+<div class="hb-nologin" id="hbNoLogin" role="status" hidden>この端末はログインしていません。排泄ケア記録の保存先を切り替えた後は、ログインしていないと記録をサーバーへ送れません。入れた記録はこの端末に控えてあり、ログインすると送ります。メニューの『ログイン』からログインしてください。<a class="hb-nologin-a" href="../care-tools/login.html">ログインの画面を開く</a></div>
 
 <!-- 入居者マスタから本人単位で開いた時の確認バー（誰を開いているかを示す＝取り違え防止）。既定は非表示 -->
 <div class="frombar" id="fromMaster" role="status" aria-live="polite" style="display:none"></div>
@@ -1172,6 +1183,10 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
   <div class="cd">
     <div class="cd-t">🕐 日時</div>
     <input type="datetime-local" id="recDT">
+    <div id="dtManualRow" hidden style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:0.8125rem">
+      <span>この時刻のまま記録します</span>
+      <button type="button" class="bn bs" id="btnDtNow" style="min-height:44px">今の時刻にする</button>
+    </div>
   </div>
   <div class="cd">
     <div class="cd-t">📋 排泄種別</div>
@@ -1332,6 +1347,7 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
     <div id="btnSubmitHint" class="on">⚠️ 記録者を選択してください</div>
   </div>
   <button class="bn bs" id="btnSched" style="margin-top:10px;width:100%;background:#fff8e1;color:#8d6e00;border:1px solid #fbc02d;font-weight:700">⏰ 予定入力（排泄確認時間を設定）</button>
+  <a class="hb-menu-b" href="../care-tools/">← メニュー</a>
 </div>
 
 <!-- ── 予定セル個別編集モーダル ── -->
@@ -3581,6 +3597,30 @@ function enqueuePending(action,data){
   }
   savePendingQueue(q)}
 var _pqFlushing=false;
+/* 同じ物への操作か（記録・入居者・予定・パッド・設定・入院の印ごと）。どれも「その時点の全部」を送る保存か削除なので、
+   新しい操作を出したら、前に送れなかった同じ物の古い分は要らない（2026-12-23）。
+   以前は、送れなかった分が新しい操作の後から届き、取り消した記録が戻る・直した中身が古い方へ戻ることがあった */
+function _opKey(it){
+  var a=it&&it.action,d=(it&&it.data)||{};
+  if(a==='addRecord'||a==='saveRecord')return d.record&&d.record.id!=null?'rec:'+d.record.id:'';
+  if(a==='delRecord')return d.id!=null?'rec:'+d.id:'';
+  if(a==='saveRes')return d.resident&&d.resident.id!=null?'res:'+d.resident.id:'';
+  if(a==='delRes')return d.id!=null?'res:'+d.id:'';
+  if(a==='saveSched')return d.id!=null?'sched:'+d.id:'';
+  if(a==='savePadSet')return d.id!=null?'pad:'+d.id:'';
+  if(a==='setMasterState')return d.masterId!=null?'ms:'+d.masterId:'';
+  if(a==='saveCfg')return'cfg';
+  return'';
+}
+var _opSeen={};   // この画面で新しい操作を出した物の印。再送の途中で、始めに読んだ古い分を送らないために見る
+/* 新しい操作を行列に積んだ後に呼ぶ（新しい方は hbcr_wq に残っているので、古い方を外しても失わない） */
+function _pqSupersede(item){
+  var k=_opKey(item);if(!k)return;
+  if(_pqFlushing){_opSeen[k]=true;return}   // 再送の途中は控えを書き換えない（合流は件数で見分けるため）。next() が飛ばす
+  var q=loadPendingQueue();if(!q.length)return;
+  var kept=q.filter(function(x){return _opKey(x)!==k});
+  if(kept.length!==q.length)savePendingQueue(kept);
+}
 /* done … 省略可の完了コールバック。引数 true = キューを送り切った。
    自動ロックが「送信完了を実際に待って」から消去判定するために追加（1200ms の勘に頼らない）。
    既存の呼び出し（引数なし）は従来と完全に同一挙動。 */
@@ -3590,19 +3630,27 @@ function flushPendingQueue(done){
   if(_pqFlushing){_fin(false);return}  // 再入ガード：apiPush成功時と同期末尾からの並走による二重送信を防ぐ
   var q=loadPendingQueue();
   if(!q.length){_fin(true);return}
-  _pqFlushing=true;
+  _pqFlushing=true;_opSeen={};
   // 順番に再送する
   var remain=[];var i=0;var _pqBad=false;
   function next(){
+    // 再送の途中に新しい操作が来たら、残りを控えに戻して先に譲る（同時に送ると届く順が入れ替わるため・2026-12-23）
+    if(i<q.length&&_writeQ.length){remain=remain.concat(q.slice(i));i=q.length}
     if(i>=q.length){
+      remain=remain.filter(function(x){var k=_opKey(x);return !(k&&_opSeen[k])});   // 新しい操作を出した物の古い分は要らない
       // enqueuePending は末尾追記のみ＝ q.length 以降はフラッシュ中の追記分。全置換で消さず合流保存する
       var fresh=loadPendingQueue();
       var extra=fresh.length>q.length?fresh.slice(q.length):[];
+      // 再送と行き違いに失敗して控えへ回った分も、同じ物の新しい操作がもう並んでいれば残さない（後から届いて巻き戻さない・2026-12-23 反証）
+      extra=extra.filter(function(x){var k=_opKey(x);return !(k&&_writeQ.some(function(y){return _opKey(y)===k}))});
       savePendingQueue(remain.concat(extra));
       var _drained=(remain.length===0&&extra.length===0);
       if(_drained&&q.length>0&&!_pqBad)showToast('✅ 未送信データを同期しました');
-      _pqFlushing=false;_fin(_drained);return}
+      _pqFlushing=false;_fin(_drained&&!_writeQ.length);
+      if(_writeQ.length)_writeDrain();   // 譲った新しい操作を送る
+      return}
     var item=q[i++];
+    var _k=_opKey(item);if(_k&&q.slice(i).some(function(x){return _opKey(x)===_k})){next();return}   // 同じ物の新しい操作が後ろにある古い分は送らない
     apiPost(item.action,item.data||{})
       .then(function(r){
         /* 既にキューへ入っている setMasterState も、旧GASに当たったら残さず捨てる
@@ -3632,8 +3680,14 @@ function flushPendingQueue(done){
    ネットワーク到達順が入れ替わり、削除済みレコードがサーバー上で復活する（幽霊レコード）恐れがあった。
    1件ずつ前の完了を待って送ることで送信順を保証する。ローカルは即保存・即描画のため画面体感は不変。 */
 var _writeQ=[], _writeSending=false;
+/* 送れなかった1件を控えへ回す。同じ物の新しい操作がもう後ろに並んでいれば、古い方は控えない（後から届いて巻き戻さないため・2026-12-23） */
+function _wqFail(item){
+  var k=_opKey(item);
+  if(k&&_writeQ.some(function(x){return _opKey(x)===k}))return;
+  enqueuePending(item.action,item.data);
+}
 function _writeDrain(){
-  if(_writeSending)return;
+  if(_writeSending||_pqFlushing)return;   // 再送の途中は、いま送っている1件が終わるのを待つ（flushPendingQueue の終わりから呼ばれる）
   var item=_writeQ.shift();
   if(!item){ _wqCurrent=null; _wqPersist(); flushPendingQueue(); return; } // キューが空いたら未送信分を再送
   _writeSending=true;
@@ -3659,16 +3713,16 @@ function _writeDrain(){
         /* 保存先の切り替え中・切り替えた後でログインしていない（帯で知らせている）: 端末に控えて後で送る。「保存しました」とは出さない（統合 0064） */
         if(typeof hbLiveReset_==='function')hbLiveReset_();
         apiSetStatus('er','未送信（端末に控えています）','書き込み');
-        enqueuePending(item.action,item.data);
+        _wqFail(item);
       }else{
         apiSetStatus('er','書き込みエラー','書き込み');
-        enqueuePending(item.action,item.data);
+        _wqFail(item);
         showToast('⚠️ API書き込み失敗（ローカルに保存・後で再送）');
       }
     })
     .catch(function(e){
       apiSetStatus('er',e&&e.message,'書き込み');
-      enqueuePending(item.action,item.data);
+      _wqFail(item);
       showToast('⚠️ API書き込み失敗（ローカルに保存・後で再送）');
     })
     .finally(function(){
@@ -3684,6 +3738,7 @@ function apiPush(action,data){
   data=data||{};
   _writeQ.push({action:action,data:data});
   _wqPersist();          // ★送る前に永続化（送信前にタブが消えても記録を失わない・2026-09-08）
+  _pqSupersede({action:action,data:data});
   if(action==='delRecord'&&data&&data.id!=null)_delRecAdd(data.id);   // 削除の控え（Dの除外用）
   _writeDrain();
 }
@@ -5979,7 +6034,7 @@ function jumpToInputForRecord(rid,dateStr,hm,type){
   ci.rid=rid;
   if($('resSel'))$('resSel').value=String(rid);
   updateSubmitGate();
-  if($('recDT'))$('recDT').value=dateStr+'T'+(hm||'00:00');
+  if($('recDT')){$('recDT').value=dateStr+'T'+(hm||'00:00');dtManualSet_(true)}
   if(type === 'water'){
     // 水分摂取モード：排泄種別ボタンは何も選択せず、水分入力欄にフォーカスを誘導
     // デフォルト 100cc を仮セットして「これから量を変更してください」と促す
@@ -6023,7 +6078,7 @@ var VIEW_KEY='hbcr_view';
 var VIEW_NAMES=['input','board','tl','staff','cfg','report'];
 function showSc(name){$$('.scr').forEach(s=>s.classList.remove('on'));$$('.bnav button').forEach(b=>b.classList.remove('on'));
   $('sc-'+name).classList.add('on');const nb=document.querySelector('.bnav button[data-sc="'+name+'"]');if(nb)nb.classList.add('on');
-  if(name==='input'){setNow();buildResSel()}
+  if(name==='input'){setNowAuto_();buildResSel()}   // 修正の途中・時刻を手で入れた後は、戻っても時刻を今に変えない（2026-12-23）
   if(name==='board'){if($('bdDate')&&!$('bdDate').value)$('bdDate').value=today();updateDayNavHi('bdDayNav',$('bdDate').value);renderBoard()}
   if(name==='tl'){if($('tlDate')&&!$('tlDate').value)$('tlDate').value=today();updateDayNavHi('tlDayNav',$('tlDate').value);renderTL();if(!tlOpenScrollNow()&&hbDcOn())hbDcScrollDay()}
   if(name==='cfg')renderCfg();
@@ -6227,11 +6282,29 @@ function toLocalDTInput(v){
   }
   return m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5];
 }
+/* 日時の欄を人が決めたか（手で変えた・時系列のマスから開いた）。決めていない新しい記録だけ、時計に合わせて今へ進める（2026-12-23）。
+   以前は画面を開いた時・前の方を記録した時にしか進まず、入力の画面のまま回ると、記録の時刻が前の方を記録した時刻になっていた */
+var _dtManual=false;
+var _dtManualAt=0,_dtManualRid=null;   // いつ・どなたの記録のために入れた時刻か
+function dtManualSet_(on){
+  _dtManual=!!on;_dtManualAt=on?Date.now():0;_dtManualRid=on?(ci.rid||null):null;
+  dtManualMark_();
+}
+function dtManualMark_(){var e=$('dtManualRow');if(!e)return;var on=_dtManual&&!editRecId;e.hidden=!on;e.style.display=on?'flex':'none'}
+/* 手で入れた時刻が、前の方・だいぶ前の物のまま残っていないか（10分より前に入れた・別の方のために入れた）。
+   残っている時は、記録する前に確かめる（黙って前の時刻で記録しない・2026-12-23 反証） */
+var DT_STALE_MS=600000;
+function dtManualStale_(rid){
+  if(!_dtManual||editRecId)return false;
+  return Date.now()-_dtManualAt>=DT_STALE_MS||(_dtManualRid!=null&&_dtManualRid!==rid);
+}
+function setNowAuto_(){if(!editRecId&&!_dtManual)setNow()}
 function setNow(){const v=nowLocalDTStr();const el=$('recDT');if(el){el.value=v;el.max=v;el.setAttribute('max',v)}}
 // 未来の時刻入力を防ぐためのバリデーション（許容誤差：1分）
 function isFutureDT(s){if(!s)return false;var t=new Date(s).getTime();if(isNaN(t))return false;return t>Date.now()+60000}
 
 function submitRec(){
+  setNowAuto_();   // 新しい記録で時刻を手で決めていなければ、押した時の時刻で残す
   var sv=$('resSel').value;
   ci.rid=sv?parseInt(sv):null;
   if(!ci.rid||isNaN(ci.rid)){showToast('⚠️ 入居者を選択してください');ci.rid=null;return}
@@ -6265,6 +6338,11 @@ function submitRec(){
   if((ci.type==='urine'||ci.type==='both')&&!ua){const cv=$('cusUV').value;if(cv)ua=parseInt(cv)}
   const dt=$('recDT').value;if(!dt){showToast('⚠️ 日時を入力してください');return}
   if(isFutureDT(dt)){showToast('⚠️ 未来の時刻は入力できません');return}
+  if(dtManualStale_(ci.rid)){
+    customConfirm('日時が、前に入れた '+dt.replace('T',' ').replace(/-/g,'/')+' のままです。\nこの時刻で記録しますか？\n（今の時刻で記録する時は、キャンセルして、日時の下の「今の時刻にする」を押してください）')
+      .then(function(ok){if(ok&&_dtManual){_dtManualAt=Date.now();_dtManualRid=ci.rid;submitRec()}});
+    return;
+  }
   const[d,t]=dt.split('T');
   if(editRecId){
     // 修正モード: 既存レコードを更新
@@ -6330,7 +6408,7 @@ function editRec(id,force){
     openLaxModal(null,id);
     return;
   }
-  editRecId=id;
+  editRecId=id;dtManualMark_();
   // 保存・キャンセルの後に戻る先（閉じる前に、開いていた履歴・5日表示を控える）
   _editReturn={sc:_curScName(),
     hist:($('mHist')&&$('mHist').classList.contains('on'))?curHistRid:null,
@@ -6418,7 +6496,7 @@ function updateSubmitBtnLabel(){
 function resetForm(){ci={rid:null,type:null,urineAmt:null,urineColor:null,stoolAmt:null,consistency:null,stoolColor:null,uSelf:false,uPad:false,sToilet:false,sPad:false,waterCC:0,pads:{}};
   _waterOpen=false;_resPickOpen=false;_padOpen=false;_padOtherOpen=false;
   if(typeof setWaterCC==='function') setWaterCC(0);
-  editRecId=null;
+  editRecId=null;dtManualSet_(false);
   setNow();$('recNote').value='';$('resSel').value='';
   $$('.type-btn').forEach(b=>b.classList.remove('su','ss','sb','sn'));
   $$('.qb').forEach(b=>b.classList.remove('on'));
@@ -9052,12 +9130,16 @@ function updateSubmitGate(){
   var hasType  = !!(typeof ci === 'object' && ci && ci.type);
   var hasWater = !!(typeof ci === 'object' && ci && Number(ci.waterCC) > 0);
   var hasContent = hasType || hasWater;
-  var canSubmit = hasStaff && hasContent;
+  /* 入居者を選んでいない時も押せる色になり、押してから断られていた（2026-12-23） */
+  var hasRes = !!($('resSel') && $('resSel').value);
+  var canSubmit = hasRes && hasStaff && hasContent;
   btn.disabled = !canSubmit;
   btn.classList.toggle('is-disabled', !canSubmit);
   if(hint){
     var msg = '';
-    if(!hasStaff && !hasContent){
+    if(!hasRes){
+      msg = '⚠️ 入居者を選択してください';
+    } else if(!hasStaff && !hasContent){
       msg = '⚠️ 記録者と、排泄種別または水分摂取量を入力してください';
     } else if(!hasStaff){
       msg = '⚠️ 記録者を選択してください';
@@ -10705,10 +10787,10 @@ function hbSetFromMasterBar(state,name){
   var bar=document.getElementById('fromMaster');if(!bar)return;
   if(state==='off'){bar.style.display='none';bar.innerHTML='';return}
   bar.innerHTML=(state==='ok')
-    ? '<span>入居者マスタから開いています：<b>'+escapeHtmlText(name||'')+'</b></span><button type="button" id="fromMasterClose">解除</button>'
+    ? '<span>開いています：<b>'+escapeHtmlText(name||'')+'</b></span><button type="button" id="fromMasterClose">解除</button>'
     : (state==='gone')
     ? '<span><b>'+escapeHtmlText(name||'')+'</b>さんは退去済み等のため選択できません（入居者は未選択にしました）</span><button type="button" id="fromMasterClose">閉じる</button>'
-    : '<span>入居者マスタから開こうとしましたが、<b>この方は排泄ケア記録に登録されていません</b>（入居者は未選択にしました）</span><button type="button" id="fromMasterClose">閉じる</button>';
+    : '<span>この方の画面を開こうとしましたが、<b>この方は排泄ケア記録に登録されていません</b>（入居者は未選択にしました）</span><button type="button" id="fromMasterClose">閉じる</button>';
   bar.style.display='flex';
   var c=document.getElementById('fromMasterClose');
   if(c)c.addEventListener('click',function(){hbDropMasterPending();hbSetFromMasterBar('off')});
@@ -10758,7 +10840,22 @@ function hbApplyMasterIdParam(isRetry){
      なってしまうため。 */
   var sel=document.getElementById('resSel');
   if(sel&&String(sel.value)!==String(hit.id)){ci.rid=null;try{buildResSel()}catch(e){}hbSetFromMasterBar('gone',hit.name);return}
+  try{updateSubmitGate()}catch(e){}   // 選んだ後の「記録する」の押せる・押せないと下の文を合わせる
   hbSetFromMasterBar('ok',hit.name);
+}
+
+/* 時計に合わせて進める物（10秒ごと・画面が見えた時）: 入力の日時の欄と、日付が変わった時の一覧・時系列の日（2026-12-23）。
+   日の欄は「今日」を見ていた端末だけ新しい今日へ進める。人が選んだほかの日は動かさない。入力の欄を触っている間は日時も動かさない */
+var _rollDay='';
+function hbClockRoll_(){
+  if($('recDT')&&document.activeElement!==$('recDT')&&$('sc-input')&&$('sc-input').classList.contains('on'))setNowAuto_();
+  var t=today(),was=_rollDay;_rollDay=t;
+  if(!was||was===t)return;
+  [['bdDate','bdDayNav','sc-board','renderBoard'],['tlDate','tlDayNav','sc-tl','renderTL']].forEach(function(x){
+    var el=$(x[0]);if(!el||el.value!==was)return;
+    el.value=t;updateDayNavHi(x[1],t);
+    if($(x[2])&&$(x[2]).classList.contains('on')&&typeof window[x[3]]==='function')window[x[3]]();
+  });
 }
 
 /* ═══════════ INIT ═══════════ */
@@ -10791,7 +10888,7 @@ function _initRest(){
   // ローカルに保存された職員リストがサーバーに反映されていない場合は自動で再送信
   // 起動時の自動 push は廃止（サンプル/古いデータがサーバーを上書きする事故を防ぐ）
   // 時計（裏のタブでは書き換えず、見えた時に1回書き換える・2026-10-24 アプリ間連携の見直し 段1）
-  function tick(){if(document.hidden)return;const n=new Date();$('hDate').textContent=n.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  function tick(){if(document.hidden)return;try{hbClockRoll_()}catch(e){console.warn('[hbcr] 時計に合わせた更新:',e&&e.message)}const n=new Date();$('hDate').textContent=n.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
     $('hTime').textContent=n.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}
   tick();setInterval(tick,1e4);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')tick()});
@@ -10835,7 +10932,7 @@ function _initRest(){
   })});
 
   // 入居者プルダウン
-  $('resSel').addEventListener('change',function(){hbDropMasterPending();var v=this.value;ci.rid=v?parseInt(v):null;if(isNaN(ci.rid))ci.rid=null;_resPickOpen=false;updateSubmitGate()});
+  $('resSel').addEventListener('change',function(){hbDropMasterPending();var v=this.value;ci.rid=v?parseInt(v):null;if(isNaN(ci.rid))ci.rid=null;if(_dtManual&&_dtManualRid==null)_dtManualRid=ci.rid;_resPickOpen=false;updateSubmitGate()});
   // 入居者タイル：押したら #resSel に値を入れて change を起こす（従来の選択と同じ経路を通す）
   $('resTiles').addEventListener('click',function(e){
     var b=e.target.closest('.res-tile');if(!b)return;
@@ -10907,7 +11004,9 @@ function _initRest(){
   if($('padOpen'))$('padOpen').addEventListener('click',function(){_padOpen=true;renderPadCard()});
   if($('padMine'))$('padMine').addEventListener('click',padMineClick);
   if($('padOther'))$('padOther').addEventListener('toggle',function(){_padOtherOpen=this.open&&_padMine.length>0});
-  if($('recDT'))$('recDT').addEventListener('change',function(){try{renderPadCard()}catch(e){}});
+  if($('recDT'))$('recDT').addEventListener('change',function(){dtManualSet_(true);try{renderPadCard()}catch(e){}});
+  if($('recDT'))$('recDT').addEventListener('input',function(){dtManualSet_(true)});
+  if($('btnDtNow'))$('btnDtNow').addEventListener('click',function(){dtManualSet_(false);setNow();try{renderPadCard()}catch(e){}});
   if($('padRows'))$('padRows').addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('.pad-st'):null;if(!b||b.disabled)return;
     padStep(parseInt(b.dataset.i,10),parseInt(b.dataset.d,10));
