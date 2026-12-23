@@ -555,7 +555,7 @@ async function asyncMore(){
     const mk=(resp)=>{
       const sb={console:{log(){},warn(){},error(){}},Promise:Promise,Date:{now:()=>1e12}};
       vm.createContext(sb);
-      vm.runInContext([X.varDecl('_writeQ'),X.varDecl('_wqCurrent'),X.fn('_writeDrain'),
+      vm.runInContext([X.varDecl('_writeQ'),X.varDecl('_wqCurrent'),X.varDecl('_pqFlushing'),X.fn('_opKey'),X.fn('_wqFail'),X.fn('_writeDrain'),
         X.varDecl('RECENT_DEL_MS'),X.varDecl('_recentDel'),X.fn('_recentDelAdd'),X.fn('_recentDelHas')].join('\n'),sb);
       Object.assign(sb,{_wqPersist(){},flushPendingQueue(){},apiSetStatus(){},showToast(){},enqueuePending(){},
         isDroppableOnOldGas:()=>false,apiPost:()=>typeof resp==='function'?resp():Promise.resolve(resp)});
@@ -578,7 +578,7 @@ async function asyncMore(){
     // 再送（flushPendingQueue）の成功でも控える
     const sb={console:{log(){},warn(){},error(){}},Promise:Promise,Date:{now:()=>1e12}};
     vm.createContext(sb);
-    vm.runInContext([X.varDecl('_pqFlushing'),X.fn('flushPendingQueue'),
+    vm.runInContext([X.varDecl('_pqFlushing'),X.varDecl('_opSeen'),X.varDecl('_writeQ'),X.fn('_opKey'),X.fn('flushPendingQueue'),
       X.varDecl('RECENT_DEL_MS'),X.varDecl('_recentDel'),X.fn('_recentDelAdd'),X.fn('_recentDelHas')].join('\n'),sb);
     let q=[{action:'delRecord',data:{id:'p1'}},{action:'delRecord',data:{id:'p2'}}];
     Object.assign(sb,{apiUrl:'(接続先あり)',loadPendingQueue:()=>q.slice(),savePendingQueue:v=>{q=v},showToast(){},
