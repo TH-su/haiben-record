@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-FoE4GJ7IV6KI7fA9tXVx2eSZNwbKWbdiCrMW9/v2QJM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-lBJa0447sXnuM8wBtfvUV0k5CFxtCYXE5xDrIJ2pm8o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -130,15 +130,19 @@ html.hb-daycare .dcbar{position:sticky;top:56px;z-index:98;
   .hdr{padding:8px 12px}
 }
 
+/* iPhone・iPad 縦では入力の文字を 16px にする（16px 未満の欄は、押すと iPhone が画面を勝手に拡大する・2026-12-23）。画面だけ */
+@media screen and (max-width:899px){
+  input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),select,textarea{font-size:1rem !important}
+}
 /* bottom nav */
 .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--g2);
   display:flex;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.1)}
 .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 4px 5px;
-  cursor:pointer;border:none;background:none;color:var(--g5);font-size: 0.625rem;gap:2px;
+  cursor:pointer;border:none;background:none;color:var(--g7);font-size: 0.6875rem;gap:2px;   /* 字が薄く小さく読めなかった（2.64:1・10px・2026-12-23） */
   transition:color .2s;font-family:inherit}
 .bnav button.on{color:var(--pri)}
 .bnav svg{width:22px;height:22px}
-.bnav button[data-sc="cfg"],.bnav button[data-sc="staff"]{flex:0 0 44px;opacity:.55;font-size: 0.5625rem}
+.bnav button[data-sc="cfg"],.bnav button[data-sc="staff"]{flex:0 0 44px;font-size: 0.6875rem}   /* 薄くするのをやめる（1.63:1・9px で読めなかった・2026-12-23） */
 .bnav button[data-sc="cfg"] svg,.bnav button[data-sc="staff"] svg{width:16px;height:16px}
 .bnav button[data-sc="cfg"].on,.bnav button[data-sc="staff"].on{opacity:1}
 
@@ -1041,7 +1045,7 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
 /* 夜間の切替はタブレット幅（600px以上）だけヘッダに置き、スマホ幅では下部ナビの右端（職員・設定の隣）に置く。
    ヘッダの右側に44pxを足すと、390〜430px でヘッダが1段→2段に伸びたため（2026-10-16 レビュー指摘・実測 74→120px）。
    スマホ幅のヘッダは従来と同じ中身＝同じ高さのまま */
-.bnav .hb-night-nav{flex:0 0 44px;font-size: 0.5625rem;color:var(--g6)}
+.bnav .hb-night-nav{flex:0 0 44px;font-size: 0.6875rem;color:var(--g6)}
 .bnav .hb-night-nav .nn-ic{font-size: 1rem;line-height:1.2}
 .bnav .hb-night-nav .nn-lb{white-space:nowrap}
 /* 表示200%相当（幅260px未満）では、ほかのナビの幅が詰まって「一覧表示」が折り返し、下部ナビが52→67pxに伸びるため置かない。
@@ -9101,12 +9105,16 @@ function updateSubmitGate(){
   var hasType  = !!(typeof ci === 'object' && ci && ci.type);
   var hasWater = !!(typeof ci === 'object' && ci && Number(ci.waterCC) > 0);
   var hasContent = hasType || hasWater;
-  var canSubmit = hasStaff && hasContent;
+  /* 入居者を選んでいない時も押せる色になり、押してから断られていた（2026-12-23） */
+  var hasRes = !!($('resSel') && $('resSel').value);
+  var canSubmit = hasRes && hasStaff && hasContent;
   btn.disabled = !canSubmit;
   btn.classList.toggle('is-disabled', !canSubmit);
   if(hint){
     var msg = '';
-    if(!hasStaff && !hasContent){
+    if(!hasRes){
+      msg = '⚠️ 入居者を選択してください';
+    } else if(!hasStaff && !hasContent){
       msg = '⚠️ 記録者と、排泄種別または水分摂取量を入力してください';
     } else if(!hasStaff){
       msg = '⚠️ 記録者を選択してください';
