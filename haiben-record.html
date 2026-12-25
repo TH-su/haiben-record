@@ -1165,11 +1165,27 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
   #sc-input #recNote{min-height:52px;height:52px}
 }
 }
+/* 上の帯を介護ツールと同じ見た目（生成りの地に藍の字）にそろえる（2026-12-25 本人の指示・色は仮置き）。
+   夜間の配色（html.night）と印刷は変えない。大きさは変えない */
+@media screen{
+  .hdr > .hb-menu{flex:0 0 auto;margin-right:10px}
+  .hdr > .hdr-l{margin-right:auto}
+  html:not(.night) .hdr{background:#FBF8F2;color:#1F2A44;box-shadow:inset 0 -2px 0 #E4DED2}
+  html:not(.night) .hdr-sub{opacity:1;color:#3D4557}
+  html:not(.night) .hdr #hTime{opacity:1!important;color:#3D4557}
+  html:not(.night) .hdr .hdr-btn{background:#fff;border-color:#1F2A44;color:#1F2A44}
+  html:not(.night) .hdr .hdr-btn:hover{background:#EEF0F5}
+  html:not(.night) .hdr .hdr-btn:focus-visible{outline-color:#1F2A44}
+  html:not(.night) .hdr .api-ok{background:#185a1c;color:#fff}
+  html:not(.night) .hdr .api-er{background:#8f0c0c;color:#fff}
+}
 </style>
 </head>
 <body>
 
 <header class="hdr">
+  <!-- 「← メニュー」はほかのアプリと同じく左上（2026-12-25） -->
+  <a class="hdr-btn hb-menu" href="../care-tools/" title="メニューへ戻る">← メニュー</a>
   <div class="hdr-l"><h1>🏥 排泄ケア記録</h1><div class="hdr-sub" id="hDate"></div></div>
   <div class="hdr-r" style="display:flex;align-items:center;gap:8px">
     <!-- アプリ間ジャンプ（daycare-roster.html と同形式）。
@@ -1177,7 +1193,6 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
            同一オリジン（th-su.github.io）なので ../care-tools/ で参照する。
          .hdr は justify-content:space-between のため右グループの【先頭に足す】と
          APIバッジ・時刻の位置が動かない。 -->
-    <a class="hdr-btn hb-menu" href="../care-tools/" title="メニューへ戻る">← メニュー</a>
     <button class="hdr-btn" id="btnMaster" aria-label="入居者マスタを新しいタブで開く" title="入居者マスタを開く（入居者情報の源泉）">👤 入居者マスタ</button>
     <div class="api-bd api-of" id="apiBd">●</div>
     <!-- 夜間の配色の切替（2026-10-16）。表示・ラベルは hbNightApply が今の状態に合わせて書き換える -->
