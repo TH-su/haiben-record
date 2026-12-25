@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-1MyNZ25vqO3xKqLrg9DIEwZgQMhMBAa2FWDcXAkjwmo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-LYM31mZ8lBfgQH++Dp44dPl8AzRXqzbe7r16aLm7vho='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -259,6 +259,7 @@ textarea{resize:vertical;min-height:76px}
 .bt th.hu{background:#1976d2}.bt th.hs{background:#5d4037}
 .bt td{padding:9px 10px;border-bottom:1px solid var(--g1);font-size: 0.75rem;text-align:center;vertical-align:middle;background:#fff}
 .bt tr:last-child td{border-bottom:none}
+.bd-cmp{display:none}   /* 一覧の1行表示。広い画面だけ出す（下の「一覧と入力を広い画面で1画面に収める」）。紙には出さない */
 /* 排尿列(3-5)/排便列(6-9)の列別うすい色分け */
 .bt td:nth-child(3),.bt td:nth-child(4),.bt td:nth-child(5){background:#f0f8fc}
 .bt td:nth-child(6),.bt td:nth-child(7),.bt td:nth-child(8),.bt td:nth-child(9){background:#f9f4ef}
@@ -1118,6 +1119,51 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
   #sc-tl .tl-nm{padding-top:2px;padding-bottom:2px}
 }
 @media screen and (max-width:599.98px){#btnNight{display:none}}
+/* 一覧と入力を広い画面で1画面に収める（2026-12-25 本人の指示）。幅1024px以上の画面だけ＝スマホ・iPad 縦・印刷は今までどおり。
+   一覧: 1人1行。水分は合計と回数だけを出し、時刻ごとの内訳・尿量の言葉は「内訳」を押した方だけ開く（.bd-cmp と tr.bd-op）。
+   入力: 左に入居者、右に日時・種別・記録者・記録ボタン。選んだ後も左の一覧を残し、続けて次の方を選べる */
+@media screen and (min-width:1024px){
+  body:has(#sc-board.on) .hdr,body:has(#sc-input.on) .hdr{padding:5px 14px}
+  #sc-board.on{max-width:none;padding:8px 12px 0}
+  #sc-board .bd-hdr{margin-bottom:6px;padding:4px 0}
+  #sc-board .bd-w{max-height:calc(100vh - 140px)}
+  #sc-board .bd-w.box-fit{max-height:var(--fit-h)}
+  #sc-board .bt th{font-size:0.9375rem;padding:4px 6px}
+  #sc-board .bt thead tr:nth-child(2) th{top:31px}
+  #sc-board .bt td{font-size:0.9375rem;padding:1px 6px}
+  #sc-board .bt td .eb,#sc-board .bt td .tg,#sc-board .bt td .lax-mk,#sc-board .bt td div,#sc-board .bt td span{font-size:0.9375rem !important}
+  #sc-board .bt td [data-hist]{display:inline-flex;align-items:center;min-height:44px}
+  #sc-board .bt td [data-hist] + div{display:inline-block !important;margin:0 0 0 6px !important}
+  #sc-board .bt .bd-off{display:inline-block;margin-left:4px}
+  #sc-board .bt tr:not(.bd-op) .bd-q,#sc-board .bt tr:not(.bd-op) .bd-full{display:none}
+  #sc-board .bt td.bd-memo{padding:1px 6px !important;min-width:205px !important;max-width:420px !important}
+  #sc-board .bd-cmp{display:flex;align-items:center;gap:8px}
+  #sc-board .bd-cmp-w{white-space:nowrap}
+  #sc-board .bd-cmp-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #sc-board .bd-more{margin-left:auto;min-height:44px;padding:4px 10px;font-size:0.9375rem;flex-shrink:0}
+  #sc-board .bt tr:not(.bd-op) .bd-lxn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+  #sc-board .bd-ops{min-height:44px !important;padding:4px 8px !important;font-size:0.9375rem !important}
+  #sc-board .bd-ops div{display:inline;margin:0 0 0 2px !important}
+
+  #sc-input.on{max-width:none;padding:8px 12px;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,12fr);column-gap:12px;align-items:start}
+  #sc-input > *{grid-column:2;min-width:0}
+  #sc-input > .cd:first-child{grid-column:1;grid-row:1 / span 40}
+  #sc-input .cd{padding:8px 10px;margin-bottom:8px}
+  #sc-input .cd-t{font-size:0.9375rem;margin-bottom:6px}
+  #sc-input .res-tiles[hidden]{display:block}
+  #sc-input #resPickChange{display:none}
+  #sc-input .res-picked{margin-bottom:6px}
+  #sc-input .rt-fl{font-size:0.9375rem;margin:6px 0 4px}
+  #sc-input .rt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #sc-input .res-tile{min-height:44px;padding:3px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-items:center}
+  #sc-input .res-tile .rt-room{font-size:0.9375rem}
+  #sc-input .res-tile .rt-name{grid-column:1 / -1;grid-row:2}
+  #sc-input .res-tile .rt-s{font-size:0.9375rem;padding:0 6px;align-self:center;grid-row:1;grid-column:2}
+  #sc-input .res-tile .rt-pad{grid-column:1 / -1}
+  #sc-input .type-btn{min-height:48px;padding:6px}
+  #sc-input .fg{margin-bottom:8px}
+  #sc-input #recNote{min-height:52px;height:52px}
+}
 }
 </style>
 </head>
@@ -6540,6 +6586,7 @@ async function refreshView(view){
     if(btn){btn.disabled=false;btn.textContent='🔄 更新';btn.style.opacity=''}
   }
 }
+var _bdOpen={};   /* 一覧で「内訳」を開いている方（番号→開いた日付） */
 function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody');
   // ヘッダーの「本日回数」/「当日回数」切り替え
   var isTodayView=(date===today());
@@ -6584,6 +6631,15 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
         '<span style="flex:1;min-width:0">'+noteText+wtag+'</span>'+
       '</div>';
     }).join(''):'');
+    /* 広い画面の1行（2026-12-25）: 水分は合計と回数、備考は最初の1件。全部は「内訳」で開く（.bd-full・.bd-q）。狭い画面と印刷には出さない */
+    var uQual=tU===0?du.filter(r=>typeof r.urineAmt==='string'&&r.urineAmt).map(r=>r.urineAmt).join('・'):'';
+    var waterN=dayBoth.filter(function(r){return Number(r.waterCC)>0}).length;
+    var noteL=dayBoth.filter(function(r){return r.notes&&String(r.notes).trim()});
+    var bdOpen=_bdOpen[re.id]===date;
+    var cmpHtml=(dayBoth.length||uQual)?'<div class="bd-cmp">'+
+      (dayWaterTotal>0?'<span class="bd-cmp-w">水分 <b>'+dayWaterTotal+'cc</b>（'+waterN+'回）</span>':'')+
+      (noteL.length?'<span class="bd-cmp-n">📝 '+escapeHtmlText(noteL[0].notes)+(noteL.length>1?'（ほか'+(noteL.length-1)+'件）':'')+'</span>':'')+
+      '<button type="button" class="bn bs bsm bd-more" data-rid="'+escapeHtmlText(re.id)+'" aria-expanded="'+bdOpen+'">'+(bdOpen?'閉じる':'内訳')+'</button></div>':'';
     // 当日の全記録（排尿・排便・下剤を含む）— 操作ボタンで使用
     const dAll=recsByResDate(re.id,date);
     const hasRec=dAll.length>0;
@@ -6614,11 +6670,12 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
     // 今日の表示では、上の経過時間（「◯日◯時間前」）と同じことを言うだけなので出さない（2026-10-16）。
     // 過去の日を表示した時だけ「その日から見て何日前か」を添える。
     var hideDiff=isFullHosp||(admissionEvent)||isTodayView;
-    var uOffHtml=(!hideDiff&&lu&&uDiff<0)?'<div><span style="'+offStyle(ub,'u')+'">'+fmtDayOff(uDiff)+'日</span></div>':'';
-    var sOffHtml=(!hideDiff&&ls&&sDiff<0)?'<div><span style="'+offStyle(sb,'s')+'">'+fmtDayOff(sDiff)+'日</span></div>':'';
+    var uOffHtml=(!hideDiff&&lu&&uDiff<0)?'<div class="bd-off"><span style="'+offStyle(ub,'u')+'">'+fmtDayOff(uDiff)+'日</span></div>':'';
+    var sOffHtml=(!hideDiff&&ls&&sDiff<0)?'<div class="bd-off"><span style="'+offStyle(sb,'s')+'">'+fmtDayOff(sDiff)+'日</span></div>':'';
     let rc=i%2===1?'ev':'';if(dcOnly);else if(ub==='eb-ng'||sb==='eb-ng')rc+=' rd';else if(ub==='eb-w'||sb==='eb-w')rc+=' rw';
     // 入院期間中（完全入院日）は行全体をグレーアウト（CSS の .hosp-full クラスで全セル背景上書き）
     if(isFullHosp)rc+=' hosp-full';
+    if(bdOpen)rc+=' bd-op';
     var rowStyle='';
     // 入院マーカー（氏名セルに表示）— 退院は表示しない
     var hospMarker='';
@@ -6633,13 +6690,13 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
       '<td style="text-align:start;white-space:nowrap"><span style="cursor:pointer;color:var(--pri);text-decoration:underline" data-hist="'+escapeHtmlText(re.id)+'">'+escapeHtmlText(re.name)+'</span>'+hospMarker+'</td>'+
       '<td style="white-space:nowrap">'+(lu?'<b>'+escapeHtmlText(fmtLast(lu,date))+'</b>':'<span class="nr">'+((typeof hbHistPartial_==='function'&&hbHistPartial_())?'受け取り中':'未記録')+'</span>')+'</td>'+
       '<td>'+(dcOnly?'<span class="dc-only">'+escapeHtmlText(dcTag)+'</span>':'<span class="eb '+ub+'">'+fmtEl(uh)+'</span>'+uOffHtml)+'</td>'+
-      '<td>'+du.length+'回'+(tU>0?'<div style="font-size: 0.625rem;color:var(--u)">'+tU+'ml</div>':'')+(tU===0&&du.some(r=>typeof r.urineAmt==='string'&&r.urineAmt)?'<div style="font-size: 0.625rem;color:var(--u)">'+escapeHtmlText(du.filter(r=>typeof r.urineAmt==='string'&&r.urineAmt).map(r=>r.urineAmt).join('・'))+'</div>':'')+'</td>'+
+      '<td>'+du.length+'回'+(tU>0?'<div style="font-size: 0.625rem;color:var(--u)">'+tU+'ml</div>':'')+(uQual?'<div class="bd-q" style="font-size: 0.625rem;color:var(--u)">'+escapeHtmlText(uQual)+'</div>':'')+'</td>'+
       '<td style="white-space:nowrap">'+(ls?'<b>'+escapeHtmlText(fmtLast(ls,date))+'</b>':'<span class="nr">'+((typeof hbHistPartial_==='function'&&hbHistPartial_())?'受け取り中':'未記録')+'</span>')+'</td>'+
       '<td>'+(dcOnly?'<span class="dc-only">'+escapeHtmlText(dcTag)+'</span>':'<span class="eb '+sb+'">'+fmtEl(sh)+'</span>'+sOffHtml)+'</td>'+
       '<td>'+ds.length+'回</td>'+
       '<td style="white-space:nowrap">'+(lCons?'<span class="tg tg-s">'+escapeHtmlText(lCons)+'</span>':'')+(lSA?' <span style="font-size: 0.6875rem">'+escapeHtmlText(lSA)+'</span>':'')+'</td>'+
-      '<td style="font-size: 0.8125rem;text-align:start;min-width:300px;max-width:360px;word-break:break-word;white-space:normal;line-height:1.45;padding:8px 10px">'+(notesHtml||'<span style="color:var(--g5)">—</span>')+laxHtml+'</td>'+
-      '<td style="font-size: 0.6875rem;text-align:start;max-width:180px;word-break:break-all;white-space:normal;color:#4a148c">'+(re.laxNote?escapeHtmlText(re.laxNote).replace(/\n/g,'<br>'):'<span style="color:var(--g5)">—</span>')+'</td>'+
+      '<td class="bd-memo" style="font-size: 0.8125rem;text-align:start;min-width:300px;max-width:360px;word-break:break-word;white-space:normal;line-height:1.45;padding:8px 10px">'+cmpHtml+(notesHtml?'<div class="bd-full">'+notesHtml+'</div>':'<span'+(cmpHtml?' class="bd-full"':'')+' style="color:var(--g5)">—</span>')+laxHtml+'</td>'+
+      '<td style="font-size: 0.6875rem;text-align:start;max-width:180px;word-break:break-all;white-space:normal;color:#4a148c">'+(re.laxNote?'<div class="bd-lxn" title="'+escapeHtmlText(re.laxNote)+'">'+escapeHtmlText(re.laxNote).replace(/\n/g,'<br>')+'</div>':'<span style="color:var(--g5)">—</span>')+'</td>'+
       '<td style="white-space:nowrap">'+(hasRec
         ?'<button class="bn bs bsm bd-ops" data-rid="'+escapeHtmlText(re.id)+'" style="padding:6px 10px;min-height:36px;font-size: 0.6875rem">✏️ 修正・削除<div style="font-size: 0.625rem;color:var(--g5);margin-top:2px">('+dAll.length+'件)</div></button>'
         :'<span style="font-size: 0.6875rem;color:var(--g5)">—</span>')+'</td>'+
@@ -6648,6 +6705,13 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
   else if(!res.length&&hbDcOn())tb.innerHTML='<tr><td colspan="99" class="attn-empty">'+escapeHtmlText(DC_EMPTY_MSG)+'</td></tr>';
   // 履歴リンク
   $$('[data-hist]',tb).forEach(el=>el.addEventListener('click',function(){showHist(parseInt(this.dataset.hist))}));
+  // 内訳の開閉（広い画面だけ出るボタン）。開いた方は描き直しても開いたまま（同じ日の間）
+  $$('.bd-more',tb).forEach(function(b){b.addEventListener('click',function(){
+    var rid=this.dataset.rid,op=_bdOpen[rid]!==date;
+    if(op)_bdOpen[rid]=date;else delete _bdOpen[rid];
+    this.closest('tr').classList.toggle('bd-op',op);
+    this.textContent=op?'閉じる':'内訳';this.setAttribute('aria-expanded',String(op));
+  })});
   // 操作ボタン（その日の全記録を表示 → 各記録を修正・削除）
   $$('.bd-ops',tb).forEach(function(b){b.addEventListener('click',function(){
     var rid=parseInt(this.dataset.rid);
