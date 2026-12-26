@@ -228,7 +228,7 @@ head('9. 履歴は欄と表を1つのスクロールにする（2026-10-16）');
   ok(/<div id="mHistBody">\s*<div id="mHistExtra"><\/div>\s*<div id="mHistC"><\/div>\s*<\/div>/.test(HTML),'排便カレンダーなどの欄と表を同じ入れ物に入れる');
   ok(/#mHist #mHistBody\{flex:1;overflow-y:auto/.test(HTML)&&!/#mHist #mHistC\{[^}]*overflow-y:auto/.test(HTML),'スクロールは入れ物の1つだけ（表だけのスクロールは無い）');
   ok(/var mdc=\$\('mHistBody'\)/.test(SRC),'下まで送ると続きの記録を足す処理も、入れ物のスクロールで動く');
-  ok(/<details class="hx-sec"><summary>📅 排便カレンダー/.test(SRC)&&/<details class="hx-sec"><summary>💊 下剤と反応/.test(SRC),'排便カレンダーと下剤と反応は閉じた状態で開く');
+  ok(/<details class="hx-sec"><summary>排便カレンダー/.test(SRC)&&/<details class="hx-sec"><summary>下剤と反応/.test(SRC),'排便カレンダーと下剤と反応は閉じた状態で開く');
 })();
 
 head('10. 入力画面のタイルの便の日数は、時系列の「便-N」と同じ暦の日の差（2026-10-19）');

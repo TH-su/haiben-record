@@ -214,10 +214,10 @@ head('⑦ クライアント: 復旧経路（🔄更新・同期）が差分だ�
   /* 2026-09-08 の退行防止＝「🔄更新」「同期」が差分だけになり、取りこぼしを取り戻せなかった。
      2026-10-28 に全件の取得（最大46秒・待ち上限60秒）をやめ、追いつき（syncCatchUp＝差分＋日別の照合）にした。
      ここでは「入口が追いつきを呼ぶ・全件を呼ばない」を確かめる。追いつきが実際に全部の日を受け取ることは tests/catch-up.test.js */
-  ok(/showToast\('🔄 サーバーから更新中\.\.\.'\);\s*\/\*[\s\S]*?\*\/\s*syncCatchUp\(true\)/.test(SRC),
-     '【本丸】「🔄更新」が追いつき（差分＋日別の照合）を呼ぶ');
+  ok(/showToast\('サーバーから更新中\.\.\.'\);\s*\/\*[\s\S]*?\*\/\s*syncCatchUp\(true\)/.test(SRC),
+     '【本丸】「更新」が追いつき（差分＋日別の照合）を呼ぶ');
   ok(/const ok=await syncCatchUp\(true\)/.test(SRC),'設定画面の「同期」も追いつき');
-  ok(/showToast\('📡 サーバーから受信中\.\.\.'\);\s*\/\*[\s\S]*?\*\/\s*syncCatchUp\(true,\{needSys:true\}\)/.test(SRC),'「全員を受信」は職員の一覧の控えを必ず受け取る追いつき');
+  ok(/showToast\('サーバーから受信中\.\.\.'\);\s*\/\*[\s\S]*?\*\/\s*syncCatchUp\(true,\{needSys:true\}\)/.test(SRC),'「全員を受信」は職員の一覧の控えを必ず受け取る追いつき');
   ok(/syncCatchUp\(true,\{reset:true\}\)/.test(SRC),'接続先を保存した直後は、前の接続先の基準を使わない追いつき（reset）');
   const full=(SRC.match(/syncFromAPI\([^)]*full:true[^)]*\)/g)||[]);
   const inCatch=(X.fn('_syncCatchUpRun').match(/syncFromAPI\([^)]*full:true[^)]*\)/g)||[]).length+(X.fn('_verifyByDigestRun').match(/syncFromAPI\([^)]*full:true[^)]*\)/g)||[]).length;

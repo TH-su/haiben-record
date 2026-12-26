@@ -99,7 +99,7 @@ head('3. 排便カレンダー');
   ok(/排便カレンダー/.test(h),'見出しが出る');
   ok((h.match(/class="sc-day sc-ng/g)||[]).length>=7,'排便1回分から3日以上の日は赤の地（10日前から今日まで）',(h.match(/sc-ng/g)||[]).length);
   ok(/sc-day sc-w/.test(h),'2日目は黄の地');
-  ok(/💊/.test(h),'下剤の日に💊');
+  ok(/>薬<\/span>/.test(h),'下剤の日に「薬」');
   ok(/sc-today/.test(h),'今日に印');
   ok(/#4caf50/.test(h),'普通の便は緑の点');
 })();
@@ -152,7 +152,7 @@ head('5. 全体表示の直近24時間の並び（2026-11-17 本人指示・代�
   ok(/data-roll/.test(np)&&/n\.getHours\(\)-rs/.test(np),'現在時刻の線は描いた並び（data-roll）から列を決める');
   ok(/Math\.floor\(o\.min\/60\)<tlRs\)tlOvdHid\+\+/.test(fn)&&/Math\.floor\(o\.min\/60\)<rs\)hid\+\+/.test(rf)&&/tlOvdSummary\(isToday,n,hid\)/.test(rf),'表の左から外れた今日の超過は件数に残し、外れた数を数える（反証レビュー）');
   const sm=X.fn('tlOvdSummary');
-  ok(/表の左の外/.test(sm)&&/'⚠️ 予定を過ぎて未記録 '\+n\+'件'/.test(sm),'要約は今日1日分の件数のまま、外れた分を書き添える');
+  ok(/表の左の外/.test(sm)&&/'予定を過ぎて未記録 '\+n\+'件'/.test(sm),'要約は今日1日分の件数のまま、外れた分を書き添える');
 })();
 
 console.log('\n══════════════════════════════════');
