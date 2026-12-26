@@ -2036,6 +2036,13 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
 <div class="toast" id="toast"></div>
 <div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden><span class="ub-msg" id="undoMsg"></span><button type="button" id="undoBtn">↩️ 取り消す</button></div>
 
+<!-- ほかのアプリを開く右上の丸（care-tools の共通部品 su-appnav.js・2026-12-26 本人指示）。
+     同じサイト（th-su.github.io）の ../care-tools/ から1本だけ読む（見た目・一覧・開く先は、部品が care-tools の置き場から解く）。
+     ★下の本体のスクリプトより前に置く（試験は本体を「src の無い最初のスクリプトの始まりから、最後のスクリプトの終わりまで」で切り出すので、後ろに足すと本体に混ざる）。
+     defer＝読み込みを待たずに画面を組み立てる。読めなくても画面はそのまま動く（丸が出ないだけ）。
+     版の文字は足した時のままでよい（care-tools の .claude/rules/shared-parts.md）。インラインではないので CSP の指紋は変わらない -->
+<script defer src="../care-tools/su-appnav.js?v=2026-12-26.2"></script>
+
 <script>
 /* ═══════════ Phase 1 A-2: LZString 圧縮（localStorage 容量を実効 4〜5 倍に拡張） ═══════════
    LZ-String v1.4.4 minified (compressToUTF16 / decompressFromUTF16 のみ使用)
