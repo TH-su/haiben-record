@@ -536,18 +536,19 @@ textarea{resize:vertical;min-height:76px}
 .lx-ok{color:var(--ok);font-weight:700}.lx-none{color:var(--ng);font-weight:700}.lx-wait{color:#8d6e00;font-weight:700}
 @media print{#tlCompactBtn,.tgl-l{display:none !important}}
 
-/* 入居者のタイル選択（2026-10-16）。値は従来の #resSel が持ち、タイルはその表示役 */
+/* 入居者のタイル選択（2026-10-16）。値は従来の #resSel が持ち、タイルはその表示役。
+   1人1行・2段（1段目 号室・氏名・便の札／2段目 おむつ）。幅768px以上は1階を左・2階を右（2026-12-26 本人が絵で選んだ案B） */
 .res-sel-src{display:none}
-.rt-fl{font-size: 0.8125rem;font-weight:700;color:var(--g7);margin:12px 0 6px}
+.rt-fl{font-size:0.9375rem;font-weight:700;color:var(--g7);margin:12px 0 6px}
 .rt-fl:first-child{margin-top:0}
-.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-.res-tile{min-height:64px;padding:8px 10px;border:2px solid var(--g2);border-radius:10px;background:#fff;
-  text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:3px;color:var(--g9)}
-.res-tile.on{border-color:var(--pri);background:var(--pri-l)}
-.res-tile:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.res-tile .rt-room{font-size: 0.8125rem;font-weight:700;color:var(--g6)}
-.res-tile .rt-name{font-size: 1rem;font-weight:700;line-height:1.3}
-.res-tile .rt-s{align-self:flex-start;font-size: 0.75rem;font-weight:700;border-radius:8px;padding:1px 7px;border:1px solid transparent}
+.rt-grid{border-top:2px solid var(--g2)}
+.res-tile{width:100%;min-height:44px;padding:3px 8px;border:0;border-bottom:2px solid var(--g2);border-radius:0;background:#fff;
+  text-align:left;cursor:pointer;font-family:inherit;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 8px;align-items:center;color:var(--g9)}
+.res-tile.on{box-shadow:inset 0 0 0 2px var(--pri);background:var(--pri-l)}
+.res-tile:focus-visible{outline:3px solid var(--pri);outline-offset:-3px}
+.res-tile .rt-room{font-size:0.9375rem;font-weight:700;color:var(--g6);white-space:nowrap}
+.res-tile .rt-name{font-size: 1rem;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}   /* 折り返す時は姓と名の間で */
+.res-tile .rt-s{font-size:0.9375rem;font-weight:700;border-radius:8px;padding:0 6px;border:1px solid transparent;white-space:nowrap}
 .rt-s.rt-ok{background:var(--s-bg);color:var(--s)}
 .rt-s.rt-w{background:#fff59d;color:#6d5300;border-color:#fbc02d}
 .rt-s.rt-ng{background:var(--ng-l);color:var(--ng);border-color:var(--ng)}
@@ -559,6 +560,15 @@ textarea{resize:vertical;min-height:76px}
 .res-picked .rp-txt{font-size: 1.125rem;font-weight:700;color:var(--g9)}
 .res-picked button{min-height:44px}
 .res-tiles[hidden]{display:none}
+/* 階ごとの まとまり（見出し .rt-fl と一覧 .rt-grid の組）を左右に置く。1つだけの時（階が1つ・デイの表示）は横いっぱいの1列、3つ目（階未設定）は下に横いっぱい */
+@media screen and (min-width:768px){
+  .res-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
+  .res-tiles > *{grid-column:1 / -1}
+  .res-tiles > .rt-fl:first-child:not(:nth-last-child(-n+2)),.res-tiles > .rt-grid:nth-child(2):not(:last-child){grid-column:1}
+  .res-tiles > :nth-child(3),.res-tiles > :nth-child(4){grid-column:2}
+  .res-tiles > .rt-fl:nth-child(3){grid-row:1;margin-top:0}
+  .res-tiles > .rt-grid:nth-child(-n+4){grid-row:2}
+}
 
 /* 記録するボタンを画面下に貼り付け、誰に・何を・記録者を添える（2026-10-16） */
 .submit-bar{position:sticky;bottom:62px;z-index:20;background:var(--g0);padding:8px 0 4px;margin-top:4px}
@@ -610,7 +620,7 @@ textarea{resize:vertical;min-height:76px}
 .pm-q{display:flex;gap:8px;margin-bottom:10px}
 .pm-q button{flex:1;min-height:48px;border:2px solid var(--pri);border-radius:10px;background:var(--pri-l);color:var(--pri-d);font-size: 0.9375rem;font-weight:700;cursor:pointer;font-family:inherit}
 .pad-other>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size: 0.875rem;font-weight:700;color:var(--g7)}
-.rt-pad{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size: 0.9375rem;color:var(--g7);margin-top:4px;line-height:1.35;text-align:left}
+.rt-pad{grid-column:1 / -1;font-size: 0.9375rem;color:var(--g7);line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
 .hx-pad{margin:0 0 10px;padding:8px 12px;border:1px solid #c5d9a8;border-radius:10px;background:#f3f6e8;font-size: 0.9375rem;line-height:1.6;color:var(--g9)}
 .hx-pad b{color:#4b6316}
 /* 交換したもの（2026-10-16 第4段） */
@@ -1150,19 +1160,21 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
   #sc-input > .cd:first-child{grid-column:1;grid-row:1 / span 40}
   #sc-input .cd{padding:8px 10px;margin-bottom:8px}
   #sc-input .cd-t{font-size:0.9375rem;margin-bottom:6px}
-  #sc-input .res-tiles[hidden]{display:block}
+  #sc-input .res-tiles[hidden]{display:grid}
   #sc-input #resPickChange{display:none}
   #sc-input .res-picked{margin-bottom:6px}
-  #sc-input .rt-fl{font-size:0.9375rem;margin:6px 0 4px}
-  #sc-input .rt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  #sc-input .res-tile{min-height:44px;padding:3px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-items:center}
-  #sc-input .res-tile .rt-room{font-size:0.9375rem}
-  #sc-input .res-tile .rt-name{grid-column:1 / -1;grid-row:2}
-  #sc-input .res-tile .rt-s{font-size:0.9375rem;padding:0 6px;align-self:center;grid-row:1;grid-column:2}
-  #sc-input .res-tile .rt-pad{grid-column:1 / -1}
+  #sc-input .rt-fl{margin:0 0 4px}
+  #sc-input .rt-grid + .rt-fl:nth-child(5){margin-top:6px}
+  #sc-input .res-tile{padding:3px 6px;column-gap:6px}
   #sc-input .type-btn{min-height:48px;padding:6px}
   #sc-input .fg{margin-bottom:8px}
   #sc-input #recNote{min-height:52px;height:52px}
+}
+/* 幅1024〜1199px（iPad 横）は左の欄が細いので、行の余白を詰めて氏名の幅を残す */
+@media screen and (min-width:1024px) and (max-width:1199.98px){
+  #sc-input .res-tiles{column-gap:8px}
+  #sc-input .res-tile{padding:3px;column-gap:4px}
+  #sc-input .res-tile .rt-s{padding:0 4px}
 }
 }
 /* 上の帯を介護ツールと同じ見た目（生成りの地に藍の字）にそろえる（2026-12-25 本人の指示・色は仮置き）。
