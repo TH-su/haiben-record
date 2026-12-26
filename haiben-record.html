@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-2Yk9/ip8bVPgmxu/oNzwOzP/SEOfq4eDUxElk6hbBsA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-LYM31mZ8lBfgQH++Dp44dPl8AzRXqzbe7r16aLm7vho='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -23,15 +23,15 @@ html.hb-field .hb-field-note{display:block;background:#fff3e0;color:#8a2c00;bord
   --s:#6d4c41;--s-bg:#efebe9;
   --g0:#f8f9fa;--g1:#f1f3f4;--g2:#e8eaed;--g3:#dadce0;
   --g5:#9aa0a6;--g6:#80868b;--g7:#5f6368;--g9:#202124;
-  --r:12px;--sh:0 0 0 1px var(--g2);   /* 影でなく区切りの細い線（業務の9つの2・9） */
+  --r:12px;--sh:0 1px 6px rgba(0,0,0,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;
   background:var(--g0);color:var(--g9);min-height:100vh;padding-bottom:72px}
 
 /* header */
-.hdr{background:#0842a0;color:#fff;padding:14px 18px;
-  position:sticky;top:0;z-index:100;box-shadow:inset 0 -1px 0 rgba(255,255,255,.35);
+.hdr{background:linear-gradient(135deg,#0842a0,#0b57d0);color:#fff;padding:14px 18px;
+  position:sticky;top:0;z-index:100;box-shadow:0 3px 12px rgba(0,0,0,.15);
   display:flex;align-items:center;justify-content:space-between}
 .hdr h1{font-size: 1.0625rem;font-weight:700}.hdr-sub{font-size: 0.75rem;opacity:.85;margin-top:2px}
 /* 入居者マスタから本人単位で開いた時の確認バー（誰を開いているかを常に見せる＝取り違え防止）。
@@ -76,7 +76,7 @@ html.hb-daycare .dcbar{position:sticky;top:56px;z-index:98;
 .dcm-nm b{font-size: 1.0625rem}
 .dcm-sub{color:var(--g7);font-size: 0.9375rem;margin-left:6px}
 .dcm-why{color:#8a2c00;font-weight:700;font-size: 1rem} 
-.dc-cfg{margin:4px 0 10px;padding:8px 0;border-top:1px solid var(--g3);border-bottom:1px solid var(--g3)}
+.dc-cfg{margin:4px 0 10px;padding:8px 10px;border:1px solid var(--g3);border-radius:8px}
 .hb-dup{margin:4px 0 10px;padding:10px 12px;border:2px solid #b45309;border-radius:8px;background:#fffbeb;color:#1f2937}
 .hb-dup-h{font-weight:700;font-size:0.875rem;color:#7c2d12}
 .hb-dup-help{font-size:0.75rem;line-height:1.6;margin:4px 0 6px}
@@ -136,7 +136,7 @@ html.hb-daycare .dcbar{position:sticky;top:56px;z-index:98;
 }
 /* bottom nav */
 .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--g2);
-  display:flex;z-index:100;box-shadow:0 -1px 0 var(--g3)}
+  display:flex;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.1)}
 .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 4px 5px;
   cursor:pointer;border:none;background:none;color:var(--g7);font-size: 0.6875rem;gap:2px;   /* 字が薄く小さく読めなかった（2.64:1・10px・2026-12-23） */
   transition:color .2s;font-family:inherit}
@@ -294,7 +294,6 @@ textarea{resize:vertical;min-height:76px}
 /* timeline */
 .tl-w{overflow:auto;max-height:calc(100vh - 220px);border-radius:var(--r);box-shadow:var(--sh);background:#fff;
   position:relative}   /* 現在時刻の縦線（.tl-now）の基準。表と一緒に横スクロールする */
-.cd .tl-w{border-radius:0;box-shadow:none}   /* カードの中の表は、箱を重ねず表の罫線だけで区切る */
 /* 画面の高さに合わせた上限（_fitScrollBox が付ける・2026-10-07）。画面表示の時だけ効かせる＝印刷は従来どおり */
 @media screen{.tl-w.box-fit{max-height:var(--fit-h)}}
 .tl-stop{overflow-x:auto;overflow-y:hidden;height:14px;margin-bottom:4px;background:#f5f5f5;border-radius:6px;border:1px solid var(--g2)}
@@ -354,7 +353,7 @@ textarea{resize:vertical;min-height:76px}
 
 /* settings */
 .rli{display:flex;align-items:center;justify-content:space-between;
-  padding:11px 4px;border-bottom:1px solid var(--g3)}
+  padding:11px 12px;border:1px solid var(--g2);border-radius:8px;margin-bottom:7px;background:#fff}
 .ex-r{display:flex;gap:9px;flex-wrap:wrap}
 
 /* buttons */
@@ -430,7 +429,7 @@ textarea{resize:vertical;min-height:76px}
   font-weight:700;font-size: 0.6875rem;
   border:1px solid #9575cd !important;
   padding:8px 5px;
-  box-shadow:0 1px 0 #9575cd
+  box-shadow:0 3px 6px -1px rgba(81,45,168,.25)
 }
 /* 表本体：偶数行はラベンダー薄色、奇数行は白 — ヘッダと明確に区別 */
 #mHist .ht td{border-color:#e0d6f0 !important;background:#fff}
@@ -457,6 +456,7 @@ textarea{resize:vertical;min-height:76px}
   padding:1px 6px;margin-left:4px;font-weight:700}
 .api-bd.has-unsent{outline:2px solid var(--warn-tx);outline-offset:1px}
 @keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin .8s linear infinite;line-height:1}
 
 /* loading overlay */
 .ld-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;
@@ -518,7 +518,7 @@ textarea{resize:vertical;min-height:76px}
 /* 全体表示を今日開いている時の直近24時間の並び（2026-11-17）: 日付の切れ目（0時）の左に太い線、前日・今日・翌日の始まりの列に小さく「前日」「今日」「翌日」 */
 .tl-t.tl-compact th.hr-top:has(>.hr-mid),.tl-t.tl-compact td.tl-mid{border-left:2px solid #455a64}
 .tl-t.tl-compact .hr-dlbl{display:block;font-size:0.5625rem;font-weight:700;line-height:1.1;white-space:nowrap}
-.hx-sec{margin:0 0 10px;border-bottom:1px solid var(--g3);padding:6px 0}
+.hx-sec{margin:0 0 10px;border:1px solid var(--g2);border-radius:10px;padding:6px 10px;background:#fff}
 .hx-sec>summary{cursor:pointer;font-weight:700;font-size: 0.875rem;color:var(--g9);min-height:36px;display:flex;align-items:center}
 .sc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
 .sc-wd{font-size: 0.75rem;font-weight:700;text-align:center;color:var(--g7)}
@@ -540,10 +540,10 @@ textarea{resize:vertical;min-height:76px}
 .res-sel-src{display:none}
 .rt-fl{font-size: 0.8125rem;font-weight:700;color:var(--g7);margin:12px 0 6px}
 .rt-fl:first-child{margin-top:0}
-.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:0 8px}
-.res-tile{min-height:64px;padding:8px 10px;border:0;border-bottom:1px solid var(--g3);border-radius:0;background:none;
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.res-tile{min-height:64px;padding:8px 10px;border:2px solid var(--g2);border-radius:10px;background:#fff;
   text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:3px;color:var(--g9)}
-.res-tile.on{box-shadow:inset 0 0 0 2px var(--pri);background:var(--pri-l)}
+.res-tile.on{border-color:var(--pri);background:var(--pri-l)}
 .res-tile:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .res-tile .rt-room{font-size: 0.8125rem;font-weight:700;color:var(--g6)}
 .res-tile .rt-name{font-size: 1rem;font-weight:700;line-height:1.3}
@@ -559,8 +559,6 @@ textarea{resize:vertical;min-height:76px}
 .res-picked .rp-txt{font-size: 1.125rem;font-weight:700;color:var(--g9)}
 .res-picked button{min-height:44px}
 .res-tiles[hidden]{display:none}
-/* 線の記号（注意・済みの印）。文字と同じ色・太さは1つ */
-.li{width:1em;height:1em;vertical-align:-0.125em;margin-right:3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* 記録するボタンを画面下に貼り付け、誰に・何を・記録者を添える（2026-10-16） */
 .submit-bar{position:sticky;bottom:62px;z-index:20;background:var(--g0);padding:8px 0 4px;margin-top:4px}
@@ -587,7 +585,7 @@ textarea{resize:vertical;min-height:76px}
 .ps-tab{flex:1;min-height:44px;border:2px solid var(--g3);border-radius:8px;background:#fff;color:var(--g9);font-size: 0.9375rem;font-weight:700;cursor:pointer;font-family:inherit}
 .ps-tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .ps-sel{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
-.ps-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--g3)}
+.ps-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--g2);border-radius:8px;background:var(--g0)}
 .ps-row .ps-nm{flex:1;min-width:8em;font-size: 1rem;font-weight:700;color:var(--g9)}
 .ps-lay,.ps-del{min-width:48px;min-height:44px;border:2px solid var(--g3);border-radius:8px;background:#fff;color:var(--g9);font-size: 0.9375rem;font-weight:700;cursor:pointer;font-family:inherit}
 .ps-lay.on{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
@@ -613,7 +611,7 @@ textarea{resize:vertical;min-height:76px}
 .pm-q button{flex:1;min-height:48px;border:2px solid var(--pri);border-radius:10px;background:var(--pri-l);color:var(--pri-d);font-size: 0.9375rem;font-weight:700;cursor:pointer;font-family:inherit}
 .pad-other>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size: 0.875rem;font-weight:700;color:var(--g7)}
 .rt-pad{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size: 0.9375rem;color:var(--g7);margin-top:4px;line-height:1.35;text-align:left}
-.hx-pad{margin:0 0 10px;padding:8px 12px;background:#f3f6e8;font-size: 0.9375rem;line-height:1.6;color:var(--g9)}
+.hx-pad{margin:0 0 10px;padding:8px 12px;border:1px solid #c5d9a8;border-radius:10px;background:#f3f6e8;font-size: 0.9375rem;line-height:1.6;color:var(--g9)}
 .hx-pad b{color:#4b6316}
 /* 交換したもの（2026-10-16 第4段） */
 .cd.pad-closed #padBody{display:none}
@@ -635,7 +633,7 @@ textarea{resize:vertical;min-height:76px}
 .net-log details{margin-top:6px}
 .net-log summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size: 0.8125rem;color:var(--pri)}
 .net-log summary:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-.net-log ol{list-style:none;margin-top:4px;max-height:320px;overflow-y:auto;border-top:1px solid var(--g2)}
+.net-log ol{list-style:none;margin-top:4px;max-height:320px;overflow-y:auto;border:1px solid var(--g2);border-radius:8px}
 .net-log li{padding:6px 10px;border-bottom:1px solid var(--g2);font-size: 0.75rem;line-height:1.6;color:var(--g9)}
 .net-log li:last-child{border-bottom:none}
 .net-log .nl-t{color:var(--g7);margin-right:6px;font-variant-numeric:tabular-nums}
@@ -648,9 +646,9 @@ textarea{resize:vertical;min-height:76px}
 
 /* 職員（記録者）管理リスト（設定画面） */
 .staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
-.staff-grid .sg-item{display:flex;align-items:center;gap:4px;padding:6px 4px;
-  border-bottom:1px solid var(--g3);font-size: 0.8125rem;font-weight:600;color:var(--g8)}
-.staff-grid .sg-item .sg-nm{flex:1 1 4.5em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.staff-grid .sg-item{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#fff;
+  border:1px solid var(--g2);border-radius:6px;font-size: 0.8125rem;font-weight:600;color:var(--g8)}
+.staff-grid .sg-item .sg-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .staff-grid .sg-item .sg-del{background:none;border:none;color:var(--g5);cursor:pointer;
   font-size: 0.875rem;padding:2px 6px;border-radius:4px;line-height:1}
 .staff-grid .sg-item .sg-del:hover{background:#ffebee;color:var(--ng)}
@@ -679,16 +677,16 @@ textarea{resize:vertical;min-height:76px}
 
 /* 記録者入力ラッパー（入力欄＋クリアボタン） */
 .staff-input-wrap{display:flex;gap:6px;align-items:stretch}
-.staff-input-wrap input[type="text"]{flex:1;min-width:0;padding-right:3px}
-.staff-clear-btn{padding:0 8px;min-width:44px;border:1px solid var(--g3);background:#fff;color:var(--g6);
+.staff-input-wrap input{flex:1;min-width:0}
+.staff-clear-btn{padding:0 12px;border:1px solid var(--g3);background:#fff;color:var(--g6);
   border-radius:6px;font-size: 0.8125rem;font-weight:700;cursor:pointer;line-height:1}
 .staff-clear-btn:hover{background:#ffebee;color:var(--ng);border-color:var(--ng)}
 
 /* 職員管理（編集/退職ボタン） */
 .staff-grid .sg-item{flex-wrap:wrap}
-.staff-grid .sg-item .sg-actions{display:flex;flex-wrap:wrap;gap:2px}
+.staff-grid .sg-item .sg-actions{display:flex;gap:2px}
 .staff-grid .sg-edit, .staff-grid .sg-retire, .staff-grid .sg-restore{background:none;border:none;cursor:pointer;
-  font-size: 0.8125rem;padding:2px 6px;border-radius:4px;line-height:1;color:var(--g6);white-space:nowrap}
+  font-size: 0.8125rem;padding:2px 6px;border-radius:4px;line-height:1;color:var(--g6)}
 .staff-grid .sg-edit:hover{background:#e3f2fd;color:var(--pri-d)}
 .staff-grid .sg-retire:hover{background:#fff3e0;color:#e65100}
 .staff-grid .sg-restore:hover{background:#e8f5e9;color:#1b5e20}
@@ -706,7 +704,7 @@ textarea{resize:vertical;min-height:76px}
 /* 💧 水分摂取入力 */
 #waterRow{padding:6px 0}
 .water-display{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;padding:10px;
-  background:#e3f2fd}
+  background:linear-gradient(to bottom,#e3f2fd 0%,#bbdefb 100%);border-radius:10px;border:1px solid #90caf9}
 .water-display .water-ic{display:inline-flex;align-items:center;line-height:1}
 .water-display .water-ic svg{width:38px;height:38px;display:block}
 .water-display .water-value{font-size: 1.75rem;font-weight:700;color:#0d47a1;min-width:60px;text-align:end;
@@ -846,6 +844,7 @@ html.night{
   --s:#d7b49e;--s-bg:#33251d;
   --g0:#111418;--g1:#262b31;--g2:#3a4048;--g3:#4a515a;
   --g5:#a9b0b8;--g6:#b8bec5;--g7:#cfd4d9;--g9:#e8eaed;
+  --sh:0 1px 6px rgba(0,0,0,.5);
   /* 夜間だけの補助: 地（カード）・地2（カード内の部品）・入力欄・モーダル・文字用の青 */
   --nt-sf:#1b1f24;--nt-sf2:#242930;--nt-in:#15191e;--nt-md:#1e2329;--nt-pri-tx:#9ec1fa;
 }
@@ -853,7 +852,7 @@ html.night{
 :where(html.night) :where(button,input,select,textarea){color:var(--g9)}
 
 /* ヘッダ・下部ナビ・確認バー */
-html.night .hdr{background:#0a2a5e}
+html.night .hdr{background:linear-gradient(135deg,#0a2a5e,#0b3f94)}
 html.night .frombar button{background:var(--nt-sf)}
 html.night .dcbar{color:var(--nt-pri-tx)}
 html.night .dc-only,html.night .rt-s.rt-dc{color:var(--nt-pri-tx);border-color:var(--nt-pri-tx)}
@@ -861,7 +860,7 @@ html.night .dcm-why{color:var(--warn-tx)}
 html.night .dc-only-note{color:var(--g9)}
 html.night .dcbar .dc-acts a,html.night .dcbar .dc-acts button{background:var(--nt-sf);color:var(--nt-pri-tx);border-color:var(--nt-pri-tx)}
 html.night .dcbar .dc-warn{background:var(--warn-bg);color:var(--warn-tx);border-color:var(--warn-tx)}
-html.night .bnav{background:#181c21}
+html.night .bnav{background:#181c21;box-shadow:0 -2px 10px rgba(0,0,0,.5)}
 html.night .bnav button.on{color:var(--nt-pri-tx)}
 
 /* カード・入力欄 */
@@ -871,9 +870,9 @@ html.night input[type="number"],html.night input[type="time"],html.night input[t
 html.night textarea,html.night select,html.night #sc-report input[type="month"]{background:var(--nt-in);color:var(--g9)}
 
 /* 入力画面の選択ボタン */
-html.night .type-btn,html.night .qb,html.night .cb,html.night .cons-b,html.night .src-b,
+html.night .type-btn,html.night .qb,html.night .cb,html.night .cons-b,html.night .src-b,html.night .res-tile,
 html.night .rp-tab,html.night .water-step,html.night .water-pre,html.night .staff-pick-grid .spg-b,
-html.night .staff-clear-btn,html.night .sc-day{background:var(--nt-sf2)}
+html.night .staff-clear-btn,html.night .rli,html.night .staff-grid .sg-item,html.night .hx-sec,html.night .sc-day{background:var(--nt-sf2)}
 html.night .qb.on,html.night .water-pre.on,html.night .rp-tab.on,html.night .staff-pick-grid .spg-b.is-selected{background:var(--pri);color:#fff}
 html.night .cb.on,html.night .res-tile.on{background:var(--pri-l)}
 html.night .type-btn.sb{background:#3d1a28;border-color:#e91e63;color:#f48fb1}
@@ -889,7 +888,7 @@ html.night .src-b.on.pad{background:#0f2c3b;border-color:#4fc3f7;color:#81d4fa}
 html.night .src-b.on.stp{background:#33251d;border-color:#c8a97e;color:#e6cdb5}
 html.night .rt-s.rt-w{background:#4a3c00;color:#ffe082;border-color:#fbc02d}
 html.night .water-open-btn{background:var(--nt-sf2);color:#90caf9}
-html.night .water-display{background:#12304a}
+html.night .water-display{background:linear-gradient(to bottom,#12304a 0%,#173a5a 100%);border-color:#3d6a96}
 html.night .water-display .water-value,html.night .water-display .water-unit{color:#90caf9}
 html.night .water-step:hover,html.night .water-pre:hover,html.night .staff-pick-grid .spg-b:hover{background:#12304a;color:#90caf9}
 html.night .water-pre.on:hover{background:var(--pri);color:#fff}
@@ -903,7 +902,7 @@ html.night .ps-tab.on{background:var(--pri);color:#fff}
 html.night .ps-lay.on,html.night .pm-b.on{background:#173a20;border-color:#81c995;color:#c8f0d0}
 html.night .pm-b.on small{color:#a5d6a7}
 html.night .pm-q button{background:#17305a;color:var(--nt-pri-tx)}
-html.night .hx-pad{background:#1f2614}
+html.night .hx-pad{background:#1f2614;border-color:#4b6316}
 html.night .hx-pad b{color:#c5e384}
 html.night .pad-c.on{color:var(--nt-pri-tx)}
 html.night .pad-hi{background:#1f2614;border-left-color:#9bbf45}
@@ -959,7 +958,7 @@ html.night #mLock{background:var(--g0)}   /* 自動ロックは不透明のま�
 html.night .md{background:var(--nt-md);box-shadow:0 3px 12px rgba(0,0,0,.6)}
 html.night .hi.b{background:#3d1a28}
 html.night #mHist .md > div:first-child,html.night #mHist #mHistStats,html.night #mHist #mHistC,html.night #mHist #mHistBody{background:var(--nt-md)}
-html.night #mHist .ht thead th{background:#3a2f55 !important;color:#ece4f8 !important;border-color:#6a55a0 !important;box-shadow:0 1px 0 #6a55a0}
+html.night #mHist .ht thead th{background:#3a2f55 !important;color:#ece4f8 !important;border-color:#6a55a0 !important;box-shadow:0 3px 6px -1px rgba(0,0,0,.5)}
 html.night #mHist .ht td{border-color:#3e3550 !important;background:var(--nt-md)}
 html.night #mHist .ht tr:nth-child(even) td{background:#252033 !important}
 html.night .ht td{background:var(--nt-sf)}
@@ -1043,13 +1042,12 @@ html.night [style*="color:#1b5e20"]{color:#81c995 !important}
 html.night [style*="color:#bf360c"]{color:#ffab91 !important}
 
 /* 切替のボタン（ヘッダの時刻の左）。44×44。ヘッダの高さを変えないよう上下の余白で相殺する */
-.hb-night-btn{min-width:44px;min-height:44px;margin:-2px 0;padding:0 10px;font-size: 0.9375rem;line-height:1}
+.hb-night-btn{min-width:44px;min-height:44px;margin:-2px 0;padding:0 8px;font-size: 1.125rem;line-height:1}
 /* 夜間の切替はタブレット幅（600px以上）だけヘッダに置き、スマホ幅では下部ナビの右端（職員・設定の隣）に置く。
    ヘッダの右側に44pxを足すと、390〜430px でヘッダが1段→2段に伸びたため（2026-10-16 レビュー指摘・実測 74→120px）。
    スマホ幅のヘッダは従来と同じ中身＝同じ高さのまま */
 .bnav .hb-night-nav{flex:0 0 44px;font-size: 0.6875rem;color:var(--g6)}
-.bnav .hb-night-nav svg{width:16px;height:16px}
-html:not(.night) .nn-sun,html.night .nn-moon{display:none}
+.bnav .hb-night-nav .nn-ic{font-size: 1rem;line-height:1.2}
 .bnav .hb-night-nav .nn-lb{white-space:nowrap}
 /* 表示200%相当（幅260px未満）では、ほかのナビの幅が詰まって「一覧表示」が折り返し、下部ナビが52→67pxに伸びるため置かない。
    この幅では自動の切替（21:00〜翌7:00）だけが効く */
@@ -1156,7 +1154,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   #sc-input #resPickChange{display:none}
   #sc-input .res-picked{margin-bottom:6px}
   #sc-input .rt-fl{font-size:0.9375rem;margin:6px 0 4px}
-  #sc-input .rt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+  #sc-input .rt-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   #sc-input .res-tile{min-height:44px;padding:3px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-items:center}
   #sc-input .res-tile .rt-room{font-size:0.9375rem}
   #sc-input .res-tile .rt-name{grid-column:1 / -1;grid-row:2}
@@ -1188,17 +1186,17 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 <header class="hdr">
   <!-- 「← メニュー」はほかのアプリと同じく左上（2026-12-25） -->
   <a class="hdr-btn hb-menu" href="../care-tools/" title="メニューへ戻る">← メニュー</a>
-  <div class="hdr-l"><h1>排泄ケア記録</h1><div class="hdr-sub" id="hDate"></div></div>
+  <div class="hdr-l"><h1>🏥 排泄ケア記録</h1><div class="hdr-sub" id="hDate"></div></div>
   <div class="hdr-r" style="display:flex;align-items:center;gap:8px">
     <!-- アプリ間ジャンプ（daycare-roster.html と同形式）。
          ★このアプリだけ /haiben-record/ 配下で配信されるため相対パスでは care-tools に届かない。
            同一オリジン（th-su.github.io）なので ../care-tools/ で参照する。
          .hdr は justify-content:space-between のため右グループの【先頭に足す】と
          APIバッジ・時刻の位置が動かない。 -->
-    <button class="hdr-btn" id="btnMaster" aria-label="入居者マスタを新しいタブで開く" title="入居者マスタを開く（入居者情報の源泉）">入居者マスタ</button>
+    <button class="hdr-btn" id="btnMaster" aria-label="入居者マスタを新しいタブで開く" title="入居者マスタを開く（入居者情報の源泉）">👤 入居者マスタ</button>
     <div class="api-bd api-of" id="apiBd">●</div>
     <!-- 夜間の配色の切替（2026-10-16）。表示・ラベルは hbNightApply が今の状態に合わせて書き換える -->
-    <button type="button" class="hdr-btn hb-night-btn" id="btnNight" aria-label="夜間の配色に切り替える" title="夜間の配色に切り替える（自動：21:00〜翌7:00は夜間）">夜間</button>
+    <button type="button" class="hdr-btn hb-night-btn" id="btnNight" aria-label="夜間の配色に切り替える" title="夜間の配色に切り替える（自動：21:00〜翌7:00は夜間）">🌙</button>
     <div style="font-size: 0.75rem;opacity:.85" id="hTime"></div>
   </div>
 </header>
@@ -1233,7 +1231,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 <!-- ── 入力 ── -->
 <div id="sc-input" class="scr on">
   <div class="cd">
-    <div class="cd-t">入居者を選択</div>
+    <div class="cd-t">👤 入居者を選択</div>
     <div class="res-picked" id="resPicked" hidden>
       <span class="rp-txt" id="resPickedTxt"></span>
       <button type="button" class="bn bs bsm" id="resPickChange">変更</button>
@@ -1244,7 +1242,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     </select>
   </div>
   <div class="cd">
-    <div class="cd-t">日時</div>
+    <div class="cd-t">🕐 日時</div>
     <input type="datetime-local" id="recDT">
     <div id="dtManualRow" hidden style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:0.8125rem">
       <span>この時刻のまま記録します</span>
@@ -1252,34 +1250,34 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     </div>
   </div>
   <div class="cd">
-    <div class="cd-t">排泄種別</div>
+    <div class="cd-t">📋 排泄種別</div>
     <div class="type-sel">
-      <button class="type-btn" data-t="urine">排尿</button>
-      <button class="type-btn" data-t="stool">排便</button>
+      <button class="type-btn" data-t="urine">💧 排尿</button>
+      <button class="type-btn" data-t="stool">🟤 排便</button>
       <button class="type-btn" data-t="both">両　方</button>
-      <button class="type-btn" data-t="none">誘導<br><span style="font-size: 0.625rem;font-weight:400">排泄なし</span></button>
+      <button class="type-btn" data-t="none">✖️ 誘導<br><span style="font-size: 0.625rem;font-weight:400">排泄なし</span></button>
     </div>
   </div>
 
   <!-- 排尿詳細 -->
   <div class="cd" id="secU" style="display:none">
-    <div class="cd-t">排尿の詳細</div>
+    <div class="cd-t">💧 排尿の詳細</div>
     <div class="fg">
       <label class="fl">排尿元（複数選択可）</label>
       <div class="src-g" id="uSrcRow">
-        <button class="src-b" data-v="self">自尿</button>
-        <button class="src-b pad" data-v="pad">パッド内</button>
+        <button class="src-b" data-v="self">💧 自尿</button>
+        <button class="src-b pad" data-v="pad">🩲 パッド内</button>
       </div>
     </div>
     <div class="fg">
       <label class="fl">排尿量</label>
-      <div style="font-size: 0.6875rem;color:var(--g6);font-weight:700;margin-bottom:6px">定性的</div>
+      <div style="font-size: 0.6875rem;color:var(--g6);font-weight:700;margin-bottom:6px">▸ 定性的</div>
       <div class="qg" style="margin-bottom:10px">
         <button class="qb ua" data-v="少量">少量</button>
         <button class="qb ua" data-v="中等量">中等量</button>
         <button class="qb ua" data-v="多量">多量</button>
       </div>
-      <div style="font-size: 0.6875rem;color:var(--g6);font-weight:700;margin-bottom:6px">定量的（ml）</div>
+      <div style="font-size: 0.6875rem;color:var(--g6);font-weight:700;margin-bottom:6px">▸ 定量的（ml）</div>
       <div class="qg">
         <button class="qb ua" data-v="50">50ml</button>
         <button class="qb ua" data-v="100">100ml</button>
@@ -1310,23 +1308,23 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 
   <!-- 排便詳細 -->
   <div class="cd" id="secS" style="display:none">
-    <div class="cd-t">排便の詳細</div>
+    <div class="cd-t">🟤 排便の詳細</div>
     <div class="fg">
       <label class="fl">排便元（複数選択可）</label>
       <div class="src-g" id="sSrcRow">
-        <button class="src-b" data-v="toilet">トイレ</button>
-        <button class="src-b stp" data-v="pad">パッド内</button>
+        <button class="src-b" data-v="toilet">🚽 トイレ</button>
+        <button class="src-b stp" data-v="pad">🩲 パッド内</button>
       </div>
     </div>
     <div class="fg">
       <label class="fl">便の性状</label>
       <div class="cons-g" id="consGrid">
-        <button class="cons-b" data-v="水様便" data-s="watery">水様便<span class="bs-no">ブリストル 7</span><small>固形物なし・水状</small></button>
-        <button class="cons-b" data-v="下痢便" data-s="loose">下痢便<span class="bs-no">ブリストル 6</span><small>泥状・不定形</small></button>
-        <button class="cons-b" data-v="柔らかめ" data-s="soft">柔らかめ<span class="bs-no">ブリストル 5</span><small>やや軟らかい</small></button>
-        <button class="cons-b" data-v="普通" data-s="normal">普通<span class="bs-no">ブリストル 4</span><small>理想的な形状</small></button>
-        <button class="cons-b" data-v="硬め" data-s="firm">硬め<span class="bs-no">ブリストル 3</span><small>やや硬い</small></button>
-        <button class="cons-b" data-v="硬便" data-s="hard">硬便<span class="bs-no">ブリストル 1〜2</span><small>硬くてコロコロ</small></button>
+        <button class="cons-b" data-v="水様便" data-s="watery">💧 水様便<span class="bs-no">ブリストル 7</span><small>固形物なし・水状</small></button>
+        <button class="cons-b" data-v="下痢便" data-s="loose">💦 下痢便<span class="bs-no">ブリストル 6</span><small>泥状・不定形</small></button>
+        <button class="cons-b" data-v="柔らかめ" data-s="soft">🟡 柔らかめ<span class="bs-no">ブリストル 5</span><small>やや軟らかい</small></button>
+        <button class="cons-b" data-v="普通" data-s="normal">✅ 普通<span class="bs-no">ブリストル 4</span><small>理想的な形状</small></button>
+        <button class="cons-b" data-v="硬め" data-s="firm">🟠 硬め<span class="bs-no">ブリストル 3</span><small>やや硬い</small></button>
+        <button class="cons-b" data-v="硬便" data-s="hard">🟤 硬便<span class="bs-no">ブリストル 1〜2</span><small>硬くてコロコロ</small></button>
       </div>
     </div>
     <div class="fg">
@@ -1352,7 +1350,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 
   <!-- 交換したもの（おむつ・パッド）2026-10-16 第4段。パッド内を選ぶと自動で開く -->
   <div class="cd pad-closed" id="padCard">
-    <div class="cd-t">交換したもの（おむつ・パッド）</div>
+    <div class="cd-t">🩲 交換したもの（おむつ・パッド）</div>
     <div class="pad-off" id="padOff" hidden></div>
     <button type="button" class="water-open-btn" id="padOpen">＋ 交換したものを入れる</button>
     <div id="padBody">
@@ -1365,20 +1363,20 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   </div>
 
   <div class="cd">
-    <div class="cd-t">備考・記録者</div>
+    <div class="cd-t">📝 備考・記録者</div>
     <div class="fg"><label class="fl">備考</label>
       <textarea id="recNote" placeholder="特記事項があれば入力してください…"></textarea></div>
     <div class="fg" style="margin-bottom:0"><label class="fl">記録者 <span style="color:var(--ng);font-weight:700">*</span> <small style="font-weight:400;color:var(--g6)">（日中：10分無操作で自動クリア／夜間 21:00〜翌7:00：保持、7:00でリセット）</small></label>
       <div class="staff-input-wrap">
         <input type="text" id="recStaff" placeholder="タップして職員を選択 or 直接入力">
-        <button type="button" class="staff-clear-btn" id="recStaffClear" title="記録者をクリア" aria-label="記録者を消す">消す</button>
+        <button type="button" class="staff-clear-btn" id="recStaffClear" title="記録者をクリア" aria-label="記録者をクリア">✕</button>
       </div>
     </div>
   </div>
 
   <!-- 水分摂取（水分のみの記録もOK：排泄なしでも保存可能） -->
   <div class="cd water-closed" id="waterCard">
-    <div class="cd-t"><span id="waterTitleIc" style="display:none"></span>水分摂取（水分のみの記録もOK・最大500cc）</div>
+    <div class="cd-t"><span id="waterTitleIc" style="vertical-align:-0.2em;display:inline-block;line-height:1"></span> 水分摂取（水分のみの記録もOK・最大500cc）</div>
     <button type="button" class="water-open-btn" id="waterOpen">＋ 水分を入れる</button>
     <div id="waterRow">
       <div class="water-display">
@@ -1406,16 +1404,16 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 
   <div class="submit-bar" id="submitBar">
     <div class="submit-sum" id="submitSum" aria-live="polite"></div>
-    <button class="btn-go" id="btnSubmit" disabled>記　録　す　る</button>
-    <div id="btnSubmitHint" class="on">記録者を選択してください</div>
+    <button class="btn-go" id="btnSubmit" disabled>💾 記　録　す　る</button>
+    <div id="btnSubmitHint" class="on">⚠️ 記録者を選択してください</div>
   </div>
-  <button class="bn bs" id="btnSched" style="margin-top:10px;width:100%;background:#fff8e1;color:#8d6e00;border:1px solid #fbc02d;font-weight:700">予定入力（排泄確認時間を設定）</button>
+  <button class="bn bs" id="btnSched" style="margin-top:10px;width:100%;background:#fff8e1;color:#8d6e00;border:1px solid #fbc02d;font-weight:700">⏰ 予定入力（排泄確認時間を設定）</button>
   <a class="hb-menu-b" href="../care-tools/">← メニュー</a>
 </div>
 
 <!-- ── 予定セル個別編集モーダル ── -->
 <div class="mo" id="mSchCell"><div class="md" style="max-width:420px">
-  <div class="md-t" id="mSchCellTitle">予定時刻の設定</div>
+  <div class="md-t" id="mSchCellTitle">⏰ 予定時刻の設定</div>
   <div id="mSchCellInfo" style="font-size: 0.8125rem;color:var(--g6);margin-bottom:10px"></div>
   <div class="fg" style="margin-bottom:8px">
     <label class="fl" id="mSchCellTimeLbl">時刻（5分単位）</label>
@@ -1428,19 +1426,19 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   <!-- 予定保存セクション（未来の空きスロット用）-->
   <div id="mSchSection">
     <div class="md-f">
-      <button class="bn br bsm" id="mSchCellDel" style="margin-right:auto">予定削除</button>
+      <button class="bn br bsm" id="mSchCellDel" style="margin-right:auto">🗑️ 予定削除</button>
       <button class="bn bs" id="mSchCellCancel">キャンセル</button>
-      <button class="bn bp" id="mSchCellSave">予定保存</button>
+      <button class="bn bp" id="mSchCellSave">💾 予定保存</button>
     </div>
   </div>
   <!-- 排泄記録セクション（過去の時刻 / 既に記録があるセル用）-->
   <div id="mRecSection" style="display:none">
-    <div style="font-size: 0.75rem;color:var(--g6);margin-bottom:6px;font-weight:700">上記の時刻で記録を入力</div>
+    <div style="font-size: 0.75rem;color:var(--g6);margin-bottom:6px;font-weight:700">📝 上記の時刻で記録を入力</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-      <button class="bn bsm sch-rec" data-t="urine" style="background:#4fc3f7;color:#fff">排尿</button>
-      <button class="bn bsm sch-rec" data-t="stool" style="background:#a1887f;color:#fff">排便</button>
-      <button class="bn bsm sch-rec" data-t="both"  style="background:#ba68c8;color:#fff">両方</button>
-      <button class="bn bsm sch-rec" data-t="none"  style="background:#fff;color:#37474f;border:1.5px solid #455a64;font-weight:700">誘導 排泄なし</button>
+      <button class="bn bsm sch-rec" data-t="urine" style="background:#4fc3f7;color:#fff">💧 排尿</button>
+      <button class="bn bsm sch-rec" data-t="stool" style="background:#a1887f;color:#fff">🟤 排便</button>
+      <button class="bn bsm sch-rec" data-t="both"  style="background:#ba68c8;color:#fff">💧🟤 両方</button>
+      <button class="bn bsm sch-rec" data-t="none"  style="background:#fff;color:#37474f;border:1.5px solid #455a64;font-weight:700">✖️ 誘導 排泄なし</button>
     </div>
     <!-- 水分摂取は排泄ボタン群とは離して配置（1行分の余白）。左寄せ＋他ボタンと同サイズ -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:20px;margin-bottom:10px">
@@ -1454,7 +1452,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 
 <!-- ── 予定入力モーダル ── -->
 <div class="mo" id="mSched"><div class="md" style="max-width:520px">
-  <div class="md-t">排泄確認 予定時間の設定</div>
+  <div class="md-t">⏰ 排泄確認 予定時間の設定</div>
   <div class="fg"><label class="fl">入居者</label>
     <select id="mSchRes"><option value="">― 入居者を選んでください ―</option></select></div>
   <div class="fg" style="margin-bottom:8px"><label class="fl">時刻を追加</label>
@@ -1469,7 +1467,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   <div class="fg"><label class="fl">設定済みの予定時間</label>
     <div id="mSchList" style="display:flex;flex-wrap:wrap;gap:6px;min-height:40px;padding:8px;background:#fafafa;border-radius:6px;border:1px solid var(--g2)"></div>
   </div>
-  <div class="md-f"><button class="bn bs" id="mSchClear" style="margin-right:auto">全解除</button><button class="bn bs" id="mSchCancel">キャンセル</button><button class="bn bp" id="mSchSave">保存</button></div>
+  <div class="md-f"><button class="bn bs" id="mSchClear" style="margin-right:auto">全解除</button><button class="bn bs" id="mSchCancel">キャンセル</button><button class="bn bp" id="mSchSave">💾 保存</button></div>
 </div></div>
 
 <!-- ── 一覧表示 ── -->
@@ -1481,14 +1479,14 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
       <button class="bn bs bsm" data-off="-1">昨日</button>
       <button class="bn bs bsm" data-off="0">今日</button>
     </div>
-    <button class="bn bs bsm rf-sp" id="bdRefresh">更新</button>
-    <button class="bn blax bsm" id="bdLax" style="margin-left:auto">下剤</button>
+    <button class="bn bs bsm rf-sp" id="bdRefresh">🔄 更新</button>
+    <button class="bn blax bsm" id="bdLax" style="margin-left:auto">💊 下剤</button>
     <span style="font-size: 0.6875rem;color:var(--g5);margin-left:12px">
       <span style="display:inline-block;width:10px;height:10px;background:#c62828;border-radius:50%;margin-right:3px"></span>要注意
       <span style="display:inline-block;width:10px;height:10px;background:#f9a825;border-radius:50%;margin-right:3px;margin-left:8px"></span>注意
     </span>
     <label style="font-size: 0.6875rem;color:var(--g6);margin-left:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" class="show-nontarget">対象外も表示</label>
-    <label class="tgl-l"><input type="checkbox" class="only-attn">要注意だけ</label>
+    <label class="tgl-l"><input type="checkbox" class="only-attn">⚠ 要注意だけ</label>
   </div>
   <div class="tl-stop" id="bdScrollTop"><div class="tl-stop-inner"></div></div>
   <div class="bd-w" id="bdBox">
@@ -1496,10 +1494,10 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
       <thead>
         <tr>
           <th rowspan="2">居室</th><th rowspan="2">氏名</th>
-          <th colspan="3" style="background:#1565c0">排　尿</th>
-          <th colspan="4" style="background:#4e342e">排　便</th>
+          <th colspan="3" style="background:#1565c0">💧 排　尿</th>
+          <th colspan="4" style="background:#4e342e">🟤 排　便</th>
           <th rowspan="2" style="background:#37474f">備考</th>
-          <th rowspan="2" style="background:#6a1b9a">下剤使用法</th>
+          <th rowspan="2" style="background:#6a1b9a">💊 下剤使用法</th>
           <th rowspan="2" style="background:#455a64">操作</th>
         </tr>
         <tr>
@@ -1521,14 +1519,14 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
       <button class="bn bs bsm" data-off="-1">昨日</button>
       <button class="bn bs bsm" data-off="0">今日</button>
     </div>
-    <button class="bn bs bsm rf-sp" id="tlRefresh">更新</button>
+    <button class="bn bs bsm rf-sp" id="tlRefresh">🔄 更新</button>
     <!-- 今日の表示中だけ出す（renderTL が切り替える）: 現在時刻の位置へ横スクロール／予定の未記録の件数 -->
-    <button class="bn bs bsm" id="tlCompactBtn" aria-pressed="false" title="1画面で見渡す（今日は直近24時間・ほかの日は0時〜23時）／30分ごとに詳しく見る">全体</button>
+    <button class="bn bs bsm" id="tlCompactBtn" aria-pressed="false" title="1画面で見渡す（今日は直近24時間・ほかの日は0時〜23時）／30分ごとに詳しく見る">🗺 全体</button>
     <button class="bn bs bsm" id="tlNowBtn" style="display:none" title="現在時刻の位置へ移動" aria-label="現在時刻の位置へ移動">今</button>
     <span id="tlOvdSum" role="status" style="display:none;font-size: 0.75rem;font-weight:700;white-space:nowrap"></span>
     <label style="font-size: 0.6875rem;color:var(--g6);margin-left:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" class="show-nontarget">対象外も表示</label>
-    <label class="tgl-l"><input type="checkbox" class="only-attn">要注意だけ</label>
-    <button class="bn blax bsm" id="tlLax" style="margin-left:auto">下剤</button>
+    <label class="tgl-l"><input type="checkbox" class="only-attn">⚠ 要注意だけ</label>
+    <button class="bn blax bsm" id="tlLax" style="margin-left:auto">💊 下剤</button>
   </div>
   <div class="cd">
     <div class="tl-leg">
@@ -1537,7 +1535,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
       <div class="tl-leg-i"><span class="ev-m st">△</span>トイレ便</div>
       <div class="tl-leg-i"><span class="ev-m sp">▲</span>パッド便</div>
       <div class="tl-leg-i"><span class="ev-d l"></span>下剤</div>
-      <div class="tl-leg-i"><span style="font-size: 0.75rem;color:#455a64">×</span>誘導</div>
+      <div class="tl-leg-i"><span style="font-size: 0.75rem;color:#455a64">✖️</span>誘導</div>
       <div style="font-size: 0.6875rem;color:var(--g5);margin-left:auto">セルタップで詳細</div>
     </div>
     <div class="tl-stop" id="tlScrollTop"><div class="tl-stop-inner"></div></div>
@@ -1550,23 +1548,23 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 <div id="sc-staff" class="scr">
   <!-- 画面上部の更新ボタン -->
   <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-    <button class="bn bs bsm" id="btnStaffRefresh" style="padding:6px 14px">更新</button>
+    <button class="bn bs bsm" id="btnStaffRefresh" style="padding:6px 14px">🔄 更新</button>
   </div>
   <div class="cd">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
-      <h3 style="font-size: 0.9375rem;font-weight:700;color:var(--g7)">職員（記録者）管理</h3>
+      <h3 style="font-size: 0.9375rem;font-weight:700;color:var(--g7)">👤 職員（記録者）管理</h3>
       <button class="bn bp" id="btnAddStaff2" style="padding:8px 16px">＋ 職員を追加</button>
     </div>
     <!-- 同期状態パネル（最重要・常時表示） -->
-    <div style="margin-bottom:12px;padding:12px;background:#e3f2fd">
+    <div style="margin-bottom:12px;padding:12px;background:#e3f2fd;border:2px solid #1565c0;border-radius:8px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-        <span style="font-size: 0.8125rem;font-weight:700;color:#0d47a1">サーバー同期状態：　<span id="staffSyncStat2">確認中...</span></span>
-        <button class="bn bp" id="btnStaffReceive2" style="padding:10px 18px;background:#1565c0;color:#fff;font-weight:700;font-size: 0.8125rem">全員を受信</button>
+        <span style="font-size: 0.8125rem;font-weight:700;color:#0d47a1">📡 サーバー同期状態：　<span id="staffSyncStat2">確認中...</span></span>
+        <button class="bn bp" id="btnStaffReceive2" style="padding:10px 18px;background:#1565c0;color:#fff;font-weight:700;font-size: 0.8125rem">📥 全員を受信</button>
       </div>
       <div id="staffSyncDetail2" style="font-size: 0.6875rem;color:var(--g7);line-height:1.5"></div>
       <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #90caf9;font-size: 0.6875rem;color:var(--g6)">
-        別端末で登録した職員を取り込むには「全員を受信」を押してください。<br>
-        受信するには、設定で GAS Web App URL を保存しておく必要があります。
+        💡 別端末で登録した職員を取り込むには「📥 全員を受信」を押してください。<br>
+        💡 受信するには、設定で GAS Web App URL を保存しておく必要があります。
       </div>
     </div>
     <div style="font-size: 0.75rem;color:var(--g6);line-height:1.55;margin-bottom:10px">
@@ -1580,12 +1578,12 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 <div id="sc-cfg" class="scr">
   <!-- 画面上部の更新ボタン -->
   <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
-    <button class="bn bs bsm" id="btnCfgRefresh" style="padding:6px 14px">更新</button>
+    <button class="bn bs bsm" id="btnCfgRefresh" style="padding:6px 14px">🔄 更新</button>
   </div>
   <div class="hb-field-note">この端末は現場用です。入居者の管理・設定・データの書き出しと復元・接続先の変更は、事務所PCで行ってください。</div>
   <div class="cd" id="cdResMgmt">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <h3 style="font-size: 0.8125rem;font-weight:700;color:var(--g7)">入居者管理</h3>
+      <h3 style="font-size: 0.8125rem;font-weight:700;color:var(--g7)">👥 入居者管理</h3>
       <button class="bn bp bsm" id="btnAddRes">＋ 追加</button>
     </div>
     <div style="margin-bottom:8px;font-size: 0.75rem;color:var(--g7)">
@@ -1607,8 +1605,8 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
        ★このカードは紐づけのある入居者が1人も居ない端末では出さない（現場の画面を増やさない）。 -->
   <div class="cd" id="cdLinkAudit" style="display:none">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <h3 style="font-size: 0.8125rem;font-weight:700;color:var(--g7)">マスタ連携の点検</h3>
-      <button class="bn bs bsm" id="btnLinkRecheck">点検</button>
+      <h3 style="font-size: 0.8125rem;font-weight:700;color:var(--g7)">🔗 マスタ連携の点検</h3>
+      <button class="bn bs bsm" id="btnLinkRecheck">🔄 点検</button>
     </div>
     <div id="linkAuditSum" style="font-size: 0.78125rem;color:var(--g7);line-height:1.7"></div>
     <div id="linkAuditList" style="margin-top:8px"></div>
@@ -1618,14 +1616,14 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   </div>
   <div class="cd">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <h3 style="font-size: 0.8125rem;font-weight:700;color:var(--g7)">職員（記録者）管理</h3>
+      <h3 style="font-size: 0.8125rem;font-weight:700;color:var(--g7)">👤 職員（記録者）管理</h3>
       <button class="bn bp bsm" id="btnAddStaff">＋ 追加</button>
     </div>
     <!-- 同期状態パネル（常時表示・操作の起点） -->
-    <div style="margin-bottom:10px;padding:10px 12px;background:#fff8e1">
+    <div style="margin-bottom:10px;padding:10px 12px;background:#fff8e1;border:2px solid #fbc02d;border-radius:8px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
-        <span style="font-size: 0.75rem;font-weight:700;color:#5d4037">サーバー同期状態：　<span id="staffSyncStat">確認中...</span></span>
-        <button class="bn bp bsm" id="btnStaffResync" style="padding:8px 14px;background:#1565c0;color:#fff;font-weight:700">強制再送信</button>
+        <span style="font-size: 0.75rem;font-weight:700;color:#5d4037">📡 サーバー同期状態：　<span id="staffSyncStat">確認中...</span></span>
+        <button class="bn bp bsm" id="btnStaffResync" style="padding:8px 14px;background:#1565c0;color:#fff;font-weight:700">🔄 強制再送信</button>
       </div>
       <div id="staffSyncDetail" style="font-size: 0.6875rem;color:var(--g7);line-height:1.5"></div>
     </div>
@@ -1636,7 +1634,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     <div id="staffList" class="staff-grid"></div>
   </div>
   <div class="cd" id="cdCfgAlert">
-    <div class="cd-t">アラートしきい値</div>
+    <div class="cd-t">⚠️ アラートしきい値</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="fg" style="margin:0"><label class="fl">排尿 警告（時間）</label><input type="number" id="cfgUW" min="1" max="24"></div>
       <div class="fg" style="margin:0"><label class="fl">排尿 危険（時間）</label><input type="number" id="cfgUD" min="1" max="24"></div>
@@ -1644,7 +1642,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
       <div class="fg" style="margin:0"><label class="fl">排便 危険（日）</label><input type="number" id="cfgSD" min="1" max="7"></div>
     </div>
     <div class="fg" style="margin:12px 0 0">
-      <label class="fl">端末に保持する記録期間（長期運用の軽量化）</label>
+      <label class="fl">📦 端末に保持する記録期間（長期運用の軽量化）</label>
       <select id="cfgKeep">
         <option value="90">直近 90日</option>
         <option value="180">直近 180日（推奨）</option>
@@ -1658,7 +1656,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     <button class="bn bp" style="margin-top:14px;width:100%" id="btnSaveCfg">設定を保存</button>
   </div>
   <div class="cd" id="cdPadKinds">
-    <div class="cd-t">交換したものの品目（おむつ・パッド）</div>
+    <div class="cd-t">🩲 交換したものの品目（おむつ・パッド）</div>
     <div class="fg" style="margin:0">
       <label class="fl" for="cfgPadKinds">品目（1行に1つ・20文字まで）</label>
       <textarea id="cfgPadKinds" rows="5" maxlength="400"></textarea>
@@ -1670,7 +1668,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     <button class="bn bp" style="margin-top:12px;width:100%" id="btnSavePadKinds">品目を保存</button>
   </div>
   <div class="cd" id="cdStorage">
-    <div class="cd-t">この端末の保存領域</div>
+    <div class="cd-t">📦 この端末の保存領域</div>
     <div style="font-size: 0.8125rem;color:var(--g7);line-height:1.6">
       この端末のブラウザには、記録の写しを置く場所（約5MB・端末により異なる）があります。同じサイト（th-su.github.io）のほかのアプリと分け合っています。いっぱいになると「保存領域が不足」と出ます。記録の正本はサーバーにあります。
     </div>
@@ -1678,38 +1676,38 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     <div id="storageOut" style="margin-top:10px"></div>
   </div>
   <div class="cd" id="cdData">
-    <div class="cd-t">データ管理</div>
+    <div class="cd-t">💾 データ管理</div>
     <div class="ex-r">
-      <button class="bn bg" id="btnCSV">CSVエクスポート</button>
-      <button class="bn bs" id="btnJSON">JSONバックアップ</button>
-      <button class="bn bs" id="btnImport">データ復元</button>
+      <button class="bn bg" id="btnCSV">📥 CSVエクスポート</button>
+      <button class="bn bs" id="btnJSON">📥 JSONバックアップ</button>
+      <button class="bn bs" id="btnImport">📤 データ復元</button>
     </div>
     <input type="file" id="impFile" accept=".json" style="display:none">
     <div style="margin-top:10px;font-size: 0.75rem;color:var(--g5)"><span id="dataStoreNote">※記録の写しは、この端末のブラウザの中に保存されています。</span><br>定期的にバックアップを取ることを推奨します。</div>
   </div>
   <!-- Google Sheets 連携 -->
   <div class="cd">
-    <div class="cd-t">Google Sheets 連携</div>
+    <div class="cd-t">🌐 Google Sheets 連携</div>
     <div class="fg hb-conn-edit">
       <label class="fl">GAS Web App URL</label>
       <input type="text" id="cfgApi" placeholder="https://script.google.com/macros/s/〇〇〇/exec">
     </div>
     <div class="fg hb-conn-edit">
-      <label class="fl">同期トークン（合言葉）</label>
+      <label class="fl">🔑 同期トークン（合言葉）</label>
       <input type="password" id="cfgApiToken" placeholder="GASのスクリプトプロパティ HAIBEN_TOKEN と同じ値" autocomplete="off">
       <div style="margin-top:4px;font-size: 0.6875rem;color:var(--g5)">※管理者から知らされた合言葉を入力してください。記録データの不正アクセスを防ぐ認証キーです。</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
-      <button class="bn bp bsm hb-conn-edit" id="btnApiSave">URLを保存・接続</button>
-      <button class="bn bs bsm" id="btnApiSync">手動同期</button>
-      <button class="bn br bsm hb-conn-edit" id="btnApiClear">連携解除</button>
+      <button class="bn bp bsm hb-conn-edit" id="btnApiSave">💾 URLを保存・接続</button>
+      <button class="bn bs bsm" id="btnApiSync">🔄 手動同期</button>
+      <button class="bn br bsm hb-conn-edit" id="btnApiClear">🔌 連携解除</button>
     </div>
     <div id="apiStatus" style="margin-top:10px;font-size: 0.75rem;color:var(--g5)">
       GASデプロイ後に取得したURLを入力して「URLを保存・接続」を押してください。
     </div>
     <!-- 通信の記録（2026-10-06）。中身は renderNetLog が入れる。氏名・記録の中身は残さない -->
     <div class="net-log">
-      <div class="fl" style="margin-top:14px">通信の記録（この端末）</div>
+      <div class="fl" style="margin-top:14px">📶 通信の記録（この端末）</div>
       <div class="net-log-sum" id="netLogSum"></div>
       <details id="netLogDet">
         <summary id="netLogSummary">新しい順に最大50件を見る</summary>
@@ -1719,15 +1717,15 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   </div>
 
   <div class="cd">
-    <div class="cd-t">帳票・印刷</div>
-    <button class="bn bp" style="width:100%" id="btnOpenReport">帳票を作る（月次・フロア別・未排便）</button>
+    <div class="cd-t">🖨 帳票・印刷</div>
+    <button class="bn bp" style="width:100%" id="btnOpenReport">🖨 帳票を作る（月次・フロア別・未排便）</button>
     <div style="margin-top:10px;font-size: 0.75rem;color:var(--g6);line-height:1.6">
       期間と対象を絞って画面に出します。そのまま画面で見せることも、印刷・PDF保存もできます。
     </div>
   </div>
 
   <div class="cd" id="cdDanger" style="margin-bottom:30px">
-    <div class="cd-t">危険操作</div>
+    <div class="cd-t">🗑️ 危険操作</div>
     <button class="bn br bsm" id="btnClear">全データを削除</button>
   </div>
 </div>
@@ -1735,7 +1733,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 <!-- ══════════ 帳票（印刷・画面提示） ══════════ -->
 <div id="sc-report" class="scr">
   <div class="cd rp-ctl">
-    <div class="cd-t">帳票・印刷</div>
+    <div class="cd-t">🖨 帳票・印刷</div>
     <div class="rp-tabs" role="tablist" aria-label="帳票の様式">
       <button class="rp-tab on" data-rp="monthly" role="tab" aria-selected="true">入居者別 月次</button>
       <button class="rp-tab"    data-rp="floor"   role="tab" aria-selected="false">フロア別 日次</button>
@@ -1787,9 +1785,9 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     </div>
 
     <div class="rp-acts">
-      <button class="bn bp bsm" id="rpBuild">画面に出す</button>
-      <button class="bn bg bsm" id="rpPrint">印刷・PDF保存</button>
-      <button class="bn bs bsm" id="rpCsv">この条件でCSV</button>
+      <button class="bn bp bsm" id="rpBuild">📄 画面に出す</button>
+      <button class="bn bg bsm" id="rpPrint">🖨 印刷・PDF保存</button>
+      <button class="bn bs bsm" id="rpCsv">📥 この条件でCSV</button>
       <button class="bn bs bsm" id="rpBack">← 設定へ戻る</button>
     </div>
 
@@ -1801,14 +1799,14 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   </div>
 
   <div id="rpSheet" class="rp-sheet">
-    <div class="rp-empty">上の条件を選んで「画面に出す」を押してください。</div>
+    <div class="rp-empty">上の条件を選んで「📄 画面に出す」を押してください。</div>
   </div>
 </div>
 
 <!-- 通信の警告帯（2026-10-06）。中身と表示は _netEval が決める -->
 <div class="net-warn" id="netWarn" role="alert" aria-live="assertive" hidden>
   <span class="nw-msg" id="netWarnMsg"></span>
-  <button type="button" id="netWarnBtn">今すぐ送り直す</button>
+  <button type="button" id="netWarnBtn">🔄 今すぐ送り直す</button>
 </div>
 
 <!-- ── Bottom Nav ── -->
@@ -1825,7 +1823,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   <button data-sc="staff">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>職員
   </button>
-  <button type="button" class="hb-night-nav" id="btnNightNav" aria-label="夜間の配色に切り替える"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nn-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nn-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="nn-lb">夜間</span></button>
+  <button type="button" class="hb-night-nav" id="btnNightNav" aria-label="夜間の配色に切り替える"><span class="nn-ic" aria-hidden="true">🌙</span><span class="nn-lb">夜間</span></button>
   <button data-sc="cfg">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>設定
   </button>
@@ -1838,7 +1836,8 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   <div class="fg"><label class="fl">フリガナ（五十音順の並び替え用）</label><input type="text" id="mRY" placeholder="ヤマダ ハナコ"></div>
   <div class="fg"><label class="fl">居室番号</label><input type="text" id="mRR" placeholder="101"></div>
   <div id="mResMasterNote" style="display:none;margin:-6px 0 12px">
-    <div style="display:flex;gap:7px;align-items:flex-start;background:#eef4fb;padding:8px 10px">
+    <div style="display:flex;gap:7px;align-items:flex-start;background:#eef4fb;border:1px solid #b9d3ee;border-radius:6px;padding:8px 10px">
+      <span aria-hidden="true" style="font-size: 0.875rem;line-height:1.5">🔒</span>
       <span style="font-size: 0.75rem;color:#1a3d63;line-height:1.6">居室番号・ステータス（在籍/退去）は<strong>入居者マスタで管理</strong>されています。変更は入居者マスタから行ってください。フリガナはこの画面で入力・訂正できます（空欄の間だけマスタの値を自動補完します）。</span>
     </div>
   </div>
@@ -1849,10 +1848,10 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   <div class="fg"><label class="fl">下剤の使用法（メモ）</label>
     <textarea id="mRLax" rows="2" placeholder="例: 毎週月・木にプルゼニド1錠（夕食後）" style="width:100%;padding:8px;border:1px solid var(--g3);border-radius:6px;font-family:inherit;font-size: 0.875rem;resize:vertical"></textarea></div>
   <div class="fg ps-wrap" id="mRPadWrap">
-    <label class="fl">使用しているおむつ・パッド</label>
+    <label class="fl">🩲 使用しているおむつ・パッド</label>
     <div class="ps-tabs" role="tablist" aria-label="昼と夜">
-      <button type="button" class="ps-tab on" data-k="day" role="tab" aria-selected="true">昼（7時〜21時）</button>
-      <button type="button" class="ps-tab" data-k="night" role="tab" aria-selected="false">夜（21時〜翌7時）</button>
+      <button type="button" class="ps-tab on" data-k="day" role="tab" aria-selected="true">☀️ 昼（7時〜21時）</button>
+      <button type="button" class="ps-tab" data-k="night" role="tab" aria-selected="false">🌙 夜（21時〜翌7時）</button>
     </div>
     <div id="mRPadSel" class="ps-sel"></div>
     <div class="ps-sub">施設の品目から選ぶ（タップで追加）</div>
@@ -1863,7 +1862,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
     </details>
     <div id="mRPadNote" class="ps-note"></div>
   </div>
-  <details style="margin-bottom:12px;background:#f5f5f5;padding:8px 10px;border-radius:6px"><summary style="cursor:pointer;font-weight:600;font-size: 0.8125rem">この入居者のみアラートしきい値を変更（任意）</summary>
+  <details style="margin-bottom:12px;background:#f5f5f5;padding:8px 10px;border-radius:6px"><summary style="cursor:pointer;font-weight:600;font-size: 0.8125rem">⚙️ この入居者のみアラートしきい値を変更（任意）</summary>
     <div style="font-size: 0.6875rem;color:var(--g5);margin:6px 0">空欄にすると全体設定（設定画面）の値が適用されます。</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div><label class="fl" style="font-size: 0.75rem">排尿 警告（時間）</label><input type="number" min="1" id="mRUW" placeholder=""></div>
@@ -1877,67 +1876,67 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 
 <!-- ── 入院管理モーダル ── -->
 <div class="mo" id="mHosp"><div class="md" style="max-width:520px">
-  <div class="md-t" id="mHospT">入院管理</div>
+  <div class="md-t" id="mHospT">🏥 入院管理</div>
   <div id="mHospResName" style="font-size: 0.8125rem;color:var(--g7);margin-bottom:12px"></div>
   <div id="mHospList" style="margin-bottom:14px"></div>
-  <div style="background:#fff8e1;padding:10px 12px;margin-bottom:12px">
-    <div style="font-size: 0.75rem;font-weight:700;color:#5d4037;margin-bottom:6px">新規入院を登録</div>
+  <div style="background:#fff8e1;border:1px solid #fbc02d;border-radius:6px;padding:10px 12px;margin-bottom:12px">
+    <div style="font-size: 0.75rem;font-weight:700;color:#5d4037;margin-bottom:6px">➕ 新規入院を登録</div>
     <div class="fg" style="margin-bottom:6px"><label class="fl">入院日時</label>
       <input type="datetime-local" id="mHospAdmit" style="width:100%;padding:8px;border:1px solid var(--g3);border-radius:6px"></div>
     <div class="fg" style="margin-bottom:6px"><label class="fl">退院日時（任意・後で登録可）</label>
       <input type="datetime-local" id="mHospDischarge" style="width:100%;padding:8px;border:1px solid var(--g3);border-radius:6px"></div>
-    <button class="bn bp bsm" id="mHospAdd" style="width:100%;background:#c62828">入院を登録</button>
+    <button class="bn bp bsm" id="mHospAdd" style="width:100%;background:#c62828">🏥 入院を登録</button>
   </div>
   <!-- 入院状態の正本は入居者マスタである、と画面で明示する（2026-08-03・入口一本化のA案）。
        現場が最初に気づくため登録はここでも行えるが、値の正は常に入居者マスタ側にある。 -->
-  <div style="font-size: 0.6875rem;color:#0d47a1;line-height:1.6;background:#e3f2fd;padding:8px 10px;margin-bottom:8px">
-    <b>入院・退院の正本は「入居者マスタ」です。</b>ここで登録した内容は入居者マスタへ自動送信され、
+  <div style="font-size: 0.6875rem;color:#0d47a1;line-height:1.6;background:#e3f2fd;border:1px solid #90caf9;border-radius:6px;padding:8px 10px;margin-bottom:8px">
+    🏠 <b>入院・退院の正本は「入居者マスタ」です。</b>ここで登録した内容は入居者マスタへ自動送信され、
     通所利用表・週間計画・体重管理にも共通で反映されます。<br>
-    他アプリと食い違って見える時は<b>入居者マスタの表示が正</b>です（この画面ではなく入居者マスタで直してください）。
+    ⚠️ 他アプリと食い違って見える時は<b>入居者マスタの表示が正</b>です（この画面ではなく入居者マスタで直してください）。
   </div>
   <div style="font-size: 0.6875rem;color:var(--g6);line-height:1.6;background:#f5f5f5;border-radius:6px;padding:8px 10px">
-    入院日時を登録すると一覧・時系列に <span style="background:#c62828;color:#fff;padding:1px 6px;border-radius:3px;font-weight:700">入院</span> と表示され、その期間中の記録入力ができなくなります。<br>
-    退院日時を登録すると <span style="background:#1565c0;color:#fff;padding:1px 6px;border-radius:3px;font-weight:700">退院</span> マーカーが表示され、入力が再開できます。<br>
-    入院前の記録データは保持されます。
+    💡 入院日時を登録すると一覧・時系列に <span style="background:#c62828;color:#fff;padding:1px 6px;border-radius:3px;font-weight:700">入院</span> と表示され、その期間中の記録入力ができなくなります。<br>
+    💡 退院日時を登録すると <span style="background:#1565c0;color:#fff;padding:1px 6px;border-radius:3px;font-weight:700">退院</span> マーカーが表示され、入力が再開できます。<br>
+    💡 入院前の記録データは保持されます。
   </div>
   <div class="md-f"><button class="bn bs" id="mHospClose">閉じる</button></div>
 </div></div>
 
 <div class="mo" id="mDet"><div class="md">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:15px;flex-wrap:wrap">
-    <div class="md-t" style="margin-bottom:0;flex:1;min-width:180px">記録の詳細</div>
-    <button class="bn bs bsm" id="mDetAddRec">同じ時刻で追加記録</button>
-    <button class="bn bs bsm" id="mDetHist">排泄履歴</button>
+    <div class="md-t" style="margin-bottom:0;flex:1;min-width:180px">📋 記録の詳細</div>
+    <button class="bn bs bsm" id="mDetAddRec">📝 同じ時刻で追加記録</button>
+    <button class="bn bs bsm" id="mDetHist">📋 排泄履歴</button>
   </div>
   <div id="mDetC"></div>
-  <div class="md-f"><button class="bn bp bsm" id="mDetEdit">修正</button><button class="bn br bsm" id="mDetDel">削除</button><button class="bn bs" id="mDetClose">閉じる</button></div>
+  <div class="md-f"><button class="bn bp bsm" id="mDetEdit">✏️ 修正</button><button class="bn br bsm" id="mDetDel">🗑️ 削除</button><button class="bn bs" id="mDetClose">閉じる</button></div>
 </div></div>
 
 <div class="mo" id="m5Day"><div class="md" style="max-width:1200px">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-    <div class="md-t" id="m5DayT" style="margin-bottom:0;flex:1">5日間の排泄パターン</div>
-    <button class="bn bs bsm" id="m5DayPrev">前5日</button>
+    <div class="md-t" id="m5DayT" style="margin-bottom:0;flex:1">📊 5日間の排泄パターン</div>
+    <button class="bn bs bsm" id="m5DayPrev">◀ 前5日</button>
     <button class="bn bs bsm" id="m5DayToday">今日基準</button>
-    <button class="bn bs bsm" id="m5DayNext">次5日</button>
+    <button class="bn bs bsm" id="m5DayNext">次5日 ▶</button>
   </div>
   <div class="tl-leg" style="margin-bottom:8px">
     <div class="tl-leg-i"><span class="ev-d u"></span>排尿</div>
     <div class="tl-leg-i"><span class="ev-d s"></span>排便</div>
     <div class="tl-leg-i"><span class="ev-d b"></span>両方</div>
     <div class="tl-leg-i"><span class="ev-d l"></span>下剤</div>
-    <div class="tl-leg-i"><span style="font-size: 0.75rem;color:#455a64">×</span>誘導・排泄なし</div>
+    <div class="tl-leg-i"><span style="font-size: 0.75rem;color:#455a64">✖️</span>誘導・排泄なし</div>
   </div>
   <div id="m5DayC" style="overflow:auto;max-height:70vh"></div>
-  <div class="md-f"><button class="bn bp bsm" id="m5DayHist">排泄履歴</button><button class="bn bs" id="m5DayClose">閉じる</button></div>
+  <div class="md-f"><button class="bn bp bsm" id="m5DayHist">📋 排泄履歴</button><button class="bn bs" id="m5DayClose">閉じる</button></div>
 </div></div>
 
 <div class="mo" id="mHist"><div class="md" style="max-width:720px">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
     <div class="md-t" id="mHistT" style="margin-bottom:0;flex:1;min-width:200px">個人記録履歴</div>
-    <button class="bn bp bsm" id="mHistInput">この入居者で入力</button>
-    <button class="bn bs bsm" id="mHist5Day">5日表示</button>
-    <button class="bn blax bsm" id="mHistLax">下剤</button>
-    <button class="bn bs bsm" id="mHistClose" style="margin-left:auto" title="閉じる">閉じる</button>
+    <button class="bn bp bsm" id="mHistInput">✏️ この入居者で入力</button>
+    <button class="bn bs bsm" id="mHist5Day">📊 5日表示</button>
+    <button class="bn blax bsm" id="mHistLax">💊 下剤</button>
+    <button class="bn bs bsm" id="mHistClose" style="margin-left:auto" title="閉じる">✕ 閉じる</button>
   </div>
   <div id="mHistStats"></div>
   <div id="mHistBody">
@@ -1947,7 +1946,7 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 </div></div>
 
 <div class="mo" id="mLax"><div class="md" style="max-width:460px">
-  <div class="md-t">下剤の記録</div>
+  <div class="md-t">💊 下剤の記録</div>
   <div class="fg"><label class="fl">入居者</label>
     <select id="mLaxRes"><option value="">― 入居者を選んでください ―</option></select></div>
   <div class="fg"><label class="fl">使用日時</label>
@@ -1977,21 +1976,21 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
   <div class="fg" style="margin-bottom:0"><label class="fl">記録者 <span style="color:var(--ng);font-weight:700">*</span></label>
     <input type="text" id="mLaxStaff" placeholder="タップして職員を選択" readonly></div>
   <div class="md-f">
-    <button class="bn br bsm" id="mLaxDel" style="margin-right:auto;display:none">削除</button>
+    <button class="bn br bsm" id="mLaxDel" style="margin-right:auto;display:none">🗑️ 削除</button>
     <button class="bn bs" id="mLaxCancel">キャンセル</button>
-    <button class="bn bp" id="mLaxSave">保存</button>
+    <button class="bn bp" id="mLaxSave">💾 保存</button>
   </div>
 </div></div>
 
 <!-- ── 職員（記録者）選択モーダル ── -->
 <div class="mo" id="mStaffPick"><div class="md" style="max-width:520px">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-    <div class="md-t" style="margin-bottom:0;flex:1">記録者を選択</div>
-    <button class="bn bs bsm" id="mStaffPickClose" title="閉じる" style="margin-left:auto">閉じる</button>
+    <div class="md-t" style="margin-bottom:0;flex:1">👤 記録者を選択</div>
+    <button class="bn bs bsm" id="mStaffPickClose" title="閉じる" style="margin-left:auto">✕ 閉じる</button>
   </div>
   <div id="mStaffPickEmpty" style="display:none;padding:14px;text-align:center;font-size: 0.75rem;color:var(--g6);line-height:1.6;background:var(--g0);border:1px solid var(--g2);border-radius:6px">
     まだ職員が登録されていません。<br>
-    <span style="color:var(--g7)">設定 → 職員（記録者）管理</span> から追加するか、下の欄から直接入力してください。
+    <span style="color:var(--g7)">設定 → 👤 職員（記録者）管理</span> から追加するか、下の欄から直接入力してください。
   </div>
   <div id="mStaffPickGrid" class="staff-pick-grid"></div>
   <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--g2)">
@@ -2023,19 +2022,19 @@ html:not(.night) .nn-sun,html.night .nn-moon{display:none}
 </div></div>
 
 <div class="mo" id="mConf"><div class="md" style="max-width:360px">
-  <div class="md-t">確認</div>
+  <div class="md-t">⚠️ 確認</div>
   <div id="mConfMsg" style="font-size: 0.875rem;line-height:1.6;margin-bottom:8px;white-space:pre-line"></div>
   <div class="md-f"><button class="bn bs" id="mConfNo">キャンセル</button><button class="bn br" id="mConfYes">実行する</button></div>
 </div></div>
 
 <div class="mo" id="mLock"><div class="md" style="max-width:360px;text-align:center">
-  <div class="md-t">画面をロックしました</div>
+  <div class="md-t">🔒 画面をロックしました</div>
   <div style="font-size: 0.8125rem;line-height:1.7;color:var(--g6)">無操作が続いたため、この端末に残っていた排泄記録を消去しました。<br>サーバーへの保存を確認済みです。「再開する」で読み直せます。<br><span style="font-size: 0.75rem;color:var(--g7)">※入居者名簿は入居者マスタ側の設定に従います</span></div>
   <div class="md-f" style="justify-content:center"><button class="bn bp" id="mLockResume">再開する</button></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
-<div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden><span class="ub-msg" id="undoMsg"></span><button type="button" id="undoBtn">取り消す</button></div>
+<div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden><span class="ub-msg" id="undoMsg"></span><button type="button" id="undoBtn">↩️ 取り消す</button></div>
 
 <script>
 /* ═══════════ Phase 1 A-2: LZString 圧縮（localStorage 容量を実効 4〜5 倍に拡張） ═══════════
@@ -2085,7 +2084,7 @@ let D={residents:[],records:[],cfg:{urineWarnH:6,urineDangerH:8,stoolWarnD:2,sto
 let ci={rid:null,type:null,urineAmt:null,urineColor:null,stoolAmt:null,consistency:null,stoolColor:null,uSelf:false,uPad:false,sToilet:false,sPad:false,waterCC:0,pads:{}};
 /* 排泄元マーカー（タイムライン／5日表示共通） */
 function tlMarks(r){
-  if(r.type==='none')return'<span style="font-size: 0.8125rem;color:#455a64;font-weight:700">×</span>';
+  if(r.type==='none')return'<span style="font-size: 0.8125rem;color:#455a64;font-weight:700">✖️</span>';
   if(r.type==='laxative')return'<span class="ev-d l"></span>';
   // 水分摂取のみ：コップマーク
   if(r.type==='water')return'<span title="水分摂取のみ" style="display:inline-flex;align-items:center">'+waterSvg('15px')+'</span>';
@@ -2184,10 +2183,10 @@ function renderPadCard(){
   if(mine){
     if(ps.list.length){
       var hasOut=ps.list.some(function(x){return x.l==='外'}),hasIn=ps.list.some(function(x){return x.l==='内'});
-      mine.innerHTML='<div class="pm-head">'+(ps.night?'夜':'昼')+'の使用品（交換したものをタップ）</div>'+
+      mine.innerHTML='<div class="pm-head">'+(ps.night?'🌙 夜':'☀️ 昼')+'の使用品（交換したものをタップ）</div>'+
         '<div class="pm-q"><button type="button" class="pm-all" data-q="all">全部交換</button>'+(hasOut&&hasIn?'<button type="button" class="pm-in" data-q="in">内側だけ</button>':'')+'</div>'+
         '<div class="pm-g">'+ps.list.map(function(x,i){var on=(cur[x.n]||0)>0,nm=escapeHtmlText(x.n);
-          return '<button type="button" class="pm-b'+(on?' on':'')+'" data-i="'+i+'" aria-pressed="'+on+'">'+(on?'<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>':'')+nm+
+          return '<button type="button" class="pm-b'+(on?' on':'')+'" data-i="'+i+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+nm+
             '<small>'+(x.l==='外'?'外側':x.l==='内'?'内側':'')+(on?'　交換した':'')+'</small></button>';
         }).join('')+'</div>';
     }else mine.innerHTML='';
@@ -2220,8 +2219,8 @@ function renderPadCfg(){
   var st=$('padSrvState');if(!st)return;
   if(!apiUrl){st.textContent='接続先が無いため、この端末の中だけで記録します。';return}
   st.innerHTML=padsAvail()
-    ?'<b style="color:var(--ok)">使えます</b>（スプレッドシートの記録シートに pads の列があります）'
-    :'<b style="color:var(--ng)">まだ使えません</b>：スプレッドシートの「Records」シートの1行目の空いている右端のセルに <b>pads</b> と入れてください。次の同期で使えるようになります。';
+    ?'<b style="color:var(--ok)">✓ 使えます</b>（スプレッドシートの記録シートに pads の列があります）'
+    :'<b style="color:var(--ng)">⚠️ まだ使えません</b>：スプレッドシートの「Records」シートの1行目の空いている右端のセルに <b>pads</b> と入れてください。次の同期で使えるようになります。';
 }
 /* Config シートは保存のたびに全行を書き直す（writeConfig_）。品目だけ送ると他の設定が消えるので、いつもの項目もそろえて送る */
 function cfgSendPayload(){
@@ -2237,12 +2236,12 @@ function savePadKinds(){
   if(hbFieldDeny())return;
   var ta=$('cfgPadKinds');if(!ta)return;
   var out=[];ta.value.split(/\r?\n/).forEach(function(x){x=x.replace(/[|]/g,'').trim().slice(0,20);if(x&&out.indexOf(x)<0)out.push(x)});
-  if(!out.length){showToast('品目を1つ以上入れてください','err');return}
-  if(out.length>12){showToast('品目は12個までにしてください','err');return}
+  if(!out.length){showToast('⚠️ 品目を1つ以上入れてください','err');return}
+  if(out.length>12){showToast('⚠️ 品目は12個までにしてください','err');return}
   D.cfg=Object.assign({},D.cfg||{},{padKinds:out.join('|')});
   save();apiPush('saveCfg',{cfg:cfgSendPayload()});
   renderPadCfg();renderPadCard();
-  showToast('交換したものの品目を保存しました');
+  showToast('✅ 交換したものの品目を保存しました');
 }
 
 /* ═══════════ 人ごとのおむつ・パッド（padSet・2026-10-19） ═══════════
@@ -2339,14 +2338,14 @@ function psEditRender(){
     return '<div class="ps-row"><span class="ps-nm">'+nm+'</span>'+
       '<button type="button" class="ps-lay'+(x.l==='外'?' on':'')+'" data-i="'+i+'" data-l="外" aria-pressed="'+(x.l==='外')+'" aria-label="'+nm+'を外側にする">外側</button>'+
       '<button type="button" class="ps-lay'+(x.l==='内'?' on':'')+'" data-i="'+i+'" data-l="内" aria-pressed="'+(x.l==='内')+'" aria-label="'+nm+'を内側にする">内側</button>'+
-      '<button type="button" class="ps-del" data-i="'+i+'" aria-label="'+nm+'を外す">外す</button></div>';
+      '<button type="button" class="ps-del" data-i="'+i+'" aria-label="'+nm+'を外す">✕</button></div>';
   }).join(''):'<div class="ps-empty">'+(_psTab==='night'?'夜の品目は未設定です（夜も昼の品目を出します）':'まだ選んでいません')+'</div>';
   var have=cur.map(function(x){return x.n});
   pick.innerHTML=padKinds().map(function(k,i){var nm=escapeHtmlText(k),dis=have.indexOf(k)>=0||cur.length>=8;
     return '<button type="button" class="ps-pick" data-i="'+i+'"'+(dis?' disabled':'')+' aria-label="'+nm+'を追加">＋ '+nm+'</button>';
   }).join('');
   var note=$('mRPadNote');
-  if(note)note.textContent=(apiUrl&&!padSetSrvOk())?'サーバー（GAS）がまだこの機能に対応していません。保存した内容はこの端末に残り、サーバーの更新後に自動で送られます。':'';
+  if(note)note.textContent=(apiUrl&&!padSetSrvOk())?'⚠️ サーバー（GAS）がまだこの機能に対応していません。保存した内容はこの端末に残り、サーバーの更新後に自動で送られます。':'';
 }
 function psEditResult(){return{day:_psEdit.day.slice(),night:_psEdit.night.slice()}}
 function psEditClick(e){
@@ -2358,10 +2357,10 @@ function psEditClick(e){
   else if(b.classList.contains('ps-del')){cur.splice(parseInt(b.dataset.i,10),1)}
   else if(b.id==='mRPadFreeAdd'){
     var v=(($('mRPadFree')&&$('mRPadFree').value)||'').replace(/[|]/g,'').trim().slice(0,20);
-    if(!v){showToast('品目を書いてください','err');return}
+    if(!v){showToast('⚠️ 品目を書いてください','err');return}
     var ks=padKinds();
     if(ks.indexOf(v)<0){
-      if(ks.length>=24){showToast('施設の品目が多すぎます（24まで）。設定画面で使わない品目を消してください','err');return}
+      if(ks.length>=24){showToast('⚠️ 施設の品目が多すぎます（24まで）。設定画面で使わない品目を消してください','err');return}
       ks.push(v);D.cfg=Object.assign({},D.cfg||{},{padKinds:ks.join('|')});save();apiPush('saveCfg',{cfg:cfgSendPayload()});
       try{renderPadCfg()}catch(e2){}
     }
@@ -2512,9 +2511,9 @@ function apiSetStatus(st,msg,route){
   try{if(typeof _netOnStatus==='function')_netOnStatus(st,msg,route)}catch(e){}
   var b=$('apiBd');if(!b)return;
   b.className='api-bd';
-  if(st==='ok'){b.classList.add('api-ok');b.innerHTML='API接続中'}
-  else if(st==='er'){b.classList.add('api-er');b.innerHTML='接続エラー'}
-  else if(st==='sy'){b.classList.add('api-sy');b.innerHTML='同期中'}
+  if(st==='ok'){b.classList.add('api-ok');b.innerHTML='✅ API接続中'}
+  else if(st==='er'){b.classList.add('api-er');b.innerHTML='⚠️ 接続エラー'}
+  else if(st==='sy'){b.classList.add('api-sy');b.innerHTML='<span class="spin">🔄</span> 同期中'}
   else{b.classList.add('api-of')}
   /* 未送信件数を必ず添える（2026-09-08 追加・E）。
      「保存したのに他の端末に出ない」の多くは、この端末からサーバーへまだ届いていない状態。
@@ -2522,7 +2521,7 @@ function apiSetStatus(st,msg,route){
      ここは頻繁に呼ばれるため localStorage は読まない（件数は保存時に更新した値を使う）。 */
   try{
     var un=(typeof _unsentCount==='function')?_unsentCount():0;
-    if(un>0)b.innerHTML+=' <span class="api-unsent">未送信'+un+'件</span>';
+    if(un>0)b.innerHTML+=' <span class="api-unsent">📤未送信'+un+'件</span>';
     b.classList.toggle('has-unsent',un>0);
   }catch(e){}
   var si=$('apiStatus');if(si&&msg)si.textContent=msg}
@@ -2837,7 +2836,7 @@ async function _syncCatchUpRun(showLoader,opts){
         sj=null;_d1=[_hbTodayYmd()];
         ok=await syncFromAPI(false,{quiet:!showLoader,keepLoader:true,noRoster:true,days:_d1,
           fetch:async function(){sj=await apiGet({days:_d1,sys:true});return sj}});
-      }else if(!sj&&showLoader){try{showToast('API同期失敗: '+((_fe&&_fe.message)||'通信できません'))}catch(e){}}
+      }else if(!sj&&showLoader){try{showToast('⚠️ API同期失敗: '+((_fe&&_fe.message)||'通信できません'))}catch(e){}}
     }
     if(ok!==true){
       /* getDays を知らない旧 GAS（2026-10-07 より前の版）＝今までどおり全件。通信の失敗・時間切れ・混雑・合言葉の違いは、
@@ -2941,7 +2940,7 @@ function hbBackfillBand_(){
     var m=document.getElementById('hbBackfillMsg');
     if(m)m.textContent=(hbHistRunning_()||!(typeof apiUrl==='string'&&apiUrl))   // 接続先がまだ届いていない間は「受け取っています」（日数なし）
       ?'過去の記録を受け取っています'+(_hbBackfill?'（'+_hbBackfill.done+'/'+_hbBackfill.total+'日）':'')+'。入力はできます。平均・帳票・履歴は終わってから見られます。'
-      :'過去の記録の一部を受け取れていません。入力はできます。「更新」を押すと受け取り直します。';
+      :'過去の記録の一部を受け取れていません。入力はできます。「🔄 更新」を押すと受け取り直します。';
   }
   b.hidden=!on;
   if(on!==was){try{layoutStickyTops();refitBoxes()}catch(e){}}   // 帯の出入りで表の位置が変わる＝貼り付く位置と表の高さを測り直す
@@ -2972,13 +2971,13 @@ function hbCatchUpFailRender_(){
 /* 深い履歴が要る入口（帳票・CSV）の止め。受け取り中なら知らせて true を返す */
 function hbBackfillDeny_(){
   if(!hbHistPartial_())return false;
-  try{showToast(hbHistRunning_()?'過去の記録を受け取っています。終わってからもう一度お試しください':'過去の記録の一部をまだ受け取れていません。「更新」を押して受け取ってから、もう一度お試しください','err')}catch(e){}
+  try{showToast(hbHistRunning_()?'⚠️ 過去の記録を受け取っています。終わってからもう一度お試しください':'⚠️ 過去の記録の一部をまだ受け取れていません。「🔄 更新」を押して受け取ってから、もう一度お試しください','err')}catch(e){}
   return true;
 }
 /* 接続先の保存・データ復元・全データ削除・重複のまとめの止め。裏で受け取っている間（_hbBackfill）だけ。止まっている間は止めない（接続先を直せなくならないように） */
 function hbBackfillBusyDeny_(){
   if(!hbBackfillOn_())return false;
-  try{showToast('過去の記録を受け取っています。終わってからもう一度お試しください','err')}catch(e){}
+  try{showToast('⚠️ 過去の記録を受け取っています。終わってからもう一度お試しください','err')}catch(e){}
   return true;
 }
 /* 受け取り中に、窓の中の排便の記録だけで「最後の排便1回分」を決めてよいか（純関数・2026-11-28）。
@@ -3349,7 +3348,7 @@ async function syncFromAPI(showLoader,opts){
         if(_resend.length){
           _resend.forEach(function(r){apiPush('addRecord',{record:r})});
           console.log('[hbcr] サーバー未着のローカル記録',_resend.length,'件を送り直します');
-          try{showToast('未送信だった記録 '+_resend.length+' 件をサーバーへ送ります')}catch(e){}
+          try{showToast('📤 未送信だった記録 '+_resend.length+' 件をサーバーへ送ります')}catch(e){}
         }
       }catch(e){console.error('[hbcr] 未着記録の送り直しに失敗（ローカルは保持）:',e)}
     }
@@ -3422,7 +3421,7 @@ async function syncFromAPI(showLoader,opts){
   catch(e){
     apiSetStatus('er','接続エラー: '+e.message,'同期');
     // opts.quiet＝時系列の自動取得（5分ごと）。失敗のたびにトーストを出さない（ヘッダの接続表示は従来どおり更新）
-    if(!(opts&&opts.quiet))showToast('API同期失敗: '+e.message);
+    if(!(opts&&opts.quiet))showToast('⚠️ API同期失敗: '+e.message);
     return false}
   finally{if(!(opts&&opts.keepLoader)&&!_catchUpLoaderOn)ldHide()}   // 追いつき（syncCatchUp）の途中の回は、幕を追いつきの側が閉じる
   })();
@@ -3615,11 +3614,11 @@ function savePendingQueue(q){
         // 古い分を落として最新の未送信を優先保持（本体はサーバー正本があるが、キューは最後の砦）
         var half=q.slice(Math.ceil(q.length/2));
         _storageSet(PQ_KEY,JSON.stringify(half));
-        try{showToast('未送信が多く一部のみ保持しました（容量）');}catch(e2){}
+        try{showToast('⚠️ 未送信が多く一部のみ保持しました（容量）');}catch(e2){}
         return;
       }
     }catch(e3){}
-    try{showToast('未送信データを保存できませんでした（容量不足）');}catch(e4){}
+    try{showToast('⚠️ 未送信データを保存できませんでした（容量不足）');}catch(e4){}
   }
 }
 /* 旧GAS（そのアクションを知らない版）からの応答か。
@@ -3653,7 +3652,7 @@ function enqueuePending(action,data){
     q=kept;
     try{apiSetStatus('er','未送信が多すぎます','書き込み');}catch(e){}
     /* 呼び手がこの直後に「書き込み失敗」の知らせで差し替えるので、その知らせが消えた後（showToast は 2.6 秒で消す）に出し直す（知らせの枠は1つ＝反証 2026-11-28） */
-    var overMsg=lostOther?'未送信が500件を超えたため、古い修正・削除の一部を保持できませんでした。接続と合言葉を確かめてください':'未送信が500件を超えています。接続と合言葉を確かめてください（14日以内の古い記録の追加は、つながった後に送り直します）';
+    var overMsg=lostOther?'⚠️ 未送信が500件を超えたため、古い修正・削除の一部を保持できませんでした。接続と合言葉を確かめてください':'⚠️ 未送信が500件を超えています。接続と合言葉を確かめてください（14日以内の古い記録の追加は、つながった後に送り直します）';
     try{showToast(overMsg)}catch(e){}
     try{setTimeout(function(){try{showToast(overMsg)}catch(e){}},2800)}catch(e){}
   }
@@ -3707,7 +3706,7 @@ function flushPendingQueue(done){
       extra=extra.filter(function(x){var k=_opKey(x);return !(k&&_writeQ.some(function(y){return _opKey(y)===k}))});
       savePendingQueue(remain.concat(extra));
       var _drained=(remain.length===0&&extra.length===0);
-      if(_drained&&q.length>0&&!_pqBad)showToast('未送信データを同期しました');
+      if(_drained&&q.length>0&&!_pqBad)showToast('✅ 未送信データを同期しました');
       _pqFlushing=false;_fin(_drained&&!_writeQ.length);
       if(_writeQ.length)_writeDrain();   // 譲った新しい操作を送る
       return}
@@ -3727,7 +3726,7 @@ function flushPendingQueue(done){
             // 2026-11-28 点検: 初めて送る時の道と同じく知らせる（黙って行列から外すと「同期済み」に見えていた）
             _pqBad=true;
             try{apiSetStatus('er','送れない記録があります','書き込み');}catch(e){}
-            try{showToast('日付などが読めない記録をサーバーへ送れませんでした（この端末には残っています。記録を開いて日付を確かめてください）')}catch(e){}
+            try{showToast('⚠️ 日付などが読めない記録をサーバーへ送れませんでした（この端末には残っています。記録を開いて日付を確かめてください）')}catch(e){}
           }else{
             remain.push(item);
           }
@@ -3770,7 +3769,7 @@ function _writeDrain(){
         /* 新しい保存先が形を受け取れない記録（日付が読めない等・送り直しても通らない）。この端末の記録は消さず、送るのをやめて知らせる（統合 0064） */
         console.warn('[hbcr] 送れない形のため送らない:',item.action);
         apiSetStatus('er','送れない記録があります','書き込み');
-        showToast('日付などが読めない記録をサーバーへ送れませんでした（この端末には残っています。記録を開いて日付を確かめてください）');
+        showToast('⚠️ 日付などが読めない記録をサーバーへ送れませんでした（この端末には残っています。記録を開いて日付を確かめてください）');
       }else if(r&&r.code==='hb_switched'){
         /* 保存先の切り替え中・切り替えた後でログインしていない（帯で知らせている）: 端末に控えて後で送る。「保存しました」とは出さない（統合 0064） */
         if(typeof hbLiveReset_==='function')hbLiveReset_();
@@ -3779,13 +3778,13 @@ function _writeDrain(){
       }else{
         apiSetStatus('er','書き込みエラー','書き込み');
         _wqFail(item);
-        showToast('API書き込み失敗（ローカルに保存・後で再送）');
+        showToast('⚠️ API書き込み失敗（ローカルに保存・後で再送）');
       }
     })
     .catch(function(e){
       apiSetStatus('er',e&&e.message,'書き込み');
       _wqFail(item);
-      showToast('API書き込み失敗（ローカルに保存・後で再送）');
+      showToast('⚠️ API書き込み失敗（ローカルに保存・後で再送）');
     })
     .finally(function(){
       _writeSending=false;
@@ -3969,7 +3968,7 @@ function _localKeepDays(){
 function renderStorageUsage(){
   var out=$('storageOut');if(!out)return;
   var mine={},other={},total=0,n=0;
-  try{n=localStorage.length}catch(e){out.textContent='この端末では保存領域を読めません';return}
+  try{n=localStorage.length}catch(e){out.textContent='⚠️ この端末では保存領域を読めません';return}
   for(var i=0;i<n;i++){
     var k=null,len=0;
     try{k=localStorage.key(i);var v=localStorage.getItem(k);len=(k?k.length:0)+(v?v.length:0)}catch(e){continue}
@@ -4081,7 +4080,7 @@ function load(pre){
       console.error('[hbcr] JSON解析失敗、バックアップから復旧を試行:',e);
       try{
         var bak=_storageGet('hbcr_v2_bak');
-        if(bak){D=JSON.parse(bak);setTimeout(function(){showToast('データ破損を検出。バックアップから復元しました')},500)}
+        if(bak){D=JSON.parse(bak);setTimeout(function(){showToast('⚠️ データ破損を検出。バックアップから復元しました')},500)}
         else{D={residents:[],records:[],cfg:null}}
       }catch(e2){console.error('[hbcr] バックアップも破損:',e2);D={residents:[],records:[],cfg:null}}
     }
@@ -4322,8 +4321,8 @@ function _warnStorage(e){
   if(_storageWarnAt&&now-_storageWarnAt<STORAGE_WARN_MS)return;
   _storageWarnAt=now;
   try{
-    if(_isQuotaErr(e))showToast('この端末の保存領域が不足しています。記録はサーバーへ送ります（設定の「保存領域」で確認）');
-    else showToast('保存エラー: '+(e&&e.message||'localStorageに書き込めません'));
+    if(_isQuotaErr(e))showToast('⚠️ この端末の保存領域が不足しています。記録はサーバーへ送ります（設定の「保存領域」で確認）');
+    else showToast('⚠️ 保存エラー: '+(e&&e.message||'localStorageに書き込めません'));
   }catch(e3){}
 }
 /* ════════ IndexedDB の保存層（2026-10-16） ════════
@@ -4364,7 +4363,7 @@ function _idbRecTs(r){var v=r&&(r.updatedAt||r.createdAt);if(!v)return 0;var t=n
 function _storeOnClosedByOther(){
   // ほかの画面でデータベースが消された・作り直された：この画面からはもう書かない（消したものを戻さない）
   _storeHalt=true;_idb=null;_idbMode=false;
-  try{showToast('ほかの画面で端末のデータが消されました。画面を読み込み直してください')}catch(e){}
+  try{showToast('⚠️ ほかの画面で端末のデータが消されました。画面を読み込み直してください')}catch(e){}
 }
 function _idbOpen(ms){
   return new Promise(function(res){
@@ -4581,7 +4580,7 @@ function _storeLoad(){
       if(!hasLs){
         _idbForceFullSync();
         if(typeof hbHistMarkSet_==='function'&&_hasApiUrlStored())hbHistMarkSet_(true);   // 接続先のある端末だけ（オフライン運用の端末に消す道の無い印を残さない）。手元に写しが無い＝過去の記録がそろっていない（2026-11-28）
-        setTimeout(function(){try{showToast('端末の保存場所を開けませんでした。サーバーから全件を取り直します')}catch(e){}},600);
+        setTimeout(function(){try{showToast('⚠️ 端末の保存場所を開けませんでした。サーバーから全件を取り直します')}catch(e){}},600);
       }
     }
     load();
@@ -4962,7 +4961,7 @@ function mergeCommonResidents(srcList, opts){
     var _msg=[];
     if(_leftN)_msg.push('退去 '+_leftN+'名');
     if(_backN)_msg.push('在籍へ復帰 '+_backN+'名');
-    try{showToast('入居者マスタに合わせて'+_msg.join('・')+'を反映しました（記録は保持されています）')}catch(e){}
+    try{showToast('🔄 入居者マスタに合わせて'+_msg.join('・')+'を反映しました（記録は保持されています）')}catch(e){}
   }
   return changed>0;
 }
@@ -5170,17 +5169,17 @@ async function hbResAddNotMade(mid){
   var ok=await customConfirm('「'+(c.name||'')+'」さん（'+(c.room||'')+'号室・'+(c.kana||'フリガナなし')+'）を排泄ケア記録に加えます。\n排泄ケア記録の同じ氏名・同じ居室の方と別の方であることを確かめてから加えてください。\nよろしいですか？');
   if(!ok)return;
   var sv=null;try{sv=await apiGet({since:Date.now(),heal:false})}catch(e){sv=null}
-  if(!sv||sv.error||!Array.isArray(sv.residents)){showToast('サーバーを読めないため加えませんでした。通信を確かめて、もう一度押してください');return}
+  if(!sv||sv.error||!Array.isArray(sv.residents)){showToast('⚠️ サーバーを読めないため加えませんでした。通信を確かめて、もう一度押してください');return}
   if(_resLinked(k)){delete _resNotMade[k];renderLinkAudit();return}
-  if(hbResLinkByHash(c)){delete _resNotMade[k];_resHealRedraw();renderLinkAudit();showToast('ほかの端末が作ったこの方の行と結びました');return}
+  if(hbResLinkByHash(c)){delete _resNotMade[k];_resHealRedraw();renderLinkAudit();showToast('✅ ほかの端末が作ったこの方の行と結びました');return}
   /* この方の番号の行がサーバーにある＝ほかの端末がこの方を作った。2行目を作らない（次の同期で届き、番号で結ぶか、点検で結ぶ） */
   var h=hbResHashId(c.masterId);
   if(sv.residents.some(function(z){return toNum(z&&z.id)===h})){showToast('この方の行はほかの端末で作られています。次の同期の後に点検を見直してください');return}
   var srvIds={};sv.residents.forEach(function(z){var n=toNum(z&&z.id);if(n!==null)srvIds[n]=1});
-  if(!hbResMake({c:c,tExc:x.tExc,hosp:x.hosp},srvIds)){showToast('番号を決められなかったため加えませんでした。もう一度押してください');return}
+  if(!hbResMake({c:c,tExc:x.tExc,hosp:x.hosp},srvIds)){showToast('⚠️ 番号を決められなかったため加えませんでした。もう一度押してください');return}
   delete _resNotMade[k];
   _resHealRedraw();renderLinkAudit();
-  showToast('排泄ケア記録に加えました');
+  showToast('✅ 排泄ケア記録に加えました');
 }
 /* 点検の〔…と結ぶ〕: 自動では作らなかった方を、人が同じ方と確かめた排泄ケア記録の行と結ぶ（端末の中の紐づけ。記録は動かさない）。事務所の端末だけ */
 async function hbResLinkNotMade(mid,rid){
@@ -5188,17 +5187,17 @@ async function hbResLinkNotMade(mid,rid){
   var k=String(mid),x=_resNotMade[k];if(!x)return;
   if(_resLinked(k)){delete _resNotMade[k];renderLinkAudit();return}
   var c=x.c,r=(D.residents||[]).find(function(z){return z&&toNum(z.id)===toNum(rid)});
-  if(!r||r.masterId!=null&&r.masterId!==''){showToast('その行はもう別の方と結ばれています。点検を見直してください');renderLinkAudit();return}
+  if(!r||r.masterId!=null&&r.masterId!==''){showToast('⚠️ その行はもう別の方と結ばれています。点検を見直してください');renderLinkAudit();return}
   var ok=await customConfirm('入居者マスタの「'+(c.name||'')+'」さん（'+(c.room||'')+'号室）を、排泄ケア記録の「'+(r.name||'')+'」（'+(r.room||'')+'号室）と結びます。\n同じ方であることを確かめてください（記録は動かしません）。\nよろしいですか？');
   if(!ok)return;
-  if(_resLinked(k)||(r.masterId!=null&&r.masterId!=='')||D.residents.indexOf(r)<0){showToast('状態が変わったため結びませんでした。点検を見直してください');renderLinkAudit();return}
+  if(_resLinked(k)||(r.masterId!=null&&r.masterId!=='')||D.residents.indexOf(r)<0){showToast('⚠️ 状態が変わったため結びませんでした。点検を見直してください');renderLinkAudit();return}
   r.masterId=c.masterId;
   if(_normNameX(r.name)!==_normNameX(c.name))r.midAck=true;   // 氏名の表記が違う同じ方と、人が確かめた（表記ゆれの印と同じ）
   delete _resNotMade[k];
   _resHealRedraw();
   try{mergeCommonResidents()}catch(e){}   // 居室・フリガナ・在籍を入居者マスタに合わせる
   renderLinkAudit();
-  showToast('結びました');
+  showToast('✅ 結びました');
 }
 
 /* ── 入居者マスタ名簿のサーバー取得（2026-07-22 追加） ──
@@ -5494,7 +5493,7 @@ function pushMasterHospState(r,prevHosp){
      別人のマスタ行に「入院中」が立ち、共有名簿を読む全アプリへ伝播する。
      設定画面の「マスタ連携の点検」で修復するまで送信を止める（記録・履歴は通常どおり残る）。 */
   if(_linkStateOf(r)==='mismatch'){
-    try{showToast('この方の入居者マスタとの紐づけがずれています。設定→マスタ連携の点検で修復してください（入院状態はマスタへ送っていません）')}catch(e){}
+    try{showToast('⚠️ この方の入居者マスタとの紐づけがずれています。設定→マスタ連携の点検で修復してください（入院状態はマスタへ送っていません）')}catch(e){}
     return;
   }
   if(typeof apiPush!=='function')return;
@@ -5569,7 +5568,7 @@ function hbMhSend_(){
       if(!A)return;
       return A.check().then(function(st){
         if(!st||st.status!==A.STATUS.OK){
-          if(!_hbMhWarned){_hbMhWarned=true;try{showToast('入院の印を入居者マスタ（新しい保存先）へ送れていません。この端末でログインしてください（ログインすると送り直します）')}catch(e){}}
+          if(!_hbMhWarned){_hbMhWarned=true;try{showToast('⚠️ 入院の印を入居者マスタ（新しい保存先）へ送れていません。この端末でログインしてください（ログインすると送り直します）')}catch(e){}}
           return;
         }
         var sb=A.client(),chain=Promise.resolve();
@@ -5578,7 +5577,7 @@ function hbMhSend_(){
             var want=o[id];
             return sb.rpc('res_set_hosp',{p_id:id,p_hospitalized:want}).then(function(r){
               var d=r&&r.data,err=r&&r.error;
-              if(err){if(!_hbMhWarned){_hbMhWarned=true;try{showToast('入院の印を入居者マスタ（新しい保存先）へ送れませんでした。あとで送り直します')}catch(e){}}return}
+              if(err){if(!_hbMhWarned){_hbMhWarned=true;try{showToast('⚠️ 入院の印を入居者マスタ（新しい保存先）へ送れませんでした。あとで送り直します')}catch(e){}}return}
               if(d&&(d.ok===true||d.error==='shadow'||d.error==='notfound'||d.error==='badrow')){
                 var cur=hbMhPend_();if(cur[id]===want){delete cur[id];hbMhSave_(cur)}   // 送っている間に印が変わっていたら残す
               }
@@ -5998,8 +5997,8 @@ function toggleSchedule(rid,slot){var r=D.residents.find(function(x){return x.id
   var hm=slotToHM(slot);
   // 同じスロットに既に予定があれば全て解除、なければそのスロットの :00/:30 のいずれかとして追加
   var sameSlot=r.schedule.filter(function(t){return hmToSlot(t)===slot});
-  if(sameSlot.length){r.schedule=r.schedule.filter(function(t){return hmToSlot(t)!==slot});showToast(sameSlot.join(',')+' の予定を解除')}
-  else{r.schedule.push(hm);r.schedule.sort();showToast(hm+' に予定を設定')}
+  if(sameSlot.length){r.schedule=r.schedule.filter(function(t){return hmToSlot(t)!==slot});showToast('⏰ '+sameSlot.join(',')+' の予定を解除')}
+  else{r.schedule.push(hm);r.schedule.sort();showToast('⏰ '+hm+' に予定を設定')}
   save();apiPush('saveSched',{id:r.id,schedule:r.schedule.slice()})}
 var schedDraft=[]; // モーダル内の編集中リスト
 function renderSchedList(){
@@ -6031,16 +6030,16 @@ function loadSchedGridFor(rid){
   renderSchedList();
 }
 function addSchedTime(){
-  var v=$('mSchTime').value;if(!v||!/^\d{1,2}:\d{2}$/.test(v)){showToast('時刻を入力してください');return}
+  var v=$('mSchTime').value;if(!v||!/^\d{1,2}:\d{2}$/.test(v)){showToast('⚠️ 時刻を入力してください');return}
   var p=v.split(':'),hh=parseInt(p[0],10),mm=parseInt(p[1],10);
-  if(isNaN(hh)||isNaN(mm)||hh<0||hh>23||mm<0||mm>59){showToast('時刻が不正です');return}
+  if(isNaN(hh)||isNaN(mm)||hh<0||hh>23||mm<0||mm>59){showToast('⚠️ 時刻が不正です');return}
   // 5分単位に丸め
   mm=Math.round(mm/5)*5;
   if(mm===60){mm=0;hh=(hh+1)%24}
   var hm=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
-  if(schedDraft.indexOf(hm)>=0){showToast('既に追加されています（'+hm+'）');return}
+  if(schedDraft.indexOf(hm)>=0){showToast('⚠️ 既に追加されています（'+hm+'）');return}
   schedDraft.push(hm);renderSchedList();$('mSchTime').value='';
-  showToast(hm+' を追加しました');
+  showToast('✅ '+hm+' を追加しました');
 }
 /* 個別セル予定編集モーダル */
 var schCellCtx=null;
@@ -6063,7 +6062,7 @@ function openSchedCellModal(rid,slot,opts){
   $('mSchCellInfo').textContent=r.name+'（'+r.room+'号室）　'+fmtMD(dateStr)+' '+slotToHM(slot)+'〜'+slotToHM(slot+1);
   $('mSchCellTime').value=defT;
   // セクションの表示切替
-  $('mSchCellTitle').textContent=mode==='schedule'?'予定時刻の設定（未来）':'排泄記録の入力（過去 / 既存セル）';
+  $('mSchCellTitle').textContent=mode==='schedule'?'⏰ 予定時刻の設定（未来）':'📝 排泄記録の入力（過去 / 既存セル）';
   $('mSchCellTimeLbl').textContent=mode==='schedule'?'予定時刻（5分単位）':'記録する時刻（5分単位）';
   $('mSchSection').style.display=mode==='schedule'?'block':'none';
   $('mRecSection').style.display=mode==='record'?'block':'none';
@@ -6074,9 +6073,9 @@ function closeSchedCellModal(){$('mSchCell').classList.remove('on');schCellCtx=n
 function saveSchedCell(){
   if(!schCellCtx)return;
   var r=D.residents.find(function(x){return x.id===schCellCtx.rid});if(!r)return;
-  var v=$('mSchCellTime').value;if(!v||!/^\d{1,2}:\d{2}$/.test(v)){showToast('時刻が不正です');return}
+  var v=$('mSchCellTime').value;if(!v||!/^\d{1,2}:\d{2}$/.test(v)){showToast('⚠️ 時刻が不正です');return}
   var p=v.split(':'),hh=parseInt(p[0],10),mm=parseInt(p[1],10);
-  if(isNaN(hh)||isNaN(mm)||hh<0||hh>23||mm<0||mm>59){showToast('時刻が不正です');return}
+  if(isNaN(hh)||isNaN(mm)||hh<0||hh>23||mm<0||mm>59){showToast('⚠️ 時刻が不正です');return}
   mm=Math.round(mm/5)*5;if(mm===60){mm=0;hh=(hh+1)%24}
   var hm=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
   if(!Array.isArray(r.schedule))r.schedule=[];
@@ -6085,7 +6084,7 @@ function saveSchedCell(){
   if(r.schedule.indexOf(hm)<0)r.schedule.push(hm);
   r.schedule.sort();
   save();apiPush('saveSched',{id:r.id,schedule:r.schedule.slice()});
-  showToast(hm+' に予定を設定');
+  showToast('⏰ '+hm+' に予定を設定');
   var after=schCellCtx.after;closeSchedCellModal();
   if(after)after();else if(typeof renderTL==='function')renderTL();
 }
@@ -6101,7 +6100,7 @@ function jumpToInputForRecord(rid,dateStr,hm,type){
     // 水分摂取モード：排泄種別ボタンは何も選択せず、水分入力欄にフォーカスを誘導
     // デフォルト 100cc を仮セットして「これから量を変更してください」と促す
     if(typeof setWaterCC === 'function') setWaterCC(100);
-    showToast('水分摂取量を入力してください（10cc刻み）');
+    showToast('🥤 水分摂取量を入力してください（10cc刻み）');
     // スクロールを水分セクションに合わせる
     setTimeout(function(){
       var wr=$('waterRow');
@@ -6111,7 +6110,7 @@ function jumpToInputForRecord(rid,dateStr,hm,type){
     // 排泄種別ボタンを擬似クリックして関連セクションを展開
     var btn=document.querySelector('.type-btn[data-t="'+type+'"]');
     if(btn) btn.click();
-    showToast('排泄記録の入力画面に切り替えました');
+    showToast('📝 排泄記録の入力画面に切り替えました');
   }
 }
 function deleteSchedCell(){
@@ -6120,18 +6119,18 @@ function deleteSchedCell(){
   var removed=r.schedule.filter(function(t){return hmToSlot(t)===schCellCtx.slot});
   r.schedule=r.schedule.filter(function(t){return hmToSlot(t)!==schCellCtx.slot});
   save();apiPush('saveSched',{id:r.id,schedule:r.schedule.slice()});
-  showToast(removed.join(',')+' の予定を削除');
+  showToast('🗑️ '+removed.join(',')+' の予定を削除');
   var after=schCellCtx.after;closeSchedCellModal();
   if(after)after();else if(typeof renderTL==='function')renderTL();
 }
 function saveSchedFromModal(){
   var rid=parseInt($('mSchRes').value,10);
-  if(!rid){showToast('入居者を選択してください');return}
+  if(!rid){showToast('⚠️ 入居者を選択してください');return}
   var r=D.residents.find(function(x){return x.id===rid});if(!r)return;
   r.schedule=schedDraft.slice().sort();save();apiPush('saveSched',{id:r.id,schedule:r.schedule.slice()});
   $('mSched').classList.remove('on');
   if(typeof renderTL==='function')renderTL();
-  showToast(r.schedule.length+'件の予定を保存しました');
+  showToast('✅ '+r.schedule.length+'件の予定を保存しました');
 }
 
 /* ═══════════ SCREEN NAV ═══════════ */
@@ -6208,13 +6207,13 @@ function renderResTiles(list){
       /* 日数は時系列の「便-N」と同じ暦の日の差（今日の日付 − 最後の排便1回分の日付）で出す（2026-10-19）。
          以前は経過時間÷24の切り捨てで、前日の夜の排便が「便0日」になり時系列より短く出ていた。色（黄・赤）は従来どおり経過時間としきい値で決める */
       var lbl=!ls?((typeof hbHistPartial_==='function'&&hbHistPartial_())?'便 受け取り中':'便 未記録'):'便'+Math.max(0,dayDiff(today(),String(ls.date||ls.datetime||'').slice(0,10)))+'日';
-      var _ng=bc==='eb-ng';
-      var _tg=hbDcTag(r);if(_tg){lbl=_tg;cls='rt-dc';_ng=false}   // デイだけの方・施設では対象外の方は便の日数を出さない（記録が一部の日だけ＝誤る・§9.9）
+      if(bc==='eb-ng')lbl='⚠ '+lbl;
+      var _tg=hbDcTag(r);if(_tg){lbl=_tg;cls='rt-dc'}   // デイだけの方・施設では対象外の方は便の日数を出さない（記録が一部の日だけ＝誤る・§9.9）
       return '<button type="button" class="res-tile" data-rid="'+escapeHtmlText(r.id)+'">'+
         '<span class="rt-room">'+escapeHtmlText(r.room||'')+'号室</span>'+
         '<span class="rt-name">'+escapeHtmlText(r.name)+'</span>'+
-        '<span class="rt-s '+cls+'">'+(_ng?'<svg class="li" viewBox="0 0 24 24" role="img" aria-label="要注意"><path d="M12 4 2.5 20h19zM12 10v5M12 17.5v.5"/></svg>':'')+escapeHtmlText(lbl)+'</span>'+
-        (function(){var pl=padSetFor(r,Date.now()).list;var tx=pl.map(function(x){return x.n}).join('＋');return pl.length?'<span class="rt-pad" title="'+escapeHtmlText(tx)+'">'+escapeHtmlText(tx)+'</span>':''})()+
+        '<span class="rt-s '+cls+'">'+escapeHtmlText(lbl)+'</span>'+
+        (function(){var pl=padSetFor(r,Date.now()).list;var tx=pl.map(function(x){return x.n}).join('＋');return pl.length?'<span class="rt-pad" title="'+escapeHtmlText(tx)+'">🩲 '+escapeHtmlText(tx)+'</span>':''})()+
         '</button>';
     }).join('')+'</div>';
   }).join('');
@@ -6282,21 +6281,21 @@ function _undoRerender(){
 /* 新しく記録した直後の取り消し＝その記録を削除する */
 function undoAdd(id){
   var r=D.records.find(function(x){return String(x.id)===String(id)});
-  if(!r){showToast('記録が見つからないため取り消せませんでした');return}
+  if(!r){showToast('⚠️ 記録が見つからないため取り消せませんでした');return}
   if(editRecId&&String(editRecId)===String(id))resetForm();
   D.records=D.records.filter(function(x){return String(x.id)!==String(id)});
   save();apiPush('delRecord',{id:id});
-  _undoRerender();showToast('記録を取り消しました');
+  _undoRerender();showToast('↩️ 記録を取り消しました');
 }
 /* 修正した直後の取り消し＝修正前の中身に戻す（updatedAt は今にして、他の端末でもこちらが新しい扱いになるように） */
 function undoEdit(id,snap){
   var r=D.records.find(function(x){return String(x.id)===String(id)});
-  if(!r){showToast('記録が見つからないため取り消せませんでした');return}
+  if(!r){showToast('⚠️ 記録が見つからないため取り消せませんでした');return}
   Object.keys(r).forEach(function(k){if(!(k in snap))delete r[k]});
   Object.keys(snap).forEach(function(k){r[k]=snap[k]});
   r.updatedAt=new Date().toISOString();
   save();apiPush('saveRecord',{record:r});
-  _undoRerender();showToast('修正前の内容に戻しました');
+  _undoRerender();showToast('↩️ 修正前の内容に戻しました');
 }
 /* 削除した直後の取り消し＝同じ中身を新しい id で作り直す */
 function undoDel(rec){
@@ -6304,7 +6303,7 @@ function undoDel(rec){
   c.id=uid();c.updatedAt=new Date().toISOString();
   D.records.push(c);save();apiPush('addRecord',{record:c});
   if($('mDet')&&$('mDet').classList.contains('on')){$('mDet').classList.remove('on');curRecId=null}
-  _undoRerender();showToast('削除を取り消しました');
+  _undoRerender();showToast('↩️ 削除を取り消しました');
 }
 
 /* ═══════════ 修正の行き来（2026-10-16） ═══════════
@@ -6369,21 +6368,21 @@ function submitRec(){
   setNowAuto_();   // 新しい記録で時刻を手で決めていなければ、押した時の時刻で残す
   var sv=$('resSel').value;
   ci.rid=sv?parseInt(sv):null;
-  if(!ci.rid||isNaN(ci.rid)){showToast('入居者を選択してください');ci.rid=null;return}
+  if(!ci.rid||isNaN(ci.rid)){showToast('⚠️ 入居者を選択してください');ci.rid=null;return}
   // 🏥 入院期間中の入力をブロック（記録日時を基準に判定）
   var _resForHosp=D.residents.find(function(x){return x.id===ci.rid});
   var _recDtVal=$('recDT')&&$('recDT').value;
   if(_resForHosp&&_recDtVal){
     var _activeHosp=getActiveHospAt(_resForHosp,_recDtVal);
     if(_activeHosp){
-      showToast(_resForHosp.name+'さんは入院期間中（'+_activeHosp.admissionAt.replace('T',' ')+' 〜 '+(_activeHosp.dischargeAt?_activeHosp.dischargeAt.replace('T',' '):'退院未登録')+'）のため記録できません','err');
+      showToast('⚠️ '+_resForHosp.name+'さんは入院期間中（'+_activeHosp.admissionAt.replace('T',' ')+' 〜 '+(_activeHosp.dischargeAt?_activeHosp.dischargeAt.replace('T',' '):'退院未登録')+'）のため記録できません','err');
       return;
     }
   }
   // 排泄種別 もしくは 水分摂取 のいずれかが必要
   var hasWater = Number(ci.waterCC) > 0;
   if(!ci.type && !hasWater){
-    showToast('排泄種別を選択するか、水分摂取量を入力してください');return
+    showToast('⚠️ 排泄種別を選択するか、水分摂取量を入力してください');return
   }
   // 排泄種別が無く水分のみの場合は type='water' に設定
   if(!ci.type && hasWater){ ci.type = 'water'; }
@@ -6391,15 +6390,15 @@ function submitRec(){
   // （type='water' は水分のみの記録なので 0cc では成立しない。
   //   修正モードで既存の water 記録を 0cc に変えて保存しようとしたケースも防止）
   if(ci.type === 'water' && !hasWater){
-    showToast('水分摂取量を入力してください（1cc 以上）');return
+    showToast('⚠️ 水分摂取量を入力してください（1cc 以上）');return
   }
   // 記録者必須（ボタン側でも disabled だが、ロジック側でも二重防御）
   var _staffNow=($('recStaff').value||'').trim();
-  if(!_staffNow){ showToast('記録者を選択してください','err'); return; }
+  if(!_staffNow){ showToast('⚠️ 記録者を選択してください','err'); return; }
   let ua=ci.urineAmt;
   if((ci.type==='urine'||ci.type==='both')&&!ua){const cv=$('cusUV').value;if(cv)ua=parseInt(cv)}
-  const dt=$('recDT').value;if(!dt){showToast('日時を入力してください');return}
-  if(isFutureDT(dt)){showToast('未来の時刻は入力できません');return}
+  const dt=$('recDT').value;if(!dt){showToast('⚠️ 日時を入力してください');return}
+  if(isFutureDT(dt)){showToast('⚠️ 未来の時刻は入力できません');return}
   if(dtManualStale_(ci.rid)){
     customConfirm('日時が、前に入れた '+dt.replace('T',' ').replace(/-/g,'/')+' のままです。\nこの時刻で記録しますか？\n（今の時刻で記録する時は、キャンセルして、日時の下の「今の時刻にする」を押してください）')
       .then(function(ok){if(ok&&_dtManual){_dtManualAt=Date.now();_dtManualRid=ci.rid;submitRec()}});
@@ -6409,7 +6408,7 @@ function submitRec(){
   if(editRecId){
     // 修正モード: 既存レコードを更新
     var existing=D.records.find(function(r){return r.id===editRecId});
-    if(!existing){showToast('記録が見つかりません');editRecId=null;resetForm();return}
+    if(!existing){showToast('⚠️ 記録が見つかりません');editRecId=null;resetForm();return}
     var _snap=JSON.parse(JSON.stringify(existing));   // 取り消し用の修正前の中身
     existing.residentId=ci.rid;existing.date=d;existing.time=t;existing.datetime=dt;
     // TZに依存しない絶対時刻(UTC ms)。経過時間計算や表示後の再取得でズレても復旧できる
@@ -6430,7 +6429,7 @@ function submitRec(){
     if(typeof renderBoard==='function')renderBoard();
     if(typeof renderTL==='function')renderTL();
     _editReturnGo();
-    showUndo((res?res.name:'')+' — '+tl+'を修正しました',function(){undoEdit(_eid,_snap)});
+    showUndo('✅ '+(res?res.name:'')+' — '+tl+'を修正しました',function(){undoEdit(_eid,_snap)});
     return;
   }
   const rec={id:uid(),residentId:ci.rid,date:d,time:t,datetime:dt,
@@ -6447,12 +6446,12 @@ function submitRec(){
   const res=D.residents.find(r=>r.id===ci.rid);
   const tl={urine:'排尿',stool:'排便',both:'排尿＋排便',none:'誘導',water:'水分摂取のみ'}[ci.type];
   resetForm();buildResSel();   // タイルの排便日数を今の記録で描き直す（古い「便◯日」のまま二重記録させない）
-  showUndo((res?res.name:'')+' — '+tl+'を記録しました',function(){undoAdd(rec.id)})}
+  showUndo('✅ '+(res?res.name:'')+' — '+tl+'を記録しました',function(){undoAdd(rec.id)})}
 
 // 記録の修正モードを開始
 function editRec(id,force){
   var r=D.records.find(function(x){return x.id===id});
-  if(!r){showToast('記録が見つかりません');return}
+  if(!r){showToast('⚠️ 記録が見つかりません');return}
   // 入力画面に保存していない入力があれば、黙って上書きせず確かめる（下剤は専用画面なので対象外）
   if(!force&&r.type!=='laxative'&&_inputDirty(id)){
     customConfirm('入力画面に保存していない入力があります。\n破棄して、この記録の修正を開きますか？').then(function(ok){if(ok)editRec(id,true)});
@@ -6531,25 +6530,25 @@ function editRec(id,force){
   // 送信ボタンのラベルとゲート状態を更新
   updateSubmitBtnLabel();
   if(typeof updateSubmitGate==='function') updateSubmitGate();
-  showToast('修正モードに切り替えました');
+  showToast('✏️ 修正モードに切り替えました');
 }
 
 // 修正モードかどうかで送信ボタンのラベルを更新
 function updateSubmitBtnLabel(){
   var btn=$('btnSubmit');if(!btn)return;
   if(editRecId){
-    btn.innerHTML='修正を保存';
+    btn.innerHTML='💾 修正を保存';
     btn.style.background='#2e7d32';
     // キャンセルボタンを表示（なければ作る）
     if(!$('btnCancelEdit')){
       var cancel=document.createElement('button');
       cancel.id='btnCancelEdit';cancel.className='bn bs';cancel.style.marginTop='8px';cancel.style.width='100%';
-      cancel.textContent='修正をキャンセル';
+      cancel.textContent='✕ 修正をキャンセル';
       cancel.addEventListener('click',function(){editRecId=null;resetForm();_editReturnGo();showToast('修正をキャンセルしました')});
       btn.parentNode.insertBefore(cancel,btn.nextSibling);
     }else{$('btnCancelEdit').style.display=''}
   }else{
-    btn.innerHTML='記　録　す　る';
+    btn.innerHTML='💾 記　録　す　る';
     btn.style.background='';
     if($('btnCancelEdit'))$('btnCancelEdit').style.display='none';
   }
@@ -6580,12 +6579,12 @@ async function refreshView(view){
   var btnId=view==='board'?'bdRefresh':'tlRefresh';
   var btn=$(btnId);
   // ボタンを回転アニメーション＋無効化
-  if(btn){btn.disabled=true;btn.textContent='更新中';btn.style.opacity='0.6'}
+  if(btn){btn.disabled=true;btn.textContent='⏳ 更新中';btn.style.opacity='0.6'}
   try{
     if(apiUrl){
       var ok=await syncFromAPI(false,{heal:true});   // 職員が「足りない」と感じて押す所＝直近14日も取り直す（2026-10-07）
-      if(ok){buildResSel();showToast('最新データを取得しました')}
-      else{showToast('API取得失敗 — ローカルデータを表示します')}
+      if(ok){buildResSel();showToast('✅ 最新データを取得しました')}
+      else{showToast('⚠️ API取得失敗 — ローカルデータを表示します')}
       /* 過去の記録がそろっていない印があり、受け取りが動いていない時だけ、裏で全日の照合を1回（幕なし・終わったら描き直す。起動の裏の照合と同じ形・2026-11-28） */
       if(ok&&typeof hbHistPartial_==='function'&&hbHistPartial_()&&!hbHistRunning_()){
         verifyByDigest().then(function(v){
@@ -6599,7 +6598,7 @@ async function refreshView(view){
     }
     if(view==='board')renderBoard();else renderTL();
   }finally{
-    if(btn){btn.disabled=false;btn.textContent='更新';btn.style.opacity=''}
+    if(btn){btn.disabled=false;btn.textContent='🔄 更新';btn.style.opacity=''}
   }
 }
 var _bdOpen={};   /* 一覧で「内訳」を開いている方（番号→開いた日付） */
@@ -6638,7 +6637,7 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
       : '';
     var notesHtml=waterSummary + (dayBoth.length?dayBoth.map(function(r){
       // 種別アイコン：水分のみは SVG コップ、それ以外は従来通り
-      var ic=r.type==='urine'?'<b style="color:var(--u)">排尿</b>':r.type==='stool'?'<b style="color:var(--s)">排便</b>':r.type==='both'?'<b style="color:var(--u)">排尿</b>・<b style="color:var(--s)">排便</b>':r.type==='none'?'誘導':r.type==='water'?waterSvg('1.1em'):'';
+      var ic=r.type==='urine'?'💧':r.type==='stool'?'🟤':r.type==='both'?'💧🟤':r.type==='none'?'✖️':r.type==='water'?waterSvg('1.1em'):'📝';
       var wtag=(Number(r.waterCC)>0)?'<span class="water-mark">'+waterSvg('1.1em')+' '+Number(r.waterCC)+'cc</span>':'';
       var noteText=(r.notes && String(r.notes).trim())?escapeHtmlText(r.notes).replace(/\n/g,'<br>'):'';
       return'<div style="margin-bottom:4px;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap">'+
@@ -6654,7 +6653,7 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
     var bdOpen=_bdOpen[re.id]===date;
     var cmpHtml=(dayBoth.length||uQual)?'<div class="bd-cmp">'+
       (dayWaterTotal>0?'<span class="bd-cmp-w">水分 <b>'+dayWaterTotal+'cc</b>（'+waterN+'回）</span>':'')+
-      (noteL.length?'<span class="bd-cmp-n">'+escapeHtmlText(noteL[0].notes)+(noteL.length>1?'（ほか'+(noteL.length-1)+'件）':'')+'</span>':'')+
+      (noteL.length?'<span class="bd-cmp-n">📝 '+escapeHtmlText(noteL[0].notes)+(noteL.length>1?'（ほか'+(noteL.length-1)+'件）':'')+'</span>':'')+
       '<button type="button" class="bn bs bsm bd-more" data-rid="'+escapeHtmlText(re.id)+'" aria-expanded="'+bdOpen+'">'+(bdOpen?'閉じる':'内訳')+'</button></div>':'';
     // 当日の全記録（排尿・排便・下剤を含む）— 操作ボタンで使用
     const dAll=recsByResDate(re.id,date);
@@ -6664,7 +6663,7 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
       .sort(function(a,b){return(a.time||'').localeCompare(b.time||'')});
     var laxHtml=dLax.length?'<div style="margin-top:4px">'+dLax.map(function(r){
       /* 職員名・薬剤名は自由入力。属性・本文とも必ずエスケープする（引用符を含むと属性が壊れる） */
-      return'<span class="lax-mk" title="'+escapeHtmlText(r.staff||'')+'">下剤 '+escapeHtmlText(r.time||'')+' '+escapeHtmlText(r.medicine||'')+(r.tablets?' '+escapeHtmlText(r.tablets)+'錠':'')+'</span> '+(dcOnly?'':laxReactHtml(r))
+      return'<span class="lax-mk" title="'+escapeHtmlText(r.staff||'')+'">💊 '+escapeHtmlText(r.time||'')+' '+escapeHtmlText(r.medicine||'')+(r.tablets?' '+escapeHtmlText(r.tablets)+'錠':'')+'</span> '+(dcOnly?'':laxReactHtml(r))
     }).join(' ')+'</div>':'';
     // 経過時間下の日付差ラベル (例: -1, -2) ― 表示中日付と最終記録日の差
     // プラス値（未来の記録）は表示しない
@@ -6695,12 +6694,12 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
     var rowStyle='';
     // 入院マーカー（氏名セルに表示）— 退院は表示しない
     var hospMarker='';
-    if(admissionEvent)hospMarker+='<div style="margin-top:4px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block">入院 '+escapeHtmlText(admissionEvent.time)+'</div>';
-    if(isFullHosp)hospMarker+='<div style="margin-top:4px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block">入院中</div>';
+    if(admissionEvent)hospMarker+='<div style="margin-top:4px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block">🏥 入院 '+escapeHtmlText(admissionEvent.time)+'</div>';
+    if(isFullHosp)hospMarker+='<div style="margin-top:4px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block">🏥 入院中</div>';
     /* 入居者マスタ側だけで入院になっている人（当アプリに入院履歴が無い）にも同じバッジを出す。
        過去日の表示は書き換えないよう「今日」を見ているときだけ。行のグレーアウト・間隔表示・
        入力可否は入院履歴（日時）が根拠のまま＝既存挙動を変えない。 */
-    if(!hospMarker&&re.masterHosp===true&&date===today())hospMarker+='<div style="margin-top:4px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block" title="入居者マスタで入院中">入院中</div>';
+    if(!hospMarker&&re.masterHosp===true&&date===today())hospMarker+='<div style="margin-top:4px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block" title="入居者マスタで入院中">🏥 入院中</div>';
     return'<tr class="'+rc+'"'+(rowStyle?' style="'+rowStyle+'"':'')+'>'+
       '<td><strong>'+escapeHtmlText(re.room)+'</strong></td>'+
       '<td style="text-align:start;white-space:nowrap"><span style="cursor:pointer;color:var(--pri);text-decoration:underline" data-hist="'+escapeHtmlText(re.id)+'">'+escapeHtmlText(re.name)+'</span>'+hospMarker+'</td>'+
@@ -6714,10 +6713,10 @@ function renderBoard(){const date=$('bdDate').value||today();const tb=$('bdBody'
       '<td class="bd-memo" style="font-size: 0.8125rem;text-align:start;min-width:300px;max-width:360px;word-break:break-word;white-space:normal;line-height:1.45;padding:8px 10px">'+cmpHtml+(notesHtml?'<div class="bd-full">'+notesHtml+'</div>':'<span'+(cmpHtml?' class="bd-full"':'')+' style="color:var(--g5)">—</span>')+laxHtml+'</td>'+
       '<td style="font-size: 0.6875rem;text-align:start;max-width:180px;word-break:break-all;white-space:normal;color:#4a148c">'+(re.laxNote?'<div class="bd-lxn" title="'+escapeHtmlText(re.laxNote)+'">'+escapeHtmlText(re.laxNote).replace(/\n/g,'<br>')+'</div>':'<span style="color:var(--g5)">—</span>')+'</td>'+
       '<td style="white-space:nowrap">'+(hasRec
-        ?'<button class="bn bs bsm bd-ops" data-rid="'+escapeHtmlText(re.id)+'" style="padding:6px 10px;min-height:36px;font-size: 0.6875rem">修正・削除<div style="font-size: 0.625rem;color:var(--g5);margin-top:2px">('+dAll.length+'件)</div></button>'
+        ?'<button class="bn bs bsm bd-ops" data-rid="'+escapeHtmlText(re.id)+'" style="padding:6px 10px;min-height:36px;font-size: 0.6875rem">✏️ 修正・削除<div style="font-size: 0.625rem;color:var(--g5);margin-top:2px">('+dAll.length+'件)</div></button>'
         :'<span style="font-size: 0.6875rem;color:var(--g5)">—</span>')+'</td>'+
       '</tr>'}).join('');
-  if(!res.length&&onlyAttn)tb.innerHTML='<tr><td colspan="99" class="attn-empty">いま要注意の方はいません（「要注意だけ」を外すと全員を表示します）</td></tr>';
+  if(!res.length&&onlyAttn)tb.innerHTML='<tr><td colspan="99" class="attn-empty">✅ いま要注意の方はいません（「要注意だけ」を外すと全員を表示します）</td></tr>';
   else if(!res.length&&hbDcOn())tb.innerHTML='<tr><td colspan="99" class="attn-empty">'+escapeHtmlText(DC_EMPTY_MSG)+'</td></tr>';
   // 履歴リンク
   $$('[data-hist]',tb).forEach(el=>el.addEventListener('click',function(){showHist(parseInt(this.dataset.hist))}));
@@ -6944,7 +6943,7 @@ function tlOvdSummary(isToday,n,hid){
     if(ts>0){var d=new Date(ts+SYNC_OVERLAP_MS);last='（最終取得 '+(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()+'）'}
     else last='（最終取得 —）';
   }
-  el.textContent=(n>0?'予定を過ぎて未記録 '+n+'件'+(hid>0?'（うち'+hid+'件は表の左の外・「詳しく」で見られます）':''):'予定の未記録なし')+last;
+  el.textContent=(n>0?'⚠️ 予定を過ぎて未記録 '+n+'件'+(hid>0?'（うち'+hid+'件は表の左の外・🔍詳しくで見られます）':''):'予定の未記録なし')+last;
   el.style.color=n>0?'#c62828':'var(--g6)';
   el.style.display='';
 }
@@ -7194,13 +7193,13 @@ var _netLastErMsg='';                  // 最後の失敗の文言（画面復�
    返り値: null＝出さない／{kind:'offline'|'unsent'|'stale',text}。上の条件ほど優先する。 */
 function _netBannerState(s){
   if(!s||!s.apiUrl||s.locked)return null;
-  if(s.offline)return{kind:'offline',text:'Wi-Fi が切れています。この端末の記録は他の端末に届いていません'};
+  if(s.offline)return{kind:'offline',text:'📵 Wi-Fi が切れています。この端末の記録は他の端末に届いていません'};
   if(s.unsent>0&&s.unsentSince>0&&s.now-s.unsentSince>=NET_WARN_UNSENT_MS)
-    return{kind:'unsent',text:'この端末の記録 '+s.unsent+'件 がまだサーバーに届いていません'};
+    return{kind:'unsent',text:'📤 この端末の記録 '+s.unsent+'件 がまだサーバーに届いていません'};
   /* 「実際に失敗した」時だけ出す。画面を消していた・モーダルを開いたままで取りに行っていないだけなら、
      取りに行けば戻るので出さない（現場を驚かせない）。 */
   if(s.erAt>s.okAt&&s.now-s.okAt>=NET_WARN_STALE_MS)
-    return{kind:'stale',text:Math.round(NET_WARN_STALE_MS/60000)+'分以上サーバーと通信できていません。他の端末の記録が表示されていない可能性があります'};
+    return{kind:'stale',text:'⚠️ '+Math.round(NET_WARN_STALE_MS/60000)+'分以上サーバーと通信できていません。他の端末の記録が表示されていない可能性があります'};
   return null;
 }
 /* 未送信が残り始めた時刻を取る。件数が 0 になったら消す（0→1 の瞬間からの経過で2分を測る） */
@@ -7320,13 +7319,13 @@ function setupNetHealth(){
   setInterval(function(){try{_netEval()}catch(e){}},TL_TICK_MS);   // 2分・10分は時間だけで来るので定期的に判定し直す
   var b=$('netWarnBtn');
   if(b)b.addEventListener('click',function(){
-    showToast(navigator.onLine===false?'Wi-Fi が切れています。接続を確かめてください':'サーバーへ送り直しています…');
+    showToast(navigator.onLine===false?'📵 Wi-Fi が切れています。接続を確かめてください':'🔄 サーバーへ送り直しています…');
     _netRetryNow();
   });
   _netEvalSoon();
 }
 /* C: 設定画面の「通信の記録（この端末）」 */
-var NET_LOG_LABEL={fail:'失敗',ok:'復帰',offline:'切断の通知',online:'再接続の通知'};
+var NET_LOG_LABEL={fail:'❌ 失敗',ok:'✅ 復帰',offline:'📵 切断の通知',online:'📶 再接続の通知'};
 var NET_LOG_CLS={fail:'nl-fail',ok:'nl-ok',offline:'nl-net',online:'nl-net'};
 function _netFmtTime(t){
   var d=new Date(t),p=function(n){return('0'+n).slice(-2)};
@@ -7399,7 +7398,7 @@ function renderTL(){const date=$('tlDate').value||today();
   // ヘッダー行: 時刻（0〜23）を各2列（:00, :30）
   let h1='<th rowspan="2" style="min-width:'+(tlCompact?84:96)+'px;position:sticky;left:0;z-index:2;background:#e8eaed">入居者</th>';
   let h2='';
-  if($('tlCompactBtn')){$('tlCompactBtn').textContent=tlCompact?'詳しく':'全体';$('tlCompactBtn').setAttribute('aria-pressed',tlCompact?'true':'false')}
+  if($('tlCompactBtn')){$('tlCompactBtn').textContent=tlCompact?'🔍 詳しく':'🗺 全体';$('tlCompactBtn').setAttribute('aria-pressed',tlCompact?'true':'false')}
   for(let h=0;h<24;h++){
     if(tlCompact){h1+='<th rowspan="2" class="hr-top">'+tlHdLab(tlCols,h)+'</th>';continue}
     h1+='<th colspan="2" class="hr-top" style="min-width:64px">'+h+'時</th>';
@@ -7477,9 +7476,9 @@ function renderTL(){const date=$('tlDate').value||today();
           else if(r.stoolAmt==='中等量')info+=(info?' ':'')+'<span style="color:#000;font-weight:700">中</span>';
           else if(r.stoolAmt==='多量')info+=(info?' ':'')+'<span style="color:#c62828;font-weight:700">多</span>';
         }
-        if(r.type==='laxative'){info+='薬'+(r.medicine?escapeHtmlText(r.medicine.slice(0,2)):'')+(r.tablets?escapeHtmlText(r.tablets):'')}
+        if(r.type==='laxative'){info+='💊'+(r.medicine?escapeHtmlText(r.medicine.slice(0,2)):'')+(r.tablets?escapeHtmlText(r.tablets):'')}
         if(r.type==='none'){info+='誘導'}
-        if(padsTotal(r.pads)){var _sc=padScopeText(r);info+=(info?' ':'')+'<span title="'+escapeHtmlText('交換: '+_sc)+'">'+(/^全部交換/.test(_sc)?'全':/^内側だけ/.test(_sc)?'内':'')+'交換</span>'}
+        if(padsTotal(r.pads)){var _sc=padScopeText(r);info+=(info?' ':'')+'<span title="'+escapeHtmlText('交換: '+_sc)+'">🩲'+(/^全部交換/.test(_sc)?'全':/^内側だけ/.test(_sc)?'内':'')+'</span>'}
         if(Number(r.waterCC)>0){ info+=(info?' ':'')+'<span class="water-mini" title="水分摂取 '+Number(r.waterCC)+'cc">'+waterSvg('1.1em')+Number(r.waterCC)+'cc</span>'; }
         return dot+(info?'<span class="tl-info">'+info+'</span>':'')}).join('');
       cells+='<td class="tl-c has'+schCls+ovdCls+'" data-slot="'+reIdA+'-'+s+'">'+schLbl+inner+ovdLbl+'</td>'}
@@ -7506,13 +7505,13 @@ function renderTL(){const date=$('tlDate').value||today();
       ?'<div style="display:flex;align-items:center;gap:4px;margin-top:2px">'+uPill+'<span style="margin-left:auto">'+sPill+'</span></div>'
       :'';
     var _tlTag=hbDcTag(re);if(_tlTag)offHtml='<div style="margin-top:2px"><span class="dc-only">'+escapeHtmlText(_tlTag)+'</span></div>';   // 日数の札（尿-N・便-N）を出さない（§9.9）
-    var fdBtn='<button class="bn bs fd-btn" data-fd="'+reIdA+'" title="5日間の排泄パターン" style="padding:2px 6px;margin-left:4px;font-size: 0.625rem;min-height:22px;min-width:0;vertical-align:middle">5日</button>';
+    var fdBtn='<button class="bn bs fd-btn" data-fd="'+reIdA+'" title="5日間の排泄パターン" style="padding:2px 6px;margin-left:4px;font-size: 0.625rem;min-height:22px;min-width:0;vertical-align:middle">📊5日</button>';
     // 🏥 完全入院日（入院翌日〜退院前日）は氏名セルもグレーアウトし、排泄カウントの代わりに「入院中」表示
     var isFullHospTL=isFullHospDay(re,date);
     var nmCellStyle=isFullHospTL?' style="background:#9e9e9e;color:#424242"':'';
     /* 入院中の札は居室番号のすぐ右に置く（氏名の後ろに置くと、PC・タブレットの1段の氏名の欄がその行に合わせて広がるため・2026-11-09 本人指示）。
        札のある行だけは居室番号と札の下に氏名を置く2段のまま（.tl-nm-hosp） */
-    var hospBadge='<span style="margin-left:6px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block;vertical-align:middle"%T>入院中</span>';
+    var hospBadge='<span style="margin-left:6px;background:#c62828;color:#fff;font-weight:700;font-size: 0.6875rem;padding:2px 8px;border-radius:4px;display:inline-block;vertical-align:middle"%T>🏥 入院中</span>';
     var showMasterHosp=(!isFullHospTL&&re.masterHosp===true&&date===today());
     var nmCls=(isFullHospTL||showMasterHosp)?'tl-nm tl-nm-hosp':'tl-nm';
     var nmContent=isFullHospTL
@@ -7522,7 +7521,7 @@ function renderTL(){const date=$('tlDate').value||today();
         (showMasterHosp?hospBadge.replace('%T',' title="入居者マスタで入院中"'):'')+
         '<br><span class="tl-nm-link" data-hist="'+escapeHtmlText(re.id)+'">'+escapeHtmlText(re.name)+'</span>'+fdBtn+offHtml;
     return'<tr><td class="'+nmCls+'"'+nmCellStyle+'>'+nmContent+'</td>'+cells+'</tr>'}).join('');
-  var tlEmpty=(!res.length&&onlyAttn)?'<tr><td colspan="99" class="attn-empty">いま要注意の方はいません（「要注意だけ」を外すと全員を表示します）</td></tr>':'';
+  var tlEmpty=(!res.length&&onlyAttn)?'<tr><td colspan="99" class="attn-empty">✅ いま要注意の方はいません（「要注意だけ」を外すと全員を表示します）</td></tr>':'';
   if(!res.length&&!onlyAttn&&hbDcOn())tlEmpty='<tr><td colspan="99" class="attn-empty">'+escapeHtmlText(DC_EMPTY_MSG)+'</td></tr>';
   $('tlBox').innerHTML='<table class="tl-t'+(tlCompact?' tl-compact':'')+'"'+(tlRs!=null?' data-roll="'+tlRs+'"':'')+'><thead><tr>'+h1+'</tr><tr>'+h2+'</tr></thead><tbody>'+rows+tlEmpty+'</tbody></table>';
   setupTopScroll();
@@ -7562,10 +7561,10 @@ function renderTL(){const date=$('tlDate').value||today();
 let cur5DayRid=null, cur5DayEnd=null; // end=表示範囲の最終日(最下段)
 function showFiveDay(rid,endDate){
   var re=D.residents.find(function(x){return x.id===rid});
-  if(!re){showToast('入居者が見つかりません');return}
+  if(!re){showToast('⚠️ 入居者が見つかりません');return}
   cur5DayRid=rid;
   cur5DayEnd=endDate||today();
-  $('m5DayT').textContent=re.name+'（'+re.room+'号室）— 5日間の排泄パターン';
+  $('m5DayT').textContent='📊 '+re.name+'（'+re.room+'号室）— 5日間の排泄パターン';
   // 5日分の日付(古い→新しい) ― UTC差を避けるためローカル年月日で構築
   function pad(n){return(n<10?'0':'')+n}
   function toYMD(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -7604,7 +7603,7 @@ function showFiveDay(rid,endDate){
           else if(r.stoolAmt==='中等量')info+=(info?' ':'')+'<span style="color:#000;font-weight:700">中</span>';
           else if(r.stoolAmt==='多量')info+=(info?' ':'')+'<span style="color:#c62828;font-weight:700">多</span>';
         }
-        if(r.type==='laxative')info+='薬'+(r.medicine?escapeHtmlText(r.medicine.slice(0,2)):'')+(r.tablets?escapeHtmlText(r.tablets):'');
+        if(r.type==='laxative')info+='💊'+(r.medicine?escapeHtmlText(r.medicine.slice(0,2)):'')+(r.tablets?escapeHtmlText(r.tablets):'');
         if(r.type==='none')info+='誘導';
         if(Number(r.waterCC)>0){ info+=(info?' ':'')+'<span class="water-mini" title="水分摂取 '+Number(r.waterCC)+'cc">'+waterSvg('1.1em')+Number(r.waterCC)+'cc</span>'; }
         return dot+(info?'<span class="tl-info">'+info+'</span>':'');
@@ -7617,7 +7616,7 @@ function showFiveDay(rid,endDate){
     var nL=dr.filter(function(r){return r.type==='laxative'}).length;
     var summary='<span style="color:var(--u)">尿'+nU+'</span>'
       +' <span style="color:var(--s)">便'+nS+'</span>'
-      +(nL?' <span style="color:#b8860b">下剤'+nL+'</span>':'');
+      +(nL?' <span style="color:#b8860b">💊'+nL+'</span>':'');
     // 日付ラベル
     var dObj=new Date(date+'T00:00:00');
     var wd=['日','月','火','水','木','金','土'][dObj.getDay()];
@@ -7662,9 +7661,9 @@ function showDet(id){const r=D.records.find(x=>x.id===id);if(!r)return;curRecId=
   if($('mDetHist'))$('mDetHist').style.display='';
   const res=D.residents.find(x=>x.id===r.residentId);
   let h='<div style="margin-bottom:10px"><b>'+escapeHtmlText(res?res.name:'不明')+'</b> <span style="color:var(--g5)">'+(res?escapeHtmlText(res.room)+'号室':'')+'</span></div>';
-  h+='<div style="font-size: 0.8125rem;margin-bottom:10px">'+escapeHtmlText(r.date)+'　'+escapeHtmlText(r.time)+'</div>';
+  h+='<div style="font-size: 0.8125rem;margin-bottom:10px">📅 '+escapeHtmlText(r.date)+'　🕐 '+escapeHtmlText(r.time)+'</div>';
   if(r.type==='laxative'){
-    h+='<div class="hi" style="margin-bottom:8px;background:#f3e5f5;border-left:4px solid #7b1fa2;padding:8px 12px;border-radius:6px"><b style="color:#6a1b9a">下剤</b>'
+    h+='<div class="hi" style="margin-bottom:8px;background:#f3e5f5;border-left:4px solid #7b1fa2;padding:8px 12px;border-radius:6px"><b style="color:#6a1b9a">💊 下剤</b>'
       +(r.medicine?'<div>薬剤: '+escapeHtmlText(r.medicine)+'</div>':'')
       +(r.tablets?'<div>錠数: '+escapeHtmlText(r.tablets)+'錠</div>':'')
       +'</div>';
@@ -7672,12 +7671,12 @@ function showDet(id){const r=D.records.find(x=>x.id===id);if(!r)return;curRecId=
     // 水分摂取のみの記録：排泄詳細は表示しない
     h+='<div class="hi" style="margin-bottom:8px;background:#e3f2fd;border-left:4px solid #1976d2;padding:8px 12px;border-radius:6px;color:#0d47a1"><b style="display:inline-flex;align-items:center;gap:6px">'+waterSvg('1.3em')+' 水分摂取のみ</b></div>';
   }else{
-    if(r.type==='urine'||r.type==='both'){h+='<div class="hi u" style="margin-bottom:8px"><b style="color:var(--u)">排尿</b>'+(r.urineAmt?'<div>量: '+escapeHtmlText(fmtUA(r.urineAmt))+'</div>':'')+(r.urineColor?'<div>色: '+escapeHtmlText(r.urineColor)+'</div>':'')+'</div>'}
-    if(r.type==='stool'||r.type==='both'){const c=fmtCons(r);h+='<div class="hi s" style="margin-bottom:8px"><b style="color:var(--s)">排便</b>'+(c?'<div>性状: '+escapeHtmlText(c)+'</div>':'')+(r.stoolAmt?'<div>量: '+escapeHtmlText(r.stoolAmt)+'</div>':'')+(r.stoolColor?'<div>色: '+escapeHtmlText(r.stoolColor)+'</div>':'')+'</div>'}
+    if(r.type==='urine'||r.type==='both'){h+='<div class="hi u" style="margin-bottom:8px"><b style="color:var(--u)">💧 排尿</b>'+(r.urineAmt?'<div>量: '+escapeHtmlText(fmtUA(r.urineAmt))+'</div>':'')+(r.urineColor?'<div>色: '+escapeHtmlText(r.urineColor)+'</div>':'')+'</div>'}
+    if(r.type==='stool'||r.type==='both'){const c=fmtCons(r);h+='<div class="hi s" style="margin-bottom:8px"><b style="color:var(--s)">🟤 排便</b>'+(c?'<div>性状: '+escapeHtmlText(c)+'</div>':'')+(r.stoolAmt?'<div>量: '+escapeHtmlText(r.stoolAmt)+'</div>':'')+(r.stoolColor?'<div>色: '+escapeHtmlText(r.stoolColor)+'</div>':'')+'</div>'}
   }
   if(Number(r.waterCC)>0)h+='<div class="hi" style="margin-bottom:8px;background:#e3f2fd;border-left:4px solid #1976d2;padding:8px 12px;border-radius:6px"><b style="color:#0d47a1;display:inline-flex;align-items:center;gap:6px">'+waterSvg('1.3em')+' 水分摂取</b><div>'+Number(r.waterCC)+' cc</div></div>';
-  if(padsTotal(r.pads))h+='<div class="hi pad-hi" style="margin-bottom:8px"><b>交換したもの</b><div>'+escapeHtmlText(padScopeText(r))+'</div></div>';
-  if(r.notes)h+='<div style="padding:8px;background:var(--g0);border-radius:6px;font-size: 0.8125rem;margin-top:6px">'+escapeHtmlText(r.notes)+'</div>';
+  if(padsTotal(r.pads))h+='<div class="hi pad-hi" style="margin-bottom:8px"><b>🩲 交換したもの</b><div>'+escapeHtmlText(padScopeText(r))+'</div></div>';
+  if(r.notes)h+='<div style="padding:8px;background:var(--g0);border-radius:6px;font-size: 0.8125rem;margin-top:6px">📝 '+escapeHtmlText(r.notes)+'</div>';
   if(r.staff)h+='<div style="margin-top:8px;font-size: 0.75rem;color:var(--g5)">記録者: '+escapeHtmlText(r.staff)+'</div>';
   $('mDetC').innerHTML=h;$('mDet').classList.add('on')}
 
@@ -7691,7 +7690,7 @@ function showDetMulti(recs){
   if($('mDetHist'))$('mDetHist').style.display='';
   const res=D.residents.find(x=>x.id===recs[0].residentId);
   // 水分のみのラベルはアイコン無しの「水分のみ」（複数詳細はバッジ表示のため）
-  const typeLbl={urine:'排尿',stool:'排便',both:'両方',laxative:'下剤',none:'誘導',water:'水分のみ'};
+  const typeLbl={urine:'排尿',stool:'排便',both:'両方',laxative:'💊 下剤',none:'✖️ 誘導',water:'水分のみ'};
   const typeColor={urine:'var(--u)',stool:'var(--s)',both:'#e91e63',laxative:'#7b1fa2',none:'#607d8b',water:'#0d47a1'};
 
   let h='<div style="margin-bottom:12px"><b>'+escapeHtmlText(res?res.name:'不明')+'</b>'
@@ -7702,31 +7701,31 @@ function showDetMulti(recs){
   recs.forEach(function(r,i){
     const tc=typeColor[r.type]||'var(--g5)';
     const tl=typeLbl[r.type]||escapeHtmlText(r.type);
-    h+='<div style="border-bottom:1px solid var(--g3);padding:0 0 10px;margin-bottom:10px;position:relative">';
+    h+='<div style="border:1px solid var(--g2);border-radius:8px;padding:10px 12px;margin-bottom:10px;position:relative">';
     // 時刻・種別ヘッダー
     h+='<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">'
-      +'<span style="font-size: 0.8125rem;font-weight:700">'+escapeHtmlText(r.time)+'</span>'
+      +'<span style="font-size: 0.8125rem;font-weight:700">🕐 '+escapeHtmlText(r.time)+'</span>'
       +'<span style="background:'+tc+';color:#fff;font-size: 0.6875rem;padding:2px 8px;border-radius:10px">'+tl+'</span>'
-      +'<button class="bn bp bsm mdet-edit-each" data-id="'+escapeHtmlText(r.id)+'" style="margin-left:auto;padding:4px 10px;font-size: 0.6875rem;min-height:32px;min-width:auto">修正</button>'
-      +'<button class="bn br bsm mdet-del-each" data-id="'+escapeHtmlText(r.id)+'" style="padding:4px 10px;font-size: 0.6875rem;min-height:32px;min-width:auto">削除</button>'
+      +'<button class="bn bp bsm mdet-edit-each" data-id="'+escapeHtmlText(r.id)+'" style="margin-left:auto;padding:4px 10px;font-size: 0.6875rem;min-height:32px;min-width:auto">✏️ 修正</button>'
+      +'<button class="bn br bsm mdet-del-each" data-id="'+escapeHtmlText(r.id)+'" style="padding:4px 10px;font-size: 0.6875rem;min-height:32px;min-width:auto">🗑️ 削除</button>'
       +'</div>';
     // 排尿情報
     if(r.type==='urine'||r.type==='both'){
-      h+='<div class="hi u" style="margin-bottom:6px"><b style="color:var(--u)">排尿</b>'
+      h+='<div class="hi u" style="margin-bottom:6px"><b style="color:var(--u)">💧 排尿</b>'
         +(r.urineAmt?'<div>量: '+escapeHtmlText(fmtUA(r.urineAmt))+'</div>':'')
         +(r.urineColor?'<div>色: '+escapeHtmlText(r.urineColor)+'</div>':'')
         +'</div>'}
     // 排便情報
     if(r.type==='stool'||r.type==='both'){
       const c=fmtCons(r);
-      h+='<div class="hi s" style="margin-bottom:6px"><b style="color:var(--s)">排便</b>'
+      h+='<div class="hi s" style="margin-bottom:6px"><b style="color:var(--s)">🟤 排便</b>'
         +(c?'<div>性状: '+escapeHtmlText(c)+'</div>':'')
         +(r.stoolAmt?'<div>量: '+escapeHtmlText(r.stoolAmt)+'</div>':'')
         +(r.stoolColor?'<div>色: '+escapeHtmlText(r.stoolColor)+'</div>':'')
         +'</div>'}
     // 下剤情報
     if(r.type==='laxative'){
-      h+='<div class="hi" style="margin-bottom:6px;background:#f3e5f5;border-left:4px solid #7b1fa2;padding:6px 10px;border-radius:6px"><b style="color:#6a1b9a">下剤</b>'
+      h+='<div class="hi" style="margin-bottom:6px;background:#f3e5f5;border-left:4px solid #7b1fa2;padding:6px 10px;border-radius:6px"><b style="color:#6a1b9a">💊 下剤</b>'
         +(r.medicine?'<div>薬剤: '+escapeHtmlText(r.medicine)+'</div>':'')
         +(r.tablets?'<div>錠数: '+escapeHtmlText(r.tablets)+'錠</div>':'')
         +'</div>'}
@@ -7734,7 +7733,7 @@ function showDetMulti(recs){
     if(Number(r.waterCC)>0){
       h+='<div class="hi" style="margin-bottom:6px;background:#e3f2fd;border-left:4px solid #1976d2;padding:6px 10px;border-radius:6px"><b style="color:#0d47a1;display:inline-flex;align-items:center;gap:4px">'+waterSvg('1.2em')+' 水分摂取</b><div>'+Number(r.waterCC)+' cc</div></div>';
     }
-    if(r.notes)h+='<div style="padding:6px 8px;background:var(--g0);border-radius:6px;font-size: 0.75rem">'+escapeHtmlText(r.notes)+'</div>';
+    if(r.notes)h+='<div style="padding:6px 8px;background:var(--g0);border-radius:6px;font-size: 0.75rem">📝 '+escapeHtmlText(r.notes)+'</div>';
     if(r.staff)h+='<div style="margin-top:6px;font-size: 0.6875rem;color:var(--g5)">記録者: '+escapeHtmlText(r.staff)+'</div>';
     h+='</div>';
   });
@@ -7758,13 +7757,13 @@ function showDetMulti(recs){
         var _gone=D.records.find(function(r){return String(r.id)===String(delId)});
         D.records=D.records.filter(function(r){return String(r.id)!==String(delId)});
         save();apiPush('delRecord',{id:delId});buildResSel();
-        if(_gone)showUndo('削除しました',function(){undoDel(_gone)});
+        if(_gone)showUndo('🗑️ 削除しました',function(){undoDel(_gone)});
         // 残りの記録を再描画（0件になったら閉じる）
         var remaining=recs.filter(function(r){return String(r.id)!==String(delId)});
         if(remaining.length===0){$('mDet').classList.remove('on');}
         else if(remaining.length===1){showDet(remaining[0].id);}
         else{showDetMulti(remaining);}
-        renderBoard();renderTL();showToast('削除しました')});
+        renderBoard();renderTL();showToast('🗑️ 削除しました')});
     });
   });
 }
@@ -7781,8 +7780,8 @@ function _histRowHtml(r,_wsvgSm){
     var bg=r._hospEvent==='admission'?'#c62828':'#1565c0';
     var label=r._hospEvent==='admission'?'入院':'退院';
     var tdSt='color:#fff;background:'+bg+';font-weight:700;text-align:center;font-size: 1rem';
-    var labelTd='<td style="'+tdSt+';font-size: 0.8125rem;letter-spacing:0.05em">'+label+'</td>';
-    var iconTd='<td style="'+tdSt+'"></td>';
+    var labelTd='<td style="'+tdSt+';font-size: 0.8125rem;letter-spacing:0.05em">🏥 '+label+'</td>';
+    var iconTd='<td style="'+tdSt+'">🏥</td>';
     return'<tr style="background:'+bg+';color:#fff;font-weight:700">'+
       '<td style="color:#fff;background:'+bg+';font-weight:700">'+escapeHtmlText(r.date)+'</td>'+
       '<td style="color:#fff;background:'+bg+';font-weight:700">'+escapeHtmlText(r.time)+'</td>'+
@@ -7791,7 +7790,7 @@ function _histRowHtml(r,_wsvgSm){
       '</tr>';
   }
   var tc=r.type==='urine'?'tp-u':r.type==='stool'?'tp-s':r.type==='laxative'?'tp-l':r.type==='none'?'tp-n':r.type==='water'?'tp-w':'tp-b';
-  var tl={urine:'排尿',stool:'排便',both:'両方',laxative:'下剤',none:'誘導'}[r.type]
+  var tl={urine:'排尿',stool:'排便',both:'両方',laxative:'💊 下剤',none:'✖️ 誘導'}[r.type]
           || (r.type==='water' ? ('<span style="display:inline-flex;align-items:center;gap:2px">'+_wsvgSm+'水分のみ</span>') : escapeHtmlText(r.type));
   var isLax=(r.type==='laxative'),isNone=(r.type==='none'),isWater=(r.type==='water');
   var laxInfo=isLax?(escapeHtmlText(r.medicine||'-')+' '+(r.tablets?escapeHtmlText(r.tablets)+'錠':'')):'';
@@ -7818,7 +7817,7 @@ function _histAppendChunk(chunkSize){
   var ind=document.getElementById('mHistMoreInd');
   if(ind){
     if(s.rendered>=s.recs.length){ind.style.display='none'}
-    else{ind.textContent='あと '+(s.recs.length-s.rendered)+' 件 — スクロールで自動表示';ind.style.display='block'}
+    else{ind.textContent='⬇ あと '+(s.recs.length-s.rendered)+' 件 — スクロールで自動表示';ind.style.display='block'}
   }
 }
 /* 排便カレンダー（2026-10-16）。直近5週を日曜始まりで並べる。点の色＝便の性状、「少」＝少量、💊＝下剤。
@@ -7847,7 +7846,7 @@ function stoolCalHtml(rid){
     else{
       var rs=(byDay[k]||[]).slice().sort(function(a,b){return(a.time||'').localeCompare(b.time||'')});
       inner='<span class="sc-dots">'+rs.map(function(r){
-        if(r.type==='laxative')return'<span title="下剤 '+escapeHtmlText(r.time||'')+' '+escapeHtmlText(r.medicine||'')+'">薬</span>';
+        if(r.type==='laxative')return'<span title="下剤 '+escapeHtmlText(r.time||'')+' '+escapeHtmlText(r.medicine||'')+'">💊</span>';
         var c=SC_COLOR[r.consistency]||'#9e9e9e';
         return'<span class="sc-dot" style="background:'+c+'" title="'+escapeHtmlText((r.time||'')+' '+(fmtCons(r)||'性状未記入')+' '+(r.stoolAmt||''))+'"></span>'+(r.stoolAmt==='少量'?'少':'');
       }).join('')+'</span>';
@@ -7859,8 +7858,8 @@ function stoolCalHtml(rid){
     d.setDate(d.getDate()+1);
   }
   var wd=['日','月','火','水','木','金','土'].map(function(w){return'<div class="sc-wd">'+w+'</div>'}).join('');
-  return'<details class="hx-sec"><summary>排便カレンダー（直近5週）</summary><div class="sc-grid">'+wd+cells+'</div>'+
-    '<div class="sc-leg">点の色＝便の性状（'+Object.keys(SC_COLOR).map(function(n){return'<span class="sc-dot" style="background:'+SC_COLOR[n]+'"></span>'+n}).join('　')+'）／少＝少量／薬＝下剤<br>'+
+  return'<details class="hx-sec"><summary>📅 排便カレンダー（直近5週）</summary><div class="sc-grid">'+wd+cells+'</div>'+
+    '<div class="sc-leg">点の色＝便の性状（'+Object.keys(SC_COLOR).map(function(n){return'<span class="sc-dot" style="background:'+SC_COLOR[n]+'"></span>'+n}).join('　')+'）／少＝少量／💊＝下剤<br>'+
     '黄の地＝排便1回分が'+cfg.stoolWarnD+'日以上なし・赤の地＝'+cfg.stoolDangerD+'日以上なし（少量は48時間以内の3回目で1回分）</div></details>';
 }
 /* 下剤と反応（直近10回）と、薬ごとの効き方のまとめ */
@@ -7873,12 +7872,12 @@ function laxHistHtml(rid){
     var b=by[m]=by[m]||{n:0,ok:0,sumH:0,none:0};
     if(x&&x.st!=='wait'){b.n++;if(x.st==='ok'){b.ok++;b.sumH+=x.h}else b.none++}
     var detail=(x&&x.st==='ok'&&x.rec)?'（'+escapeHtmlText([fmtCons(x.rec),x.rec.stoolAmt].filter(Boolean).join('・')||'性状未記入')+'）':'';
-    return'<div class="lx-row"><span>'+escapeHtmlText(fmtMD(r.date)+' '+(r.time||''))+'</span><span>'+escapeHtmlText(m)+(r.tablets?' '+escapeHtmlText(r.tablets)+'錠':'')+'</span>'+laxReactHtml(r)+detail+'</div>';
+    return'<div class="lx-row"><span>'+escapeHtmlText(fmtMD(r.date)+' '+(r.time||''))+'</span><span>💊 '+escapeHtmlText(m)+(r.tablets?' '+escapeHtmlText(r.tablets)+'錠':'')+'</span>'+laxReactHtml(r)+detail+'</div>';
   }).join('');
   var sum=Object.keys(by).filter(function(m){return by[m].n>0}).map(function(m){var b=by[m];
     return escapeHtmlText(m)+'：'+b.n+'回中'+b.ok+'回反応'+(b.ok?'（平均 '+escapeHtmlText(fmtDur(b.sumH/b.ok))+'後）':'');
   }).join('　／　');
-  return'<details class="hx-sec"><summary>下剤と反応（直近'+lx.length+'回・'+LAX_REACT_H+'時間以内の排便を反応とする）</summary>'+
+  return'<details class="hx-sec"><summary>💊 下剤と反応（直近'+lx.length+'回・'+LAX_REACT_H+'時間以内の排便を反応とする）</summary>'+
     (sum?'<div style="font-size: 0.8125rem;font-weight:700;margin:4px 0">'+sum+'</div>':'')+rows+'</details>';
 }
 /* ═══════════ トイレの成功率・失禁率（2026-10-16 第4段） ═══════════
@@ -7930,7 +7929,7 @@ function guideRateHtml(rid){
       '<td>'+(g.pads?g.pads+'枚':'—')+'</td></tr>';
   }
   if(!any)return'';
-  return'<details class="hx-sec"><summary>トイレの成功率・失禁率（週ごと・直近8週）</summary>'+
+  return'<details class="hx-sec"><summary>🚽 トイレの成功率・失禁率（週ごと・直近8週）</summary>'+
     '<div class="gs-wrap"><table class="gs-t"><thead><tr><th>週</th><th>トイレ成功率</th><th>排尿の失禁率</th><th>排便の失禁率</th><th>交換</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<div class="sc-leg">成功率＝トイレで出た記録 ÷（トイレで出た記録＋誘導・排泄なし）。自発のトイレも含みます。'+
     '失禁率＝パッド内を含む記録の割合。交換を付けた「誘導・排泄なし」は空振りに数えません。</div></details>';
@@ -7939,9 +7938,9 @@ function guideRateHtml(rid){
 function padSetHistHtml(rid){
   var res=D.residents.find(function(x){return x.id===rid});var ps=parsePadSet(res&&res.padSet);
   if(!ps||(!ps.day.length&&!ps.night.length))return'';
-  return '<div class="hx-pad"><b>使用しているおむつ・パッド</b><br>'+
-    '昼：'+(ps.day.length?escapeHtmlText(padSetLine(ps.day)):'未設定')+'<br>'+
-    '夜：'+(ps.night.length?escapeHtmlText(padSetLine(ps.night)):'昼と同じ')+'</div>';
+  return '<div class="hx-pad"><b>🩲 使用しているおむつ・パッド</b><br>'+
+    '☀️ 昼：'+(ps.day.length?escapeHtmlText(padSetLine(ps.day)):'未設定')+'<br>'+
+    '🌙 夜：'+(ps.night.length?escapeHtmlText(padSetLine(ps.night)):'昼と同じ')+'</div>';
 }
 /* 履歴: 交換したものの枚数（今月・先月） */
 function padUseHtml(rid){
@@ -7951,7 +7950,7 @@ function padUseHtml(rid){
   var a=sum(ym),b=sum(pm);
   if(!a.n&&!b.n)return'';
   function line(lbl,x){return'<div class="lx-row"><span><b>'+escapeHtmlText(lbl)+'</b></span><span>'+(x.n?escapeHtmlText(Object.keys(x.o).map(function(k){return k+' '+x.o[k]+'枚'}).join('・'))+'　計 '+x.n+'枚':'記録なし')+'</span></div>'}
-  return'<details class="hx-sec"><summary>交換したもの（今月・先月の枚数）</summary>'+line('今月（'+ym.replace('-','年')+'月）',a)+line('先月（'+pm.replace('-','年')+'月）',b)+'</details>';
+  return'<details class="hx-sec"><summary>🩲 交換したもの（今月・先月の枚数）</summary>'+line('今月（'+ym.replace('-','年')+'月）',a)+line('先月（'+pm.replace('-','年')+'月）',b)+'</details>';
 }
 function showHist(rid){const res=D.residents.find(r=>r.id===rid);if(!res)return;
   curHistRid=rid;
@@ -7965,7 +7964,7 @@ function showHist(rid){const res=D.residents.find(r=>r.id===rid);if(!res)return;
   else if($('mHistExtra')){try{$('mHistExtra').innerHTML=_dOnly?(padSetHistHtml(rid)+guideRateHtml(rid)+padUseHtml(rid)):(padSetHistHtml(rid)+stoolCalHtml(rid)+laxHistHtml(rid)+guideRateHtml(rid)+padUseHtml(rid))}catch(e){console.error('[hbcr] 排便カレンダーの作成に失敗:',e);$('mHistExtra').innerHTML=''}}
   if($('mHistInput'))$('mHistInput').style.display=(res.active===false)?'none':'';
   if($('mHistLax'))$('mHistLax').style.display=(res.active===false)?'none':'';
-  $('mHistT').textContent=res.name+'（'+res.room+'号室）— 排泄履歴';
+  $('mHistT').textContent='📋 '+res.name+'（'+res.room+'号室）— 排泄履歴';
   // 平均間隔バー（過去3ヶ月・排尿／排便／下剤）。記録0件でも「—」で出す。
   // 値は太字・意味色、ラベルは通常の文字色（色は補助。ラベル文字だけでも読み分けられる）
   var _sb=$('mHistStats');
@@ -7994,7 +7993,7 @@ function showHist(rid){const res=D.residents.find(r=>r.id===rid);if(!res)return;
       '</div>'+
       '<div style="font-size: 0.75rem;color:var(--g7);margin-top:4px">'+escapeHtmlText(_note)+'</div>'+
       (_gapNote?'<div style="font-size: 0.75rem;color:var(--g7);margin-top:2px">'+escapeHtmlText(_gapNote)+'</div>':'')+
-      (_st.hospUnknown?'<div style="font-size: 0.75rem;color:var(--ng);margin-top:2px">'+escapeHtmlText('入院中ですが入院日時が未登録です（'+STATS_GAP_H+'時間未満の短期入院は除外できません）')+'</div>':'');
+      (_st.hospUnknown?'<div style="font-size: 0.75rem;color:var(--ng);margin-top:2px">⚠️ '+escapeHtmlText('入院中ですが入院日時が未登録です（'+STATS_GAP_H+'時間未満の短期入院は除外できません）')+'</div>':'');
   }
   // 上限撤廃：全件取得（仮想チャンクで描画）
   var baseRecs=recsByRes(rid).filter(isUserRec).slice();
@@ -8027,7 +8026,7 @@ function showHist(rid){const res=D.residents.find(r=>r.id===rid);if(!res)return;
     var initialRows='';
     for(var i=0;i<first;i++)initialRows+=_histRowHtml(recs[i],_wsvgSm);
     var moreInd=(recs.length>first)
-      ?'<div id="mHistMoreInd" style="text-align:center;padding:10px;font-size: 0.75rem;color:var(--g6);background:#faf7ff;border-top:1px dashed #d1c4e9">あと '+(recs.length-first)+' 件 — スクロールで自動表示</div>'
+      ?'<div id="mHistMoreInd" style="text-align:center;padding:10px;font-size: 0.75rem;color:var(--g6);background:#faf7ff;border-top:1px dashed #d1c4e9">⬇ あと '+(recs.length-first)+' 件 — スクロールで自動表示</div>'
       :'';
     const tbl='<div class="ht-w"><table class="ht"><thead><tr>'+
       '<th>日付</th><th>時刻</th><th>種別</th><th>排尿量</th><th>尿の色</th><th>便の性状</th><th>排便量</th><th>便の色</th><th><span style="display:inline-flex;align-items:center;gap:2px">'+_wsvgSm+'水分</span></th><th>備考</th><th>記録者</th>'+
@@ -8035,7 +8034,7 @@ function showHist(rid){const res=D.residents.find(r=>r.id===rid);if(!res)return;
     // 保持期間の注記（古い記録はサーバーに全量保管されている旨を明示）
     var _keepD=_localKeepDays();
     var keepNote=(_keepD>0&&_keepD<3650)
-      ?'<div style="text-align:center;padding:7px;font-size: 0.6875rem;color:var(--g6)">端末には直近'+_keepD+'日分を保持・表示しています（全期間の記録はスプレッドシートに保管）</div>'
+      ?'<div style="text-align:center;padding:7px;font-size: 0.6875rem;color:var(--g6)">📦 端末には直近'+_keepD+'日分を保持・表示しています（全期間の記録はスプレッドシートに保管）</div>'
       :'';
     $('mHistC').innerHTML=tbl+keepNote;
     _histState={rid:rid,recs:recs,rendered:first,_wsvg:_wsvgSm};
@@ -8069,7 +8068,7 @@ function openLaxModal(presetRid,editId){
   if($('mLaxDT')){$('mLaxDT').max=nowISO;$('mLaxDT').setAttribute('max',nowISO)}
   if(editId){
     var r=D.records.find(function(x){return x.id===editId});
-    if(!r){showToast('記録が見つかりません');return}
+    if(!r){showToast('⚠️ 記録が見つかりません');return}
     sel.value=String(r.residentId);
     $('mLaxDT').value=toLocalDTInput(r.datetime)||(r.date+'T'+(r.time||'').slice(0,5));
     // 薬剤
@@ -8103,31 +8102,31 @@ function openLaxModal(presetRid,editId){
 function closeLaxModal(){$('mLax').classList.remove('on');editLaxId=null}
 function saveLax(){
   var rid=parseInt($('mLaxRes').value);
-  if(!rid){showToast('入居者を選んでください');return}
-  var dt=$('mLaxDT').value;if(!dt){showToast('使用日時を入力してください');return}
-  if(isFutureDT(dt)){showToast('未来の時刻は入力できません');return}
+  if(!rid){showToast('⚠️ 入居者を選んでください');return}
+  var dt=$('mLaxDT').value;if(!dt){showToast('⚠️ 使用日時を入力してください');return}
+  if(isFutureDT(dt)){showToast('⚠️ 未来の時刻は入力できません');return}
   var med;var medSel=$('mLaxMed').value;
-  if(!medSel){showToast('薬剤名を選んでください');return}
-  if(medSel==='__custom__'){med=($('mLaxMedCustom').value||'').trim();if(!med){showToast('薬剤名を入力してください');return}}
+  if(!medSel){showToast('⚠️ 薬剤名を選んでください');return}
+  if(medSel==='__custom__'){med=($('mLaxMedCustom').value||'').trim();if(!med){showToast('⚠️ 薬剤名を入力してください');return}}
   else med=medSel;
   // 錠数
   var tabOn=document.querySelector('.lax-tab.on');
   var tab=tabOn?tabOn.dataset.v:($('mLaxTabCustom').value||'').trim();
-  if(!tab){showToast('錠数を選んでください');return}
+  if(!tab){showToast('⚠️ 錠数を選んでください');return}
   var d=dt.split('T')[0],t=dt.split('T')[1]||'';
   var note=($('mLaxNote').value||'').trim();
   var staff=($('mLaxStaff').value||'').trim();
-  if(!staff){showToast('記録者を選択してください','err');return}
+  if(!staff){showToast('⚠️ 記録者を選択してください','err');return}
   if(staff)localStorage.setItem('hbcr_ls',staff);
   if(editLaxId){
     var ex=D.records.find(function(r){return r.id===editLaxId});
-    if(!ex){showToast('記録が見つかりません');editLaxId=null;closeLaxModal();return}
+    if(!ex){showToast('⚠️ 記録が見つかりません');editLaxId=null;closeLaxModal();return}
     ex.residentId=rid;ex.date=d;ex.time=t;ex.datetime=dt;
     ex.tsUTC=new Date(dt).getTime();
     ex.medicine=med;ex.tablets=tab;ex.notes=note;ex.staff=staff;
     ex.updatedAt=new Date().toISOString();
     save();apiPush('saveRecord',{record:ex});
-    showToast('下剤記録を更新しました');
+    showToast('✅ 下剤記録を更新しました');
   }else{
     var rec={id:'lx_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
       residentId:rid,date:d,time:t,datetime:dt,tsUTC:new Date(dt).getTime(),type:'laxative',
@@ -8135,7 +8134,7 @@ function saveLax(){
       createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
     D.records.push(rec);save();
     apiPush('addRecord',{record:rec});
-    showToast('下剤の記録を保存しました');
+    showToast('✅ 下剤の記録を保存しました');
   }
   closeLaxModal();
   if(typeof renderBoard==='function')renderBoard();
@@ -8150,7 +8149,7 @@ async function deleteLaxCur(){
   var delId=editLaxId;
   D.records=D.records.filter(function(r){return String(r.id)!==String(delId)});
   save();apiPush('delRecord',{id:delId});
-  showToast('下剤記録を削除しました');
+  showToast('✅ 下剤記録を削除しました');
   closeLaxModal();
   if(typeof renderBoard==='function')renderBoard();
   if(typeof renderTL==='function')renderTL();
@@ -8189,7 +8188,7 @@ function renderCfg(){
       if(_dx)badges+='<span class="hb-dup-b">同じ方が2行・記録'+escapeHtmlText(_dx.recN)+'件</span>';
       if(hbIsDayOnly(r))badges+='<span class="dc-only" style="margin-right:4px" title="デイ せせらぎの表示から加えた方（施設の一覧・時系列には出ません）">デイのみ</span>';
       // 🏥 現在入院中ならバッジ表示（入居者マスタの入院フラグも統合＝isHospNow）
-      if(!isInactive&&isHospNow(r))badges+='<span style="background:#c62828;color:#fff;font-size: 0.6875rem;font-weight:700;padding:2px 6px;border-radius:4px;margin-right:4px">入院中</span>';
+      if(!isInactive&&isHospNow(r))badges+='<span style="background:#c62828;color:#fff;font-size: 0.6875rem;font-weight:700;padding:2px 6px;border-radius:4px;margin-right:4px">🏥 入院中</span>';
       var histBtn=isInactive?'<button class="bn bs bsm res-hist" data-id="'+escapeHtmlText(r.id)+'">履歴</button>':'';
       var toggleLabel=isInactive?'在籍へ戻す':'退去';
       var toggleCls=isInactive?'res-restore':'res-leave';
@@ -8204,7 +8203,7 @@ function renderCfg(){
       var hideCls=isHidden?'res-unhide':'res-hide';
       // 退去済には非表示・入院ボタン不要
       var hideBtn=isInactive?'':'<button class="bn bs bsm '+hideCls+'" data-id="'+escapeHtmlText(r.id)+'">'+hideLabel+'</button>';
-      var hospBtn=isInactive?'':'<button class="bn bs bsm res-hosp" data-id="'+escapeHtmlText(r.id)+'" style="background:#ffebee;border-color:#c62828;color:#c62828">入院</button>';
+      var hospBtn=isInactive?'':'<button class="bn bs bsm res-hosp" data-id="'+escapeHtmlText(r.id)+'" style="background:#ffebee;border-color:#c62828;color:#c62828">🏥 入院</button>';
       return'<div class="rli"'+(isInactive||isHidden?' style="opacity:.6"':'')+'><div>'+badges+'<b>'+escapeHtmlText(r.name)+'</b> <span style="font-size: 0.75rem;color:var(--g5)">'+escapeHtmlText(r.room)+'号室 / '+escapeHtmlText(r.gender||'')+'</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+histBtn+'<button class="bn bs bsm res-edit" data-id="'+escapeHtmlText(r.id)+'">編集</button>'+hospBtn+hideBtn+'<button class="bn bs bsm '+toggleCls+'" data-id="'+escapeHtmlText(r.id)+'"'+toggleAttr+'>'+toggleLabel+'</button><button class="bn br bsm res-del" data-id="'+escapeHtmlText(r.id)+'">削除</button></div></div>'}).join('')+
     '<div style="margin-top:8px;font-size: 0.75rem;color:var(--g5)">在籍: '+actives.length+'名 / 退去済: '+inactives.length+'名</div>');
   // ボタンイベント
@@ -8289,7 +8288,7 @@ function renderLinkAudit(){
                 :'紐づけ先: 名簿に見つかりません';
     var cdTxt=cd?('<span style="color:#0842a0">→ 修復後: '+escapeHtmlText(cd.room||'')+'号室 / '+escapeHtmlText(cd.kana||'（ヨミなし）')+'</span>')
                 :'<span style="color:#c62828">→ 名簿に同じ氏名の在籍者が居ない（または複数）ため自動では直せません</span>';
-    return '<div style="border-bottom:1px solid var(--g3);padding:8px 0;margin-bottom:6px">'
+    return '<div style="border:1px solid var(--g3);border-radius:8px;padding:8px 10px;margin-bottom:6px">'
       +'<div><b>'+escapeHtmlText(r.name)+'</b></div>'
       +'<div style="font-size: 0.75rem;color:var(--g7)">'+now+'</div>'
       +'<div style="font-size: 0.75rem;color:var(--g7)">'+lkTxt+'</div>'
@@ -8309,7 +8308,7 @@ function renderLinkAudit(){
         other:'排泄ケア記録の同じ氏名の行が、入居者マスタの別の方と結ばれているため、自動では加えていません。',
         hashName:'ほかの端末がこの方の行を作っていますが、氏名が入居者マスタと違うため、自動では結んでいません。',
         similar:'排泄ケア記録に、居室かふりがなが同じで入居者マスタと結ばれていない方がいるため、自動では加えていません（氏名の表記が違うだけの同じ方かもしれません）。'};
-      _h+='<div style="font-size: 0.9375rem;font-weight:700;color:#c62828;margin:6px 0">名簿から自動では加えなかった方 '+_nm.length+'名</div>'+
+      _h+='<div style="font-size: 0.9375rem;font-weight:700;color:#c62828;margin:6px 0">⚠️ 名簿から自動では加えなかった方 '+_nm.length+'名</div>'+
         _nm.map(function(k){
           var x=_resNotMade[k],c=x.c,lc=hbResLinkCands(c);
           var btns=lc.map(function(r){
@@ -8331,10 +8330,10 @@ function renderLinkAudit(){
     _ib.innerHTML=_h;
   }
   var acts=[];
-  if(a.fixable)acts.push('<button class="bn bp bsm" id="btnLinkFix" style="min-height:44px">紐づけを修復（'+a.fixable+'名）</button>');
-  acts.push('<button class="bn bs bsm" id="btnLinkCopy" style="min-height:44px">診断サマリをコピー</button>');
-  if(_hasLinkBackup())acts.push('<button class="bn bs bsm" id="btnLinkRestore" style="min-height:44px">バックアップから戻す</button>',
-                                '<button class="bn bs bsm" id="btnLinkBakClear" style="min-height:44px">バックアップを消す</button>');
+  if(a.fixable)acts.push('<button class="bn bp bsm" id="btnLinkFix" style="min-height:44px">🔧 紐づけを修復（'+a.fixable+'名）</button>');
+  acts.push('<button class="bn bs bsm" id="btnLinkCopy" style="min-height:44px">📋 診断サマリをコピー</button>');
+  if(_hasLinkBackup())acts.push('<button class="bn bs bsm" id="btnLinkRestore" style="min-height:44px">↩️ バックアップから戻す</button>',
+                                '<button class="bn bs bsm" id="btnLinkBakClear" style="min-height:44px">🗑 バックアップを消す</button>');
   $('linkAuditActs').innerHTML=acts.join('');
 
   $$('.link-ack').forEach(function(b){b.addEventListener('click',function(){linkAck(parseInt(this.dataset.id))})});
@@ -8357,7 +8356,7 @@ function linkAck(id){if(hbFieldDeny())return;
     r.midAck=true;save();_invalidateLinkIdx();
     if(typeof mergeCommonResidents==='function')mergeCommonResidents();
     renderCfg();buildResSel();
-    showToast('表記ゆれとして登録しました');
+    showToast('✅ 表記ゆれとして登録しました');
   });
 }
 /* 連携を外す。氏名・記録・予定・入院履歴には触れない。外すと編集画面で居室・フリガナを手入力できる。
@@ -8371,7 +8370,7 @@ function linkUnlink(id){if(hbFieldDeny())return;
     save();_invalidateLinkIdx();
     apiPush('saveRes',{resident:r});
     renderCfg();buildResSel();
-    showToast('連携を外しました（編集から居室・フリガナを入力できます）');
+    showToast('✅ 連携を外しました（編集から居室・フリガナを入力できます）');
   });
 }
 
@@ -8385,7 +8384,7 @@ function copyLinkAudit(){
     items:a.items.map(function(x){return {id:x.r.id,mid:String(x.r.masterId),kind:x.kind,
       linked:x.linked?String(x.linked.masterId):null,cand:x.cand?String(x.cand.masterId):null}})};
   var txt=JSON.stringify(o);
-  var done=function(){showToast('コピーしました（氏名は含まれていません）')};
+  var done=function(){showToast('📋 コピーしました（氏名は含まれていません）')};
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){_copyFallback(txt,done)});return}
   }catch(e){}
@@ -8396,7 +8395,7 @@ function _copyFallback(txt,done){
     var ta=document.createElement('textarea');ta.value=txt;
     ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
     ta.select();document.execCommand('copy');document.body.removeChild(ta);done();
-  }catch(e){showToast('コピーできませんでした')}
+  }catch(e){showToast('⚠️ コピーできませんでした')}
 }
 
 function _hasLinkBackup(){
@@ -8425,44 +8424,44 @@ function _saveLinkBackup(){
 function restoreLinkBackup(){if(hbFieldDeny())return;
   var raw=null;try{raw=_storageGet(LINK_BAK_KEY)}catch(e){}
   var o=null;try{o=raw?JSON.parse(raw):null}catch(e){}
-  if(!o||!o.data||!Array.isArray(o.data.residents)){showToast('端末にバックアップがありません（ダウンロードしたJSONは設定の「読み込み」から戻せます）');return}
+  if(!o||!o.data||!Array.isArray(o.data.residents)){showToast('⚠️ 端末にバックアップがありません（ダウンロードしたJSONは設定の「読み込み」から戻せます）');return}
   customConfirm('修復を実行する直前の状態に戻します。\n修復のあとに入力した記録も一緒に戻る（消える）ことがあります。\n本当に戻しますか？').then(function(ok){
     if(!ok)return;
     D=o.data;save();flushSave();
-    showToast('戻しました。画面を読み込み直します');
+    showToast('↩️ 戻しました。画面を読み込み直します');
     _storeWhenWritten(function(){location.reload()});   // 書き終わる前に読み込み直すと、一部だけ戻ることがある
   });
 }
 
 /* 修復本体。実行前ゲートが1つでも欠けたら何もしない（multi-device-sync 原則8）。 */
 async function repairResLinks(){if(hbFieldDeny())return;
-  if(!apiUrl){showToast('サーバーに接続していない端末では修復できません');return}
+  if(!apiUrl){showToast('⚠️ サーバーに接続していない端末では修復できません');return}
   var q=loadPendingQueue();
-  if(q&&q.length){showToast('未送信のデータが '+q.length+' 件残っています。「更新」で同期してから実行してください');return}
+  if(q&&q.length){showToast('⚠️ 未送信のデータが '+q.length+' 件残っています。🔄 更新で同期してから実行してください');return}
   if((typeof _writeQ!=='undefined'&&_writeQ&&_writeQ.length)||(typeof _writeSending!=='undefined'&&_writeSending)
    ||(typeof _staffSendQueue!=='undefined'&&_staffSendQueue&&_staffSendQueue.length)||(typeof _staffSending!=='undefined'&&_staffSending)
    ||(typeof _pqFlushing!=='undefined'&&_pqFlushing)||(typeof _syncInFlight!=='undefined'&&_syncInFlight)){
-    showToast('送信中の処理があります。少し待ってからもう一度押してください');return;
+    showToast('⚠️ 送信中の処理があります。少し待ってからもう一度押してください');return;
   }
-  if(!_getLastSyncTs()){showToast('まだ一度も同期できていません。「更新」で同期してから実行してください');return}
+  if(!_getLastSyncTs()){showToast('⚠️ まだ一度も同期できていません。🔄 更新で同期してから実行してください');return}
 
   /* 名簿は「今この場で取り直したもの」だけを使う（古い名簿で古い居室に戻さない） */
-  showToast('入居者マスタの名簿を取得しています…');
+  showToast('⏳ 入居者マスタの名簿を取得しています…');
   var got=false;
   try{got=await syncMasterRoster(true)}catch(e){got=false}
   _invalidateLinkIdx();
   var a=auditResLinks();
-  if(!a.idx||!a.idx.size){showToast('入居者マスタの名簿を取得できませんでした。修復は行いません');return}
+  if(!a.idx||!a.idx.size){showToast('⚠️ 入居者マスタの名簿を取得できませんでした。修復は行いません');return}
   if(!got&&(Date.now()-(a.idx.freshAt||0))>10*60*1000){
-    showToast('名簿が最新ではありません（取得に失敗）。接続を確認してからもう一度押してください');return;
+    showToast('⚠️ 名簿が最新ではありません（取得に失敗）。接続を確認してからもう一度押してください');return;
   }
   var targets=a.items.filter(function(x){return !!x.cand});
-  if(!targets.length){showToast('自動で修復できる紐づけはありません');renderLinkAudit();return}
+  if(!targets.length){showToast('✅ 自動で修復できる紐づけはありません');renderLinkAudit();return}
 
   if(!await customConfirm('紐づけのずれを '+targets.length+'名分、入居者マスタに合わせて直します。\n\n・氏名は変更しません\n・これまでの記録・排泄予定・入院履歴は変更しません\n・居室とフリガナが入居者マスタの値になります\n\n続けますか？'))return;
   if(!await customConfirm('実行前のバックアップを端末に保存し、JSONファイルも自動でダウンロードします。\n（ダウンロードしたファイルは消さずに保管してください）\n\n修復を実行してよろしいですか？'))return;
 
-  if(!_saveLinkBackup()){showToast('バックアップを作成できませんでした。修復は行いません');return}
+  if(!_saveLinkBackup()){showToast('⚠️ バックアップを作成できませんでした。修復は行いません');return}
 
   var n=0;
   targets.forEach(function(x){
@@ -8486,7 +8485,7 @@ async function repairResLinks(){if(hbFieldDeny())return;
   renderCfg();buildResSel();
   if(typeof renderBoard==='function')renderBoard();
   if(typeof renderTL==='function')renderTL();
-  showToast('修復 '+n+'名 ／ 要手動 '+after.manual+'名（氏名と記録は変更していません）');
+  showToast('✅ 修復 '+n+'名 ／ 要手動 '+after.manual+'名（氏名と記録は変更していません）');
 }
 
 /* ========================================================
@@ -8950,10 +8949,10 @@ function renderStaffListInto(boxId){
       actionBtns+='<button class="sg-down" data-i="'+i+'" title="下へ"'+dnDis+' aria-label="下へ">▼</button>';
     }
     if(retired){
-      actionBtns+='<button class="sg-restore" data-i="'+i+'" title="復帰" aria-label="復帰">復帰</button>';
+      actionBtns+='<button class="sg-restore" data-i="'+i+'" title="復帰" aria-label="復帰">↩</button>';
     } else {
-      actionBtns+='<button class="sg-edit" data-i="'+i+'" title="編集" aria-label="編集">編集</button>'+
-                  '<button class="sg-retire" data-i="'+i+'" title="退職にする" aria-label="退職にする">退職</button>';
+      actionBtns+='<button class="sg-edit" data-i="'+i+'" title="編集" aria-label="編集">✎</button>'+
+                  '<button class="sg-retire" data-i="'+i+'" title="退職にする" aria-label="退職にする">🏃</button>';
     }
     actionBtns+='<button class="sg-del" data-i="'+i+'" title="完全削除" aria-label="完全削除">×</button>';
     return '<div class="'+cls+'"'+dragAttr+'>'+handle+'<span class="sg-nm" title="'+safe+'">'+safe+'</span>'+
@@ -8991,7 +8990,7 @@ function renderStaffListInto(boxId){
         dragSrcIdx=null;
         pushStaffsSync(); // サーバーへ新順序を即送信（snapshot 経由で全端末同期）
         renderStaffList();
-        showToast('並び替えました');
+        showToast('🔀 並び替えました');
       });
     });
   }
@@ -9024,10 +9023,10 @@ function renderStaffListInto(boxId){
       customPrompt({title:'職員を編集',message:'苗字を変更します（10文字以内）',value:cur.name}).then(function(v){
         if(v==null)return;
         v=String(v).trim();
-        if(!v){ showToast('入力が空です','err'); return; }
-        if(v.length>10){ showToast('10文字以内で入力してください','err'); return; }
+        if(!v){ showToast('⚠️ 入力が空です','err'); return; }
+        if(v.length>10){ showToast('⚠️ 10文字以内で入力してください','err'); return; }
         if(D.staffs.some(function(s,j){return j!==i && s.name===v;})){
-          showToast('既に登録されている苗字です','err'); return;
+          showToast('⚠️ 既に登録されている苗字です','err'); return;
         }
         var oldName=cur.name;
         cur.name=v;
@@ -9037,7 +9036,7 @@ function renderStaffListInto(boxId){
         ['recStaff','mLaxStaff'].forEach(function(id){
           if($(id) && $(id).value===oldName){ $(id).value=v; }
         });
-        showToast(oldName+' → '+v+' に変更しました');
+        showToast('✅ '+oldName+' → '+v+' に変更しました');
       });
     });
   });
@@ -9061,14 +9060,14 @@ function renderStaffListInto(boxId){
       s.active=true;
       pushStaffsSync();
       renderStaffList();
-      showToast(s.name+' を復帰しました');
+      showToast('✅ '+s.name+' を復帰しました');
     });
   });
   $$('#'+boxId+' .sg-del').forEach(function(b){
     b.addEventListener('click',function(){
       var i=parseInt(this.dataset.i,10);
       var s=D.staffs[i];if(!s)return;
-      customConfirm('「'+s.name+'」を完全に削除しますか？\n（過去の記録は影響を受けません。退職にする場合は「退職」を使用してください）').then(function(ok){
+      customConfirm('「'+s.name+'」を完全に削除しますか？\n（過去の記録は影響を受けません。退職にする場合は 🏃 を使用してください）').then(function(ok){
         if(!ok)return;
         D.staffs.splice(i,1);
         pushStaffsSync();
@@ -9094,13 +9093,13 @@ function renderStaffSyncStat(){
   Object.keys(localNames).forEach(function(n){if(!serverNames[n])unsynced.push(n)});
   var statHtml,detText;
   if(!apiUrl){
-    statHtml='<span style="color:var(--g6)">オフライン（GAS URL 未設定）</span>';
+    statHtml='<span style="color:var(--g6)">🔌 オフライン（GAS URL 未設定）</span>';
     detText='ローカル '+local+' 名（端末内のみ・未同期）';
   }else if(unsynced.length===0&&local>0){
-    statHtml='<span style="color:#1b5e20">同期済</span>';
+    statHtml='<span style="color:#1b5e20">✅ 同期済</span>';
     detText='ローカル '+local+' 名 / サーバー '+server+' 名';
   }else if(unsynced.length>0){
-    statHtml='<span style="color:#bf360c">'+unsynced.length+' 名が未同期</span>';
+    statHtml='<span style="color:#bf360c">⚠️ '+unsynced.length+' 名が未同期</span>';
     detText='未送信: '+unsynced.join(', ')+'（→ 強制再送信ボタンで送信）';
   }else{
     statHtml='<span style="color:var(--g6)">職員未登録</span>';
@@ -9112,7 +9111,7 @@ function renderStaffSyncStat(){
 
 function addStaffPrompt(){
   if(getStaffAll().length>=STAFF_MAX){
-    showToast('最大'+STAFF_MAX+'名まで登録できます','err');return;
+    showToast('⚠️ 最大'+STAFF_MAX+'名まで登録できます','err');return;
   }
   customPrompt({title:'職員を追加',message:'苗字を入力してください（例：山田 / 10文字以内）',placeholder:'山田'}).then(function(nm){
     if(nm==null)return;
@@ -9124,22 +9123,22 @@ function addStaffPrompt(){
    isExplicit: ユーザが「追加」ボタンを押した場合 true（エラートーストを出す） */
 function addStaffByName(nm, isExplicit){
   nm=String(nm||'').trim();
-  if(!nm){ if(isExplicit) showToast('入力が空です','err'); return null; }
-  if(nm.length>10){ if(isExplicit) showToast('10文字以内で入力してください','err'); return null; }
+  if(!nm){ if(isExplicit) showToast('⚠️ 入力が空です','err'); return null; }
+  if(nm.length>10){ if(isExplicit) showToast('⚠️ 10文字以内で入力してください','err'); return null; }
   var existing=D.staffs.find(function(s){return s.name===nm;});
   if(existing){
-    if(existing.active===false){ existing.active=true; pushStaffsSync(); renderStaffList(); showToast(nm+' を復帰しました'); return existing; }
-    if(isExplicit) showToast('既に登録されています','err');
+    if(existing.active===false){ existing.active=true; pushStaffsSync(); renderStaffList(); showToast('✅ '+nm+' を復帰しました'); return existing; }
+    if(isExplicit) showToast('⚠️ 既に登録されています','err');
     return existing;
   }
   if(getStaffAll().length>=STAFF_MAX){
-    if(isExplicit) showToast('最大'+STAFF_MAX+'名まで登録できます','err'); return null;
+    if(isExplicit) showToast('⚠️ 最大'+STAFF_MAX+'名まで登録できます','err'); return null;
   }
   var rec={name:nm,active:true};
   D.staffs.push(rec);
   pushStaffsSync();
   renderStaffList();
-  showToast(nm+' を追加しました');
+  showToast('✅ '+nm+' を追加しました');
   return rec;
 }
 
@@ -9218,13 +9217,13 @@ function updateSubmitGate(){
   if(hint){
     var msg = '';
     if(!hasRes){
-      msg = '入居者を選択してください';
+      msg = '⚠️ 入居者を選択してください';
     } else if(!hasStaff && !hasContent){
-      msg = '記録者と、排泄種別または水分摂取量を入力してください';
+      msg = '⚠️ 記録者と、排泄種別または水分摂取量を入力してください';
     } else if(!hasStaff){
-      msg = '記録者を選択してください';
+      msg = '⚠️ 記録者を選択してください';
     } else if(!hasContent){
-      msg = '排泄種別を選択するか、水分摂取量を入力してください';
+      msg = '⚠️ 排泄種別を選択するか、水分摂取量を入力してください';
     }
     if(msg){
       hint.textContent = msg;
@@ -9320,9 +9319,9 @@ function hbNightApply(){
     var u=s.manual?new Date(s.until):null;
     var ttl=lbl+(u?'（手動で切り替え中・'+u.getHours()+':00 から自動に戻ります）':'（自動：'+STAFF_DAY_END_H+':00〜翌'+STAFF_DAY_START_H+':00は夜間）');
     var b=document.getElementById('btnNight');
-    if(b){b.textContent=s.on?'昼間':'夜間';b.setAttribute('aria-label',lbl);b.title=ttl}
+    if(b){b.textContent=s.on?'☀️':'🌙';b.setAttribute('aria-label',lbl);b.title=ttl}
     var bn=document.getElementById('btnNightNav');   // スマホ幅の下部ナビ側
-    if(bn){bn.querySelector('.nn-lb').textContent=s.on?'昼間':'夜間';bn.setAttribute('aria-label',lbl);bn.title=ttl}
+    if(bn){bn.querySelector('.nn-ic').textContent=s.on?'☀️':'🌙';bn.querySelector('.nn-lb').textContent=s.on?'昼間':'夜間';bn.setAttribute('aria-label',lbl);bn.title=ttl}
   }catch(e){console.warn('[hbcr] night:',e)}
 }
 function hbNightToggle(){
@@ -9382,7 +9381,7 @@ function clearStaffIfStale(){
       inp.value = '';
       try{ inp.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
       updateSubmitGate();
-      showToast('' + reason + 'のため記録者をクリアしました');
+      showToast('🕒 ' + reason + 'のため記録者をクリアしました');
     }
     try{ localStorage.removeItem(STAFF_TS_KEY); }catch(e){}
   } else {
@@ -9446,7 +9445,7 @@ async function toggleResActive(id,makeActive){if(hbFieldDeny())return;
   save();
   apiPush('saveRes',{resident:r});
   renderCfg();buildResSel();
-  showToast(makeActive?'在籍へ戻しました':'退去処理しました');
+  showToast(makeActive?'✅ 在籍へ戻しました':'✅ 退去処理しました');
 }
 function toggleResHidden(id,makeHidden){if(hbFieldDeny())return;
   var r=D.residents.find(function(x){return x.id===id});if(!r)return;
@@ -9456,7 +9455,7 @@ function toggleResHidden(id,makeHidden){if(hbFieldDeny())return;
   renderCfg();buildResSel();
   if(typeof renderBoard==='function'&&$('sc-board').classList.contains('on'))renderBoard();
   if(typeof renderTL==='function'&&$('sc-tl').classList.contains('on'))renderTL();
-  showToast(makeHidden?'非表示にしました':'表示に戻しました');
+  showToast(makeHidden?'✅ 非表示にしました':'✅ 表示に戻しました');
 }
 
 /* 入居者マスタが正本の項目（居室番号・在籍状態）の編集可否を切り替える。
@@ -9502,7 +9501,7 @@ function openHospModal(rid){if(hbFieldDeny())return;
   var r=D.residents.find(function(x){return x.id===rid});
   if(!r)return;
   _hospEditRid=rid;
-  $('mHospT').textContent='入院管理';
+  $('mHospT').textContent='🏥 入院管理';
   $('mHospResName').textContent=r.name+'（'+r.room+'号室）';
   renderHospList(r);
   // 新規入力欄をクリア（デフォルトは今）
@@ -9521,7 +9520,7 @@ function renderHospList(r){
   }
   // 新しい順
   var sorted=r.hospitalizations.slice().sort(function(a,b){return(b.admissionAt||'').localeCompare(a.admissionAt||'')});
-  list.innerHTML='<div style="font-size: 0.75rem;font-weight:700;margin-bottom:6px;color:var(--g7)">入院履歴</div>'+
+  list.innerHTML='<div style="font-size: 0.75rem;font-weight:700;margin-bottom:6px;color:var(--g7)">📋 入院履歴</div>'+
     sorted.map(function(h){
       var isOngoing=!h.dischargeAt;
       var bg=isOngoing?'#ffebee':'#f5f5f5';
@@ -9531,8 +9530,8 @@ function renderHospList(r){
         '<div style="margin-top:4px"><b>入院</b>: '+escapeHtmlText((h.admissionAt||'-').replace('T',' '))+'</div>'+
         (h.dischargeAt?'<div><b>退院</b>: '+escapeHtmlText(h.dischargeAt.replace('T',' '))+'</div>':'<div style="color:#c62828"><b>退院未登録</b></div>')+
         '</div>'+
-        (isOngoing?'<button class="bn bp bsm hosp-discharge" data-hid="'+escapeHtmlText(h.id)+'" style="background:#1565c0">退院日時を登録</button>':'')+
-        '<button class="bn br bsm hosp-del" data-hid="'+escapeHtmlText(h.id)+'" title="この入院履歴を削除" aria-label="この入院履歴を削除">削除</button>'+
+        (isOngoing?'<button class="bn bp bsm hosp-discharge" data-hid="'+escapeHtmlText(h.id)+'" style="background:#1565c0">📝 退院日時を登録</button>':'')+
+        '<button class="bn br bsm hosp-del" data-hid="'+escapeHtmlText(h.id)+'" title="この入院履歴を削除" aria-label="この入院履歴を削除">🗑️</button>'+
       '</div>';
     }).join('');
   // 退院登録ボタン
@@ -9546,7 +9545,7 @@ function renderHospList(r){
       var defaultStr=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'T'+pad(now.getHours())+':'+pad(now.getMinutes());
       customPrompt({title:'退院日時を入力',message:'入院: '+hsp.admissionAt.replace('T',' '),value:defaultStr,type:'datetime-local'}).then(function(v){
         if(!v)return;
-        if(new Date(v).getTime()<=new Date(hsp.admissionAt).getTime()){showToast('退院は入院より後の日時を入力してください','err');return}
+        if(new Date(v).getTime()<=new Date(hsp.admissionAt).getTime()){showToast('⚠️ 退院は入院より後の日時を入力してください','err');return}
         var _wasHosp=isCurrentlyHospitalized(r);   // 編集前の「現在入院中か」（併送要否の判定用）
         hsp.dischargeAt=v;
         save();apiPush('saveRes',{resident:r});
@@ -9558,8 +9557,8 @@ function renderHospList(r){
         if(typeof renderBoard==='function')renderBoard();
         if(typeof renderTL==='function')renderTL();
         showToast((r.masterId!=null&&r.masterId!=='')
-          ? '退院日時を登録し、入居者マスタへ送信しました（他アプリにも反映されます）'
-          : '退院日時を登録しました（入居者マスタ未連携のため、この端末のみ）');
+          ? '✅ 退院日時を登録し、入居者マスタへ送信しました（他アプリにも反映されます）'
+          : '✅ 退院日時を登録しました（⚠️ 入居者マスタ未連携のため、この端末のみ）');
       });
     });
   });
@@ -9579,7 +9578,7 @@ function renderHospList(r){
         renderHospList(r);renderCfg();
         if(typeof renderBoard==='function')renderBoard();
         if(typeof renderTL==='function')renderTL();
-        showToast('削除しました');
+        showToast('🗑️ 削除しました');
       });
     });
   });
@@ -9595,7 +9594,7 @@ async function delRes(id){if(hbFieldDeny())return;var r=D.residents.find(functio
   if(!ok)return;
   D.residents=D.residents.filter(function(x){return x.id!==id});save();
   apiPush('delRes',{id:id});
-  renderCfg();buildResSel();showToast('削除しました')}
+  renderCfg();buildResSel();showToast('🗑️ 削除しました')}
 /* ══════════ 同じ方の重複のまとめ（2026-11-11・本人指示「重複表示を1つに集約・記録を消さない」） ══════════
    なぜ起きていたか: 2026-10-25 より前は、入居者マスタの名簿から取り込む方を端末ごとに nextResId（手元の最大＋1）で作り、
      サーバーへ送っていなかった。2台が同じ方を別々の番号で作り、後から〔非表示〕〔編集〕などの saveRes で両方の行が
@@ -9795,17 +9794,17 @@ var _hbDupBusy=false;
 async function hbDupMerge(key){
   if(hbFieldDeny()||_hbDupBusy)return;
   if(typeof hbBackfillBusyDeny_==='function'&&hbBackfillBusyDeny_())return;
-  if(typeof apiUrl!=='string'||!apiUrl){showToast('接続先が無い端末ではまとめられません');return}
+  if(typeof apiUrl!=='string'||!apiUrl){showToast('⚠️ 接続先が無い端末ではまとめられません');return}
   var g=hbDupGroups(D.residents,D.records,_resSrvIds).find(function(x){return x.key===key});
   if(!g){renderCfg();return}
   _hbDupBusy=true;
   try{
     showToast('サーバーの記録を確かめています（1分ほどかかることがあります）');
     var sv=null;try{sv=await apiGet({})}catch(e){sv=null}
-    if(!sv||sv.error||!Array.isArray(sv.residents)||!Array.isArray(sv.records)){showToast('サーバーを読めないため、まとめませんでした。通信を確かめて、もう一度押してください');return}
+    if(!sv||sv.error||!Array.isArray(sv.residents)||!Array.isArray(sv.records)){showToast('⚠️ サーバーを読めないため、まとめませんでした。通信を確かめて、もう一度押してください');return}
     if(typeof _locked!=='undefined'&&_locked)return;
     var arc=await hbDupArchiveRecs();
-    if(arc===null){showToast('古い記録（控えのシート）を読めないため、まとめませんでした。もう一度押してください');return}
+    if(arc===null){showToast('⚠️ 古い記録（控えのシート）を読めないため、まとめませんでした。もう一度押してください');return}
     var srvIds={};sv.residents.forEach(function(z){var n=toNum(z&&z.id);if(n!==null)srvIds[n]=1});
     /* 記録はサーバーの分と、この端末の分（まだ送っていない記録を含む）を合わせて数える */
     var all={},recs=[];
@@ -9813,7 +9812,7 @@ async function hbDupMerge(key){
     g=hbDupGroups(D.residents,recs,srvIds).find(function(x){return x.key===key});
     if(!g){showToast('状態が変わったため、まとめませんでした');renderCfg();return}
     if(g.withRecs>1){
-      showToast('記録が'+g.withRecs+'つの行に分かれているため、自動ではまとめません（記録は消していません）');
+      showToast('⚠️ 記録が'+g.withRecs+'つの行に分かれているため、自動ではまとめません（記録は消していません）');
       return;
     }
     var keepRow=g.rows.find(function(x){return x.id===g.keepId});
@@ -9847,7 +9846,7 @@ async function hbDupMerge(key){
     try{mergeCommonResidents()}catch(e){}
     renderCfg();buildResSel();
     try{if($('sc-board').classList.contains('on'))renderBoard();if($('sc-tl').classList.contains('on'))renderTL()}catch(e){}
-    showToast('1つにまとめました（記録は残す行に付いています）');
+    showToast('✅ 1つにまとめました（記録は残す行に付いています）');
   }finally{_hbDupBusy=false}
 }
 /* 入居者の管理の上に出す「同じ方が2行以上あります」の枠（事務所の端末だけ）。行ごとに、記録の件数・最後の日・どこから来た行かを出す */
@@ -9855,7 +9854,7 @@ function hbDupPanelHtml(groups){
   if(!groups||!groups.length||(typeof hbIsField==='function'&&hbIsField()))return '';
   function md(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?(Number(m[2])+'/'+Number(m[3])):''}
   return '<div class="hb-dup" role="region" aria-label="同じ方の行の重なり">'
-    +'<div class="hb-dup-h">同じ方の行が2つ以上あります（'+groups.length+'組）</div>'
+    +'<div class="hb-dup-h">⚠️ 同じ方の行が2つ以上あります（'+groups.length+'組）</div>'
     +'<div class="hb-dup-help">以前の取り込みで、同じ方が別の番号で2回登録されていました。〔1つにまとめる〕で、記録の付いている行を残し、もう一方の行を外します。記録は残す行へ付け替え（消しません）、予定・おむつの設定は残す行に無い時だけ移します。</div>'
     +groups.map(function(g){
       var nm=g.rows[0].r.name||'',rm=g.rows[0].r.room||'';
@@ -9874,7 +9873,7 @@ var RES_CFG_KEYS=['urineWarnH','urineDangerH','stoolWarnD','stoolDangerD'];   //
 function saveRes(){if(hbFieldDeny())return;const nm=$('mRN').value.trim(),rm=$('mRR').value.trim(),gn=$('mRG').value;
   var ym=$('mRY')?$('mRY').value.trim():'';
   var st=$('mRS')?$('mRS').value:'active';
-  if(!nm||!rm){showToast('氏名と居室番号を入力してください');return}
+  if(!nm||!rm){showToast('⚠️ 氏名と居室番号を入力してください');return}
   var laxNote=$('mRLax')?$('mRLax').value.trim():'';
   function pv(el){if(!el)return null;var v=el.value.trim();if(v==='')return null;var n=parseInt(v,10);return isNaN(n)?null:n}
   var cfgOv={};var uw=pv($('mRUW')),ud=pv($('mRUD')),sw=pv($('mRSW')),sd=pv($('mRSD'));
@@ -9900,7 +9899,7 @@ function saveRes(){if(hbFieldDeny())return;const nm=$('mRN').value.trim(),rm=$('
   save();
   if(resObj)apiPush('saveRes',{resident:resObj});
   if(resObj&&_psChanged){apiPush('savePadSet',{id:resObj.id,padSet:resObj.padSet});_psOrig=JSON.stringify(_psNew)}
-  $('mRes').classList.remove('on');editResId=null;renderCfg();buildResSel();showToast('保存しました')}
+  $('mRes').classList.remove('on');editResId=null;renderCfg();buildResSel();showToast('✅ 保存しました')}
 
 /* ═══════════ EXPORT / IMPORT ═══════════ */
 function expCSV(){if(hbFieldDeny())return;if(typeof hbBackfillDeny_==='function'&&hbBackfillDeny_())return;const BOM='\uFEFF';
@@ -9912,14 +9911,14 @@ function expCSV(){if(hbFieldDeny())return;if(typeof hbBackfillDeny_==='function'
       .map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')});
   dl(BOM+[hdr.join(','),...rows].join('\n'),'haiben_'+today()+'.csv','text/csv;charset=utf-8;');
   var _kd=_localKeepDays();
-  if(_kd>0&&_kd<3650)showToast('CSV出力しました（端末保持分：直近'+_kd+'日。全期間はスプレッドシート）')}
+  if(_kd>0&&_kd<3650)showToast('📥 CSV出力しました（端末保持分：直近'+_kd+'日。全期間はスプレッドシート）')}
 function expJSON(){if(hbFieldDeny())return;dl(JSON.stringify(D,null,2),'haiben_backup_'+today()+'.json','application/json')}
 function impJSON(e){if(hbFieldDeny()){try{e.target.value=''}catch(_){}return}var f=e.target.files[0];if(!f)return;var rd=new FileReader();
   rd.onload=function(ev){try{var imp=JSON.parse(ev.target.result);if(!imp.residents||!imp.records)throw 0;
     customConfirm('データを復元しますか？\n現在のデータは上書きされます。').then(function(ok){
       if(!ok)return;D=imp;
       if(!D.cfg)D.cfg={urineWarnH:6,urineDangerH:8,stoolWarnD:2,stoolDangerD:3};
-      save();buildResSel();renderCfg();showToast('データを復元しました')})}catch(err){showToast('ファイル形式が正しくありません')}};
+      save();buildResSel();renderCfg();showToast('✅ データを復元しました')})}catch(err){showToast('⚠️ ファイル形式が正しくありません')}};
   rd.readAsText(f);e.target.value=''}
 function dl(c,n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click()}
 
@@ -10329,7 +10328,7 @@ function rpBuildSheet(){
     console.error('[hbcr] 帳票の作成に失敗:',e);
     box.innerHTML='<div class="rp-empty">帳票を作れませんでした。<br>'+
       '条件を選び直してもう一度お試しください。改善しない場合は、設定画面から手動同期を行ってください。</div>';
-    showToast('帳票を作れませんでした','err');
+    showToast('⚠️ 帳票を作れませんでした','err');
     return;
   }
   /* 端末に置く期間より前の日を含む帳票は、その日が空欄になる。「排泄なし」と読み違えないよう理由を出す（2026-10-16） */
@@ -10337,7 +10336,7 @@ function rpBuildSheet(){
     var _kd2=_localKeepDays(), _rpFrom=(RP_VIEW==='floor')?(($('rpDate')&&$('rpDate').value)||''):(RP_VIEW==='bowelone')?(rpSpanDates()[0]||''):((($('rpMonth')&&$('rpMonth').value)||'')?$('rpMonth').value+'-01':'');
     if(_kd2>0&&_kd2<3650&&_rpFrom&&_rpFrom<_hbKeepFrom()){
       html='<div class="rp-keep-note" style="margin:0 0 8px;padding:8px 12px;border:2px solid var(--ng);border-radius:8px;color:var(--ng);font-weight:700;font-size: 0.875rem;line-height:1.5">'+
-        'この端末には '+escapeHtmlText(fmtMD(_hbKeepFrom()))+' 以降の記録しかありません。それより前の日は空欄になります（記録が無いという意味ではありません。全期間の記録はスプレッドシートにあります）</div>'+html;
+        '⚠️ この端末には '+escapeHtmlText(fmtMD(_hbKeepFrom()))+' 以降の記録しかありません。それより前の日は空欄になります（記録が無いという意味ではありません。全期間の記録はスプレッドシートにあります）</div>'+html;
     }
   }catch(e){}
   box.innerHTML=html;
@@ -10394,7 +10393,7 @@ function rpPrint(){
   if(typeof hbBackfillDeny_==='function'&&hbBackfillDeny_())return;
   var box=$('rpSheet');
   if(!box||!box.querySelector('.rp-pg')){
-    showToast('先に「画面に出す」を押してください','err');return;
+    showToast('⚠️ 先に「📄 画面に出す」を押してください','err');return;
   }
   rpPrintSetup();
   _rpPrintTimer=setTimeout(rpPrintCleanup,3000);
@@ -10410,7 +10409,7 @@ function rpCsv(){
   if(RP_VIEW==='floor'){var d=$('rpDate').value;dates=d?[d]:null;label=d||''}
   else if(RP_VIEW==='bowelone'){dates=rpSpanDates();label=dates.length?dates[0]+'_'+dates[dates.length-1]:''}
   else{var ym=$('rpMonth').value;dates=rpMonthDates(ym);label=ym||''}
-  if(!dates||!dates.length){showToast('対象の期間を選んでください','err');return}
+  if(!dates||!dates.length){showToast('⚠️ 対象の期間を選んでください','err');return}
   var selId=((RP_VIEW==='monthly'||RP_VIEW==='bowelone')&&$('rpRes'))?$('rpRes').value:'all';
   var wantFloor=(RP_VIEW==='floor'&&$('rpFloor'))?$('rpFloor').value:'all';
   var targets=rpResidents().filter(function(r){
@@ -10435,10 +10434,10 @@ function rpCsv(){
         });
     });
   });
-  if(!rows.length){showToast('対象の記録がありません','err');return}
+  if(!rows.length){showToast('⚠️ 対象の記録がありません','err');return}
   dl(BOM+[hdr.join(','),...rows].join('\n'),'haiben_report_'+(label||today())+'.csv','text/csv;charset=utf-8;');
   var _kd=_localKeepDays();
-  showToast(rows.length+'件を出力しました'+((_kd>0&&_kd<3650)?'（端末保持分：直近'+_kd+'日）':''));
+  showToast('📥 '+rows.length+'件を出力しました'+((_kd>0&&_kd<3650)?'（端末保持分：直近'+_kd+'日）':''));
 }
 
 /* ═══════════ デイ（せせらぎ）の表示（2026-10-24・正本 §9.7） ═══════════
@@ -10547,9 +10546,9 @@ function hbDcRenderBar(){
     (c.miss>0?'　<span class="dc-miss">排泄ケア記録に居ない方 '+c.miss+'名</span>':''),true);
   /* 今日でない時は §9.7 の文言に、施設の端末向けの出口（〔施設の表示に戻す〕）を添える（施設と共用の端末で翌日も絞られたままにしない） */
   var warn=[];
-  if(_dc.st==='stale')warn.push('デイの一覧が今日のものではありません。デイ せせらぎから開き直してください（施設の端末では〔施設の表示に戻す〕を押してください）');
-  if(_dcMem)warn.push('この端末にデイの表示の印を残せませんでした。再読み込みすると施設の表示に戻ります');
-  if(hbDcDupDayOnly(D&&D.residents)>0)warn.push('デイだけの方に、同じ氏名・同じ居室の行が2つあります。事務所で設定→入居者管理を確かめてください（記録が2行に分かれています）');
+  if(_dc.st==='stale')warn.push('⚠ デイの一覧が今日のものではありません。デイ せせらぎから開き直してください（施設の端末では〔施設の表示に戻す〕を押してください）');
+  if(_dcMem)warn.push('⚠ この端末にデイの表示の印を残せませんでした。再読み込みすると施設の表示に戻ります');
+  if(hbDcDupDayOnly(D&&D.residents)>0)warn.push('⚠ デイだけの方に、同じ氏名・同じ居室の行が2つあります。事務所で設定→入居者管理を確かめてください（記録が2行に分かれています）');
   put(w,warn.join('　'));w.hidden=!warn.length;
 }
 /* デイだけの方の在籍の行で、同じ氏名・同じ居室のものが2つ以上ある組の数（2台がほぼ同時に同じ方を加えた時・追加の反証 軽2） */
@@ -10626,7 +10625,7 @@ function hbDcBack(ev){
     var m=_unsentCount(),now=Date.now(),sg=_dcBackSig();
     if(m<=0){end(false);location.href=href;return}
     if(sg!==last||_writeSending||_pqFlushing){last=sg;tLast=now}   // 進んでいる・送っている最中は待ち続ける
-    hbDcBackNote('記録を送っています（'+m+'件）。送り終えたらデイ せせらぎへ戻ります（ほかを押すとやめます）');
+    hbDcBackNote('📤 記録を送っています（'+m+'件）。送り終えたらデイ せせらぎへ戻ります（ほかを押すとやめます）');
     if(now-tLast<DC_BACK_IDLE_MS&&now-t0<DC_BACK_MAX_MS){setTimeout(wait,300);return}
     var mc=$('mConf');if(mc&&mc.classList&&mc.classList.contains('on')){setTimeout(wait,300);return}
     unhook();   // 確かめの小窓のボタンで「やめる」にならないよう、待ち受けを外してから出す
@@ -10664,7 +10663,7 @@ async function hbDcAddToggle(cb){
   _dcCfgSetAt=Date.now();   // しばらくは同期の古い応答で書き換えない（hbDcCfgFresh）
   cb.checked=on;   // 確かめている間に設定の画面が描き直されても、書いた値に合わせる
   save();apiPush('saveCfg',{cfg:cfgSendPayload()});
-  showToast(on?'デイだけの方を加えられるようにしました':'デイだけの方を加える操作を止めました（加えた方はそのまま）');
+  showToast(on?'✅ デイだけの方を加えられるようにしました':'デイだけの方を加える操作を止めました（加えた方はそのまま）');
   try{if(_dc)hbDcRerender()}catch(e){}
 }
 /* ── デイだけの方を加える（2026-10-25・§9.9） ──
@@ -10726,15 +10725,15 @@ function hbDcMissRender(){
   var ul=$('mDcMissList');if(!ul)return;
   if(!hbDcOn()){ul.innerHTML='<li class="dcm-empty">デイの一覧を読めていません（デイ せせらぎの今日の画面の〔排泄〕から開き直してください）</li>';return}
   var m=hbDcMissing(D&&D.residents,_dc,_linkIdx(),hbDcListable);
-  if(!m.rows.length&&!m.badN){ul.innerHTML='<li class="dcm-empty">居ない方はいません</li>';return}
+  if(!m.rows.length&&!m.badN){ul.innerHTML='<li class="dcm-empty">✅ 居ない方はいません</li>';return}
   var on=hbDcAddEnabled();
   ul.innerHTML=m.rows.map(function(x){
     var nm=x.name?'<b>'+escapeHtmlText(x.name)+'</b>'+(x.kana?'<span class="dcm-sub">'+escapeHtmlText(x.kana)+'</span>':'')+(x.room?'<span class="dcm-sub">'+escapeHtmlText(x.room)+'号室</span>':'')
                  :'<b>氏名がわからない方</b>';
     var act=(x.act&&on)?'<button type="button" class="bn bp dcm-add" data-mid="'+escapeHtmlText(x.mid)+'">デイの記録に加える</button>'
-                 :'<div class="dcm-why">'+escapeHtmlText(x.act?DC_ADD_OFF_MSG:x.why)+'</div>';
+                 :'<div class="dcm-why">⚠ '+escapeHtmlText(x.act?DC_ADD_OFF_MSG:x.why)+'</div>';
     return '<li class="dcm-row"><div class="dcm-nm">'+nm+'</div>'+act+'</li>';
-  }).join('')+(m.badN?'<li class="dcm-row"><div class="dcm-why">形の違う値が '+m.badN+'件あります（デイ せせらぎの一覧を確かめてください）</div></li>':'');
+  }).join('')+(m.badN?'<li class="dcm-row"><div class="dcm-why">⚠ 形の違う値が '+m.badN+'件あります（デイ せせらぎの一覧を確かめてください）</div></li>':'');
 }
 /* 〔デイの記録に加える〕。確かめの小窓に氏名・ふりがな・居室を出し（取り違え防止）、押した後にもう一度二重を確かめてから書く。
    保存は今の入居者の保存と同じ送信（saveRes）。足す行は名簿からの新規の取り込み（mergeCommonResidents）と同じ作り＋cfg.dayOnly */
@@ -10762,40 +10761,40 @@ function hbDcSrvDup(srvRes,x){
 var _dcAddBusy=false;
 async function hbDcAdd(mid){
   if(_dcAddBusy){showToast('サーバーと照らし合わせています。少し待ってください');return}
-  if(!hbDcAddEnabled()){showToast(DC_ADD_OFF_MSG);hbDcMissRender();return}
+  if(!hbDcAddEnabled()){showToast('⚠️ '+DC_ADD_OFF_MSG);hbDcMissRender();return}
   var x=hbDcMissFind(mid);
-  if(!x||!x.act){showToast('この方は加えられません'+(x&&x.why?'（'+x.why+'）':''));hbDcMissRender();return}
+  if(!x||!x.act){showToast('⚠️ この方は加えられません'+(x&&x.why?'（'+x.why+'）':''));hbDcMissRender();return}
   /* 同期の関門（反証 中4）: 手元の写しが古い・空のまま足すと、ほかの端末が足した同じ方と2行になる。
      一度も同期できていない・送れていない書き込みがある時は止め、足す前にサーバーと1回照らし合わせてから確かめ直す */
   if(apiUrl){
-    if(!(_getLastSyncTs()>0)){showToast('まだサーバーと同期できていません。電波を確かめてから加えてください');return}
-    if(_unsentCount()>0){showToast('送れていない記録があります。送り終えてから加えてください');return}
+    if(!(_getLastSyncTs()>0)){showToast('⚠️ まだサーバーと同期できていません。電波を確かめてから加えてください');return}
+    if(_unsentCount()>0){showToast('⚠️ 送れていない記録があります。送り終えてから加えてください');return}
   }
   _dcAddBusy=true;
   try{
     if(apiUrl){
       var synced=false;
       try{ldShow('サーバーと照らし合わせています...');synced=await syncFromAPI(false)}catch(e){synced=false}finally{try{ldHide()}catch(e){}}
-      if(!synced){showToast('サーバーと照らし合わせられませんでした。電波を確かめてから、もう一度押してください');return}
+      if(!synced){showToast('⚠️ サーバーと照らし合わせられませんでした。電波を確かめてから、もう一度押してください');return}
       /* 待っている間に〔施設の表示に戻す〕を押した・小窓を閉じてほかへ移った時は、何も出さずにやめる（後から確かめの小窓を出さない） */
       var _mm=$('mDcMiss');if(!hbDcOn()||(_mm&&!_mm.classList.contains('on')))return;
       x=hbDcMissFind(mid);
-      if(!x||!x.act){showToast('この方は加えられません'+(x&&x.why?'（'+x.why+'）':'（ほかの端末で加わった可能性があります）'));hbDcRerender();hbDcMissRender();return}
+      if(!x||!x.act){showToast('⚠️ この方は加えられません'+(x&&x.why?'（'+x.why+'）':'（ほかの端末で加わった可能性があります）'));hbDcRerender();hbDcMissRender();return}
     }
     var ok=await customConfirm('デイの記録に加えます。\n\n氏名: '+x.name+(x.kana?'（'+x.kana+'）':'')+'\n居室: '+x.room+'号室\n\nデイ せせらぎの表示だけに出ます（施設の一覧・時系列・帳票には出ません）。\nこの方で間違いありませんか？');
     if(!ok)return;
     var y=hbDcMissFind(mid);   // 確かめている間に同期で変わっていないか、もう一度（二重に足さない）
-    if(!y||y.act!==x.act||String(y.rid)!==String(x.rid)){showToast('状態が変わったため加えませんでした。一覧を見直してください');hbDcMissRender();return}
+    if(!y||y.act!==x.act||String(y.rid)!==String(x.rid)){showToast('⚠️ 状態が変わったため加えませんでした。一覧を見直してください');hbDcMissRender();return}
     /* 押した直後にサーバーの入居者を読み直す（親の検収 重1(b)）。確かめの小窓を開いている間に、ほかの端末が同じ方を加えていれば足さない。
        あわせてサーバーにある id を集め、新しい id がぶつからないようにする。読めなければ足さない */
     var srvIds={};
     if(apiUrl){
       var sv=null;
       try{ldShow('サーバーと照らし合わせています...');sv=await apiGet({since:Date.now(),heal:false})}catch(e){sv=null}finally{try{ldHide()}catch(e){}}
-      if(!sv||sv.error||!Array.isArray(sv.residents)){showToast('サーバーと照らし合わせられませんでした。電波を確かめてから、もう一度押してください');return}
+      if(!sv||sv.error||!Array.isArray(sv.residents)){showToast('⚠️ サーバーと照らし合わせられませんでした。電波を確かめてから、もう一度押してください');return}
       var dup=hbDcSrvDup(sv.residents,y);
       sv.residents.forEach(function(z){var n=toNum(z&&z.id);if(n!==null)srvIds[n]=1});
-      if(dup){showToast('ほかの端末でこの方が加えられました。〔更新〕で読み直してください');hbDcMissRender();return}
+      if(dup){showToast('⚠️ ほかの端末でこの方が加えられました。〔更新〕で読み直してください');hbDcMissRender();return}
     }
     var idx=_linkIdx(),c=idx&&idx.byMid?idx.byMid[String(mid)]:null;if(!c||y.act!=='add')return;
     var g=(c.gender==='男')?'男性':(c.gender==='女')?'女性':(c.gender||'');
@@ -10803,13 +10802,13 @@ async function hbDcAdd(mid){
        同じ id になり、GAS の saveRes（id で行を探して丸ごと書き直す）で別人の行に上書きされ、記録が別人に付け替わる。
        時刻と乱数から作り、手元にもサーバーにも無いことを確かめる */
     var nid=hbDcNewId(D.residents,srvIds);
-    if(nid===null){showToast('新しい番号を決められませんでした。もう一度押してください');return}
+    if(nid===null){showToast('⚠️ 新しい番号を決められませんでした。もう一度押してください');return}
     var r={id:nid,name:c.name||'',room:c.room,gender:g,yomi:c.kana||'',careLevel:c.careLevel||'',
        active:true,masterId:c.masterId,_fromMaster:true,cfg:{dayOnly:true}};
     if(Object.prototype.hasOwnProperty.call(c,'hospitalized'))r.masterHosp=!!c.hospitalized;
     D.residents.push(r);
     save();apiPush('saveRes',{resident:r});
-    showToast('デイの記録に加えました（'+r.name+' さん）');
+    showToast('✅ デイの記録に加えました（'+r.name+' さん）');
     hbDcRerender();hbDcMissRender();
   }finally{_dcAddBusy=false}
 }
@@ -10852,7 +10851,7 @@ function hbReadMasterIdParam(){
   var p=null;try{p=new URLSearchParams(location.search)}catch(e){return null}
   if(!p||!p.get('masterId'))return null;
   var id=String(p.get('masterId')).trim();
-  if(!/^[0-9A-Za-z_-]{1,32}$/.test(id)){showToast('指定された入居者を開けませんでした');return null}
+  if(!/^[0-9A-Za-z_-]{1,32}$/.test(id)){showToast('⚠️ 指定された入居者を開けませんでした');return null}
   return id;
 }
 /* ?view= は「入力画面ではなく、その方の個別表示で開く」指定（2026-10-06・訪問診療アプリの
@@ -11017,7 +11016,7 @@ function _initRest(){
   $('resTiles').addEventListener('click',function(e){
     var b=e.target.closest('.res-tile');if(!b)return;
     var sel=$('resSel');sel.value=b.dataset.rid;
-    if(String(sel.value)!==String(b.dataset.rid)){showToast('この入居者は選べません');return}
+    if(String(sel.value)!==String(b.dataset.rid)){showToast('⚠️ この入居者は選べません');return}
     sel.dispatchEvent(new Event('change',{bubbles:true}));
   });
   $('resPickChange').addEventListener('click',function(){_resPickOpen=true;syncResPick()});
@@ -11120,7 +11119,7 @@ function _initRest(){
     // 念のため二重チェック（disabled 属性を回避された場合の保険）
     var inp=$('recStaff');
     if(!inp || !(inp.value && inp.value.trim())){
-      showToast('記録者を選択してください','err');
+      showToast('⚠️ 記録者を選択してください','err');
       return;
     }
     submitRec();
@@ -11168,7 +11167,7 @@ function _initRest(){
   if($('mStaffPickManualOk')){
     $('mStaffPickManualOk').addEventListener('click',function(){
       var v=$('mStaffPickManual').value.trim();
-      if(!v){ showToast('名前を入力してください','err'); return; }
+      if(!v){ showToast('⚠️ 名前を入力してください','err'); return; }
       // 追加：マスタ登録（既存ならアクティブ化のみ）してから選択
       addStaffByName(v, false);
       selectStaffPick(v);
@@ -11209,7 +11208,7 @@ function _initRest(){
       // 0cc は記録されない（submitRec 側でも waterCC>0 のみ保存される）
       if(Number(ci.waterCC) === v && v !== 0){
         setWaterCC(0);
-        showToast('水分摂取の入力を解除しました');
+        showToast('🥤 水分摂取の入力を解除しました');
       } else {
         setWaterCC(v);
       }
@@ -11316,8 +11315,8 @@ function _initRest(){
   if($('btnAddStaff2')) $('btnAddStaff2').addEventListener('click',addStaffPrompt);
   // 職員リスト 強制再送信ボタン（旧 設定画面 + 新 職員タブ 両方）
   function _forceResyncStaffs(){
-    if(!apiUrl){showToast('先に設定で GAS URL を保存してください','err');return}
-    if(!Array.isArray(D.staffs)||D.staffs.length===0){showToast('ローカルに職員が登録されていません','err');return}
+    if(!apiUrl){showToast('⚠️ 先に設定で GAS URL を保存してください','err');return}
+    if(!Array.isArray(D.staffs)||D.staffs.length===0){showToast('⚠️ ローカルに職員が登録されていません','err');return}
     var n=D.staffs.length;
     // STEP 1: 既存の per-resident（STAFF行）を全削除（重複・空行・順序混乱の元）
     var sysList=_getStaffResidents();
@@ -11330,7 +11329,7 @@ function _initRest(){
     }
     // STEP 2: スナップショット record を 1 API コールで送信（原子的・確実）
     if(typeof pushStaffsSnapshot==='function')pushStaffsSnapshot();
-    showToast(n+' 名のスナップショットをサーバーへ送信中...'+(deletedCount>0?'（'+deletedCount+' 件の旧 STAFF 行も削除）':''));
+    showToast('🔄 '+n+' 名のスナップショットをサーバーへ送信中...'+(deletedCount>0?'（'+deletedCount+' 件の旧 STAFF 行も削除）':''));
     // verify
     setTimeout(function(){
       function waitForQueueDrain(cb){
@@ -11344,9 +11343,9 @@ function _initRest(){
           var snapCount=snap?snap.length:0;
           renderStaffSyncStat();renderStaffList();
           if(snapCount===n){
-            showToast(n+' 名すべてサーバーに保存されました（スナップショット）');
+            showToast('✅ '+n+' 名すべてサーバーに保存されました（スナップショット）');
           }else{
-            showToast('スナップショットが '+snapCount+' 名（ローカル '+n+' 名）。再度送信してください','err');
+            showToast('⚠️ スナップショットが '+snapCount+' 名（ローカル '+n+' 名）。再度送信してください','err');
           }
         });
       });
@@ -11367,15 +11366,15 @@ function _initRest(){
         var missing=Object.keys(localNames).filter(function(n){return !serverNames[n]});
         if(missing.length===0){
           renderStaffSyncStat();renderStaffList();
-          showToast(sysList.length+' 名すべてサーバーに登録されました');
+          showToast('✅ '+sysList.length+' 名すべてサーバーに登録されました');
           return;
         }
         if(attempt+1>=maxAttempts){
           renderStaffSyncStat();renderStaffList();
-          showToast(missing.length+' 名が反映されませんでした: '+missing.slice(0,3).join(', ')+(missing.length>3?'...':'')+'\n再度「強制再送信」を試してください','err');
+          showToast('⚠️ '+missing.length+' 名が反映されませんでした: '+missing.slice(0,3).join(', ')+(missing.length>3?'...':'')+'\n再度「強制再送信」を試してください','err');
           return;
         }
-        showToast(missing.length+' 名が未反映、再送信中... (試行 '+(attempt+2)+'/'+maxAttempts+')');
+        showToast('🔁 '+missing.length+' 名が未反映、再送信中... (試行 '+(attempt+2)+'/'+maxAttempts+')');
         pushStaffsSync();
         _verifyAndRetryStaffs(attempt+1,maxAttempts);
       });
@@ -11387,12 +11386,12 @@ function _initRest(){
   // ローカル限定の未送信エントリは保護される。完全に受信のみ→サーバー側で削除されたものはローカルからも消える、
   // という挙動ではなく、ローカル＋サーバーの和集合を取る安全モード。
   function _forceReceiveStaffs(){
-    if(!apiUrl){showToast('先に設定で GAS URL を保存してください','err');return}
-    showToast('サーバーから受信中...');
+    if(!apiUrl){showToast('⚠️ 先に設定で GAS URL を保存してください','err');return}
+    showToast('📡 サーバーから受信中...');
     /* ★差分だけでは足りない（2026-09-08 修正）。差分同期ではサーバーにしか無い職員を取り直せなかった。
        2026-10-28: 全件の取得をやめ、追いつき（職員の一覧の控えを必ず受け取る needSys）にした。控えを返さない旧 GAS では全件に戻る */
     syncCatchUp(true,{needSys:true}).then(function(ok){
-      if(!ok){showToast('受信に失敗しました','err');return}
+      if(!ok){showToast('⚠️ 受信に失敗しました','err');return}
       var prevCnt=(D.staffs||[]).length;
       // union:true でローカル限定エントリを保護
       var ext=extractStaffsFromCfg({union:true});
@@ -11400,20 +11399,20 @@ function _initRest(){
       if(typeof renderStaffList==='function')renderStaffList();
       if(typeof renderStaffSyncStat==='function')renderStaffSyncStat();
       var newCnt=(D.staffs||[]).length;
-      showToast('サーバーから受信完了。職員 '+newCnt+' 名'+(prevCnt!==newCnt?'（変更前: '+prevCnt+' 名）':''));
+      showToast('📥 サーバーから受信完了。職員 '+newCnt+' 名'+(prevCnt!==newCnt?'（変更前: '+prevCnt+' 名）':''));
     });
   }
   if($('btnStaffReceive2')) $('btnStaffReceive2').addEventListener('click',_forceReceiveStaffs);
   // 画面上部「🔄 更新」ボタン：全データをサーバーから受信（union 結合・非破壊）
   function _refreshFromServer(){
-    if(!apiUrl){showToast('先に設定で GAS URL を保存してください','err');return}
-    showToast('サーバーから更新中...');
+    if(!apiUrl){showToast('⚠️ 先に設定で GAS URL を保存してください','err');return}
+    showToast('🔄 サーバーから更新中...');
     /* ★差分だけでは足りない（2026-09-08 修正）。ここは「全データをサーバーから受信」を意図した復旧経路で、
        差分同期で取りこぼした記録を現場が取り戻せる必要がある。
        2026-10-28: 全件の取得（最大46秒・待ち上限60秒に近づいていた）をやめ、追いつき（差分＋日別の照合）にした。
        日別の照合が保持日数ぶんの全部の日を突き合わせるので、取りこぼしを取り戻す目的は保たれる */
     syncCatchUp(true).then(function(ok){
-      if(!ok){showToast('更新に失敗しました','err');return}
+      if(!ok){showToast('⚠️ 更新に失敗しました','err');return}
       // union:true でローカル限定エントリを保護（未送信データの消失を防止）
       if(typeof extractStaffsFromCfg==='function')extractStaffsFromCfg({union:true});
       save();
@@ -11421,16 +11420,16 @@ function _initRest(){
       if(typeof renderCfg==='function')renderCfg();
       if(typeof renderStaffList==='function')renderStaffList();
       if(typeof renderStaffSyncStat==='function')renderStaffSyncStat();
-      showToast('最新データに更新しました');
+      showToast('✅ 最新データに更新しました');
     });
   }
   if($('btnStaffRefresh')) $('btnStaffRefresh').addEventListener('click',_refreshFromServer);
   if($('btnCfgRefresh')) $('btnCfgRefresh').addEventListener('click',_refreshFromServer);
   /* マスタ連携の点検（名簿を取り直してから判定し直す。書き込みはしない＝原則9） */
   if($('btnLinkRecheck')) $('btnLinkRecheck').addEventListener('click',function(){
-    showToast('名簿を取得して点検します…');
+    showToast('⏳ 名簿を取得して点検します…');
     var p=(typeof syncMasterRoster==='function')?syncMasterRoster(true):null;
-    var fin=function(){_invalidateLinkIdx();renderLinkAudit();showToast('点検しました')};
+    var fin=function(){_invalidateLinkIdx();renderLinkAudit();showToast('✅ 点検しました')};
     if(p&&typeof p.then==='function')p.then(fin,fin);else fin();
   });
   $('btnAddRes').addEventListener('click',function(){if(hbFieldDeny())return;editResId=null;$('mResT').textContent='入居者を追加';
@@ -11450,13 +11449,13 @@ function _initRest(){
     var r=D.residents.find(function(x){return x.id===_hospEditRid});
     if(!r)return;
     var ad=$('mHospAdmit').value;
-    if(!ad){showToast('入院日時を入力してください','err');return}
+    if(!ad){showToast('⚠️ 入院日時を入力してください','err');return}
     var dc=$('mHospDischarge').value||null;
-    if(dc&&new Date(dc).getTime()<=new Date(ad).getTime()){showToast('退院は入院より後の日時にしてください','err');return}
+    if(dc&&new Date(dc).getTime()<=new Date(ad).getTime()){showToast('⚠️ 退院は入院より後の日時にしてください','err');return}
     if(!Array.isArray(r.hospitalizations))r.hospitalizations=[];
     // 重複防止：同じ admissionAt があれば上書き確認
     var existing=r.hospitalizations.find(function(h){return h.admissionAt===ad});
-    if(existing){showToast('同じ入院日時の履歴が既に存在します','err');return}
+    if(existing){showToast('⚠️ 同じ入院日時の履歴が既に存在します','err');return}
     var _wasHosp=isCurrentlyHospitalized(r);   // 編集前の「現在入院中か」（併送要否の判定用）
     r.hospitalizations.push({id:'hosp_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),admissionAt:ad,dischargeAt:dc});
     save();apiPush('saveRes',{resident:r});
@@ -11470,8 +11469,8 @@ function _initRest(){
     /* 正本（入居者マスタ）へ届いたかを文言で分ける（2026-08-03・A案）。
        マスタ未連携の入居者はこの端末だけの記録になるため、その旨をはっきり伝える。 */
     showToast((r.masterId!=null&&r.masterId!=='')
-      ? '入院を登録し、入居者マスタへ送信しました（他アプリにも反映されます）'
-      : '入院を登録しました（入居者マスタ未連携のため、この端末のみ）');
+      ? '✅ 入院を登録し、入居者マスタへ送信しました（他アプリにも反映されます）'
+      : '✅ 入院を登録しました（⚠️ 入居者マスタ未連携のため、この端末のみ）');
     // 新規入力欄をクリア
     $('mHospAdmit').value='';$('mHospDischarge').value='';
   });
@@ -11497,7 +11496,7 @@ function _initRest(){
     apiPush('saveCfg',{cfg:_send});
     if(typeof renderBoard==='function')renderBoard();
     if(typeof renderTL==='function')renderTL();
-    showToast(_pruned>0?('設定を保存しました（古い記録 '+_pruned+'件を端末から整理）'):'設定を保存しました')});
+    showToast(_pruned>0?('✅ 設定を保存しました（古い記録 '+_pruned+'件を端末から整理）'):'✅ 設定を保存しました')});
   if($('btnSavePadKinds'))$('btnSavePadKinds').addEventListener('click',savePadKinds);
   $('btnCSV').addEventListener('click',expCSV);
   $('btnJSON').addEventListener('click',expJSON);
@@ -11515,7 +11514,7 @@ function _initRest(){
       this.classList.add('on');this.setAttribute('aria-selected','true');
       rpSyncCond();
       /* 様式を切り替えたら前の紙面は捨てる（別様式の内容を印刷させない） */
-      if($('rpSheet'))$('rpSheet').innerHTML='<div class="rp-empty">「画面に出す」を押すと、この様式で作成します。</div>';
+      if($('rpSheet'))$('rpSheet').innerHTML='<div class="rp-empty">「📄 画面に出す」を押すと、この様式で作成します。</div>';
     });
   });
   /* Cmd+P など、ボタンを使わない印刷でも帳票画面なら同じ紙面になるようにする。
@@ -11554,7 +11553,7 @@ function _initRest(){
       D.records=D.records.filter(function(r){return String(r.id)!==String(delId)});save();
       apiPush('delRecord',{id:delId});
       $('mDet').classList.remove('on');curRecId=null;renderBoard();renderTL();buildResSel();
-      if(_gone)showUndo('削除しました',function(){undoDel(_gone)});else showToast('削除しました')})});
+      if(_gone)showUndo('🗑️ 削除しました',function(){undoDel(_gone)});else showToast('🗑️ 削除しました')})});
   $('mDetClose').addEventListener('click',function(){$('mDet').classList.remove('on');curRecId=null;curDetRid=null});
   if($('mDetHist'))$('mDetHist').addEventListener('click',function(){
     if(!curDetRid)return;
@@ -11584,14 +11583,14 @@ function _initRest(){
   $('mHistInput').addEventListener('click',function(){
     if(curHistRid==null)return;
     var res=D.residents.find(function(r){return r.id===curHistRid});
-    if(!res||res.active===false){showToast('退去済の入居者には入力できません');return}
+    if(!res||res.active===false){showToast('⚠️ 退去済の入居者には入力できません');return}
     ci.rid=curHistRid;
     $('mHist').classList.remove('on');
     showSc('input');
     buildResSel();
     $('resSel').value=String(curHistRid);
     updateSubmitGate();
-    showToast(res.name+' で入力を開始')});
+    showToast('✏️ '+res.name+' で入力を開始')});
 
   // 確認モーダル
   $('mConfYes').addEventListener('click',function(){$('mConf').classList.remove('on');if(_confResolve){_confResolve(true);_confResolve=null}});
@@ -11646,7 +11645,7 @@ function _initRest(){
     (_wantVerify&&!_byDigest?syncCatchUp(_startupBlock,{stage:true}):syncFromAPI(_startupBlock,{})).then(ok=>{
       var _lifted0=_startupBlock&&_hbStageLifted;   // 先に幕を外した回（入力・設定・時系列を職員が触っているかもしれない）
       if(!ok&&_lifted0)hbCatchUpFailRender_();   // 先に幕を外した後に途中で切れた: 一覧・時系列を描き直す（日数は「受け取り中」の守りのまま・帯は止まっている文）
-      if(!ok&&_startupBlock)showToast('サーバーから記録を受け取れませんでした。接続を確かめて「更新」を押してください');
+      if(!ok&&_startupBlock)showToast('⚠️ サーバーから記録を受け取れませんでした。接続を確かめて「🔄 更新」を押してください');
       if(ok&&_byDigest){
         verifyByDigest().then(function(v){
           if(v!==true||_locked)return;
@@ -11662,7 +11661,7 @@ function _initRest(){
            ★初回に見つからなかった場合だけ、しかも職員がまだ入居者を選んでいない場合だけ再試行する。
              無条件に再適用すると、入力途中の選択を差し替えて別人の記録にしてしまう。 */
         try{ if(hbMasterPending) hbApplyMasterIdParam(true); }catch(e){}
-        showToast('APIと同期しました')
+        showToast('✅ APIと同期しました')
       }
     })}
 
@@ -11699,9 +11698,9 @@ function _initRest(){
         var sc=document.querySelector('.scr.on');
         if(sc&&sc.id==='sc-board')renderBoard();
         if(sc&&sc.id==='sc-tl')renderTL();
-        showToast('接続・同期しました')
+        showToast('✅ 接続・同期しました')
       }
-      else showToast('URL確認後、再度お試しください')});
+      else showToast('⚠️ URL確認後、再度お試しください')});
   }
 
   /* 管理者が配った接続先で同期する（上の _applyApiSave と同じ流れで、端末には書かない・hbDevCfgLoad_） */
@@ -11715,9 +11714,9 @@ function _initRest(){
       var _lifted1=_noRec&&_hbStageLifted;
       if(ok){
         hbCatchUpDoneRender_(_lifted1);
-        showToast('管理者が配った接続先で同期しました')
+        showToast('✅ 管理者が配った接続先で同期しました')
       }
-      else{if(_lifted1)hbCatchUpFailRender_();showToast('サーバーから記録を受け取れませんでした。「更新」を押してください')}});
+      else{if(_lifted1)hbCatchUpFailRender_();showToast('⚠️ サーバーから記録を受け取れませんでした。「🔄 更新」を押してください')}});
   }
   if(!apiUrl){
     hbDevCfgLoad_().then(function(c){
@@ -11728,8 +11727,8 @@ function _initRest(){
 
   $('btnApiSave').addEventListener('click',function(){if(hbFieldDeny())return;if(typeof hbBackfillBusyDeny_==='function'&&hbBackfillBusyDeny_())return;   // 受け取り中に接続先を替えると、残りの日を新しい接続先から混ぜて受け取るため止める（2026-11-28）
     const url=$('cfgApi').value.trim();
-    if(!url){showToast('URLを入力してください');return}
-    if(!url.startsWith('https://script.google.com/')){showToast('GASのURLを確認してください');return}
+    if(!url){showToast('⚠️ URLを入力してください');return}
+    if(!url.startsWith('https://script.google.com/')){showToast('⚠️ GASのURLを確認してください');return}
     // 同期トークンも同時に保存（空なら旧GAS互換の未認証モード）
     const tk=$('cfgApiToken')?$('cfgApiToken').value.trim():'';
     /* 保存済みトークンを空欄保存で消すのは「認証なしモードへ戻す」意図的な操作のはず。
@@ -11746,7 +11745,7 @@ function _initRest(){
   });
 
   $('btnApiSync').addEventListener('click',async function(){
-    if(!apiUrl){showToast('先にURLを保存してください');return}
+    if(!apiUrl){showToast('⚠️ 先にURLを保存してください');return}
     // 手動の「同期」は復旧目的で押されるため照合まで行う（2026-09-08 修正。2026-10-28 に全件から追いつきへ）
     const ok=await syncCatchUp(true);
     if(ok){
@@ -11754,7 +11753,7 @@ function _initRest(){
       const sc=document.querySelector('.scr.on');
       if(sc&&sc.id==='sc-board')renderBoard();
       if(sc&&sc.id==='sc-tl')renderTL();
-      showToast('同期完了')}});
+      showToast('✅ 同期完了')}});
 
   $('btnApiClear').addEventListener('click',function(){if(hbFieldDeny())return;
     customConfirm('Google Sheets連携を解除しますか？\nローカルデータは保持されます。').then(function(ok){
@@ -11767,7 +11766,7 @@ function _initRest(){
       if($('cfgApiToken'))$('cfgApiToken').value='';
       apiSetStatus('of');
       $('apiStatus').textContent='GASデプロイ後に取得したURLを入力して「URLを保存・接続」を押してください。';
-      showToast('連携を解除しました')})});
+      showToast('🔌 連携を解除しました')})});
 
   /* ── 自動ロック（共有端末の個人情報残留対策）の配線 ── */
   setupAutoLock();
@@ -11903,7 +11902,7 @@ function doAutoLock(){
     // 判定中に職員が操作を再開していたら消さない（入力途中のデータを落とさない）
     if(seq!==_actSeq){resetAutoLockTimer();return}
     if(!syncOk||!autoLockSafe()){
-      try{showToast('未同期のため端末データを保持しました')}catch(e){}
+      try{showToast('⚠️ 未同期のため端末データを保持しました')}catch(e){}
       resetAutoLockTimer();                        // 次の無操作でまた試す
       return;
     }
