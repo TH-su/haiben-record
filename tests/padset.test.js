@@ -195,7 +195,7 @@ head('8b. 送信の本文（apiPost）を通して実物の GAS へ（反証レ�
 
 head('9. 画面の作法');
 (function(){
-  ok(/class="rt-pad" title="'\+escapeHtmlText\(tx\)\+'">'\+escapeHtmlText\(tx\)/.test(X.fn('renderResTiles')),'タイルに使用品を1行で出す');
+  ok(/class="rt-pad" title="'\+escapeHtmlText\(tx\)\+'">🩲 /.test(X.fn('renderResTiles')),'タイルに使用品を1行で出す');
   ok(/padSetHistHtml\(rid\)\+stoolCalHtml/.test(SRC),'履歴の上部に使用品');
   ok(/escapeHtmlText\(padScopeText\(r\)\)/.test(SRC),'記録の詳細に「どこまで交換したか」');
   ok(/\.pm-b\{flex:1 1 200px;min-height:56px/.test(HTML)&&/\.ps-lay,\.ps-del\{min-width:48px;min-height:44px/.test(HTML),'ボタンは手袋でも押せる大きさ（56px・44px 以上）');
