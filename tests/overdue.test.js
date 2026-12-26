@@ -219,7 +219,7 @@ head('7. 上部の要約');
   sb._getLastSyncTs=function(){return d.getTime()-sb.SYNC_OVERLAP_MS};
   sb.apiUrl='(接続先あり)';
   sb.tlOvdSummary(true,3);
-  ok(els.tlOvdSum.textContent==='⚠️ 予定を過ぎて未記録 3件（最終取得 14:07）','今日・3件: 件数と最終取得時刻（のりしろを足し戻す）',els.tlOvdSum.textContent);
+  ok(els.tlOvdSum.textContent==='予定を過ぎて未記録 3件（最終取得 14:07）','今日・3件: 件数と最終取得時刻（のりしろを足し戻す）',els.tlOvdSum.textContent);
   ok(els.tlOvdSum.style.display===''&&els.tlNowBtn.style.display==='','今日の表示中は要約と「今」ボタンを出す');
   sb.tlOvdSummary(true,0);
   ok(els.tlOvdSum.textContent==='予定の未記録なし（最終取得 14:07）','0件は「予定の未記録なし」',els.tlOvdSum.textContent);
@@ -230,7 +230,7 @@ head('7. 上部の要約');
   ok(/（最終取得 —）$/.test(els.tlOvdSum.textContent),'同期の実績が無ければ時刻は「—」',els.tlOvdSum.textContent);
   sb.apiUrl='';
   sb.tlOvdSummary(true,1);
-  ok(els.tlOvdSum.textContent==='⚠️ 予定を過ぎて未記録 1件','接続先が無い端末では最終取得を出さない',els.tlOvdSum.textContent);
+  ok(els.tlOvdSum.textContent==='予定を過ぎて未記録 1件','接続先が無い端末では最終取得を出さない',els.tlOvdSum.textContent);
 })();
 
 /* ════════════════════════════════════════════════════════════════
@@ -381,7 +381,7 @@ function part9(){
   (function(){
     const fn=X.fn('submitRec');
     // 2026-10-16: 保存の知らせは「取り消す」付きの showUndo に変わった（間に resetForm() が入る）。どちらの形でも対応表を拾う
-    const m=/const tl=(\{[^}]*\})\[ci\.type\];\s*(?:resetForm\(\);\s*(?:buildResSel\(\);[^\n]*\n\s*)?)?show(?:Toast|Undo)\('✅ '\+\(res\?res\.name:''\)\+' — '\+tl\+'を記録しました'/.exec(fn);
+    const m=/const tl=(\{[^}]*\})\[ci\.type\];\s*(?:resetForm\(\);\s*(?:buildResSel\(\);[^\n]*\n\s*)?)?show(?:Toast|Undo)\(\(res\?res\.name:''\)\+' — '\+tl\+'を記録しました'/.exec(fn);
     ok(!!m,'新規保存のトーストの対応表を見つけた');
     if(m){
       const map=vm.runInNewContext('('+m[1]+')');
@@ -403,7 +403,7 @@ function part9(){
     const np=X.fn('tlNowPlace');
     ok(/th\.hr-top/.test(np)&&/offsetLeft/.test(np)&&/offsetWidth/.test(np),'縦線の位置は時の見出しの offsetLeft／offsetWidth を実測して内分する');
     ok((SRC.match(/setInterval\(_tlTick/g)||[]).length===1,'60秒タイマーの登録箇所は1つ');
-    ok(/if\(!\(opts&&opts\.quiet\)\)showToast\('⚠️ API同期失敗: '/.test(X.fn('syncFromAPI')),'syncFromAPI の失敗トーストは quiet の時だけ出さない（既定は従来どおり）');
+    ok(/if\(!\(opts&&opts\.quiet\)\)showToast\('API同期失敗: '/.test(X.fn('syncFromAPI')),'syncFromAPI の失敗トーストは quiet の時だけ出さない（既定は従来どおり）');
     ok(/\.tl-w\{[^}]*position:relative/.test(HTML),'.tl-w に position:relative');
     const pr=/@media print\{\.tl-now,\.tl-c\.ovd > \.ovd-lbl,#tlOvdSum,#tlNowBtn\{display:none !important\}\.tl-c\.ovd::after\{display:none !important\}\}/;
     ok(pr.test(HTML),'印刷時は縦線・「未」・赤枠・件数・今ボタンを出さない');

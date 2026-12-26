@@ -430,7 +430,11 @@ head('14 入力のタイル（renderResTiles）: 施設の端末は直す前と�
   ok(!!OLD_SRC, '直す前の版がある');
   if (OLD_SRC) {
     const o = tiles(OLD_SRC, false), n = tiles(SRC, false);
-    ok(o.html === n.html && o.empty === n.empty && /1階/.test(n.html) && /2階/.test(n.html), '施設の端末: タイルの中身（階ごとのまとまり・空の時の文）が直す前と同じ');
+    // 2026-12-26: 絵文字を外した分だけ読み替えて比べる（要注意の印＝線の記号・使用品の印＝なし）。ほかは1文字も変わらない事を見る
+    const WARN = '<svg class="li" viewBox="0 0 24 24" role="img" aria-label="要注意"><path d="M12 4 2.5 20h19zM12 10v5M12 17.5v.5"/></svg>';
+    const oHtml = o.html.split('⚠ ').join(WARN).split('🩲 ').join('');
+    ok(o.html.indexOf('⚠ ') >= 0 && n.html.split(WARN).length === o.html.split('⚠ ').length, '要注意の方の印は線の記号で残っている（数も同じ）');
+    ok(oHtml === n.html && o.empty === n.empty && /1階/.test(n.html) && /2階/.test(n.html), '施設の端末: タイルの中身（階ごとのまとまり・空の時の文）が直す前と同じ');
   }
   const d = tiles(SRC, true);
   ok((d.html.match(/class="rt-fl"/g) || []).length === 1 && /デイ せせらぎ（五十音順）/.test(d.html) && d.empty.indexOf('EMPTY') >= 0, 'デイ: 階に分けず1つのまとまり。空の時はデイ向けの文');
@@ -882,7 +886,7 @@ const asyncTests = (async () => {
   b = boxDO({ store: { hbcr_daycare: '1', [HANDOFF]: key({ v: 1, day: '2026-10-24', mids: ['m6', 'm99', '<x>'] }) }, residents: [] });
   b.els.mDcMissList = { innerHTML: '', addEventListener() {} }; b._linkIdx = () => idx; b.hbDcInit(); b.hbDcMissRender();
   const li = b.els.mDcMissList.innerHTML;
-  ok(/<b>架空六<\/b><span class="dcm-sub">カクウロク<\/span><span class="dcm-sub">106号室<\/span><\/div><button type="button" class="bn bp dcm-add" data-mid="m6">デイの記録に加える<\/button>/.test(li) && /<b>氏名がわからない方<\/b><\/div><div class="dcm-why">⚠ 入居者マスタの名簿に見つかりません/.test(li) && /形の違う値が 1件/.test(li) && li.indexOf('架空六') < li.indexOf('氏名がわからない方'), '小窓: 氏名・ふりがな・居室と〔加える〕、名簿に無い方は理由（後ろ）、形の違う値は数', li);
+  ok(/<b>架空六<\/b><span class="dcm-sub">カクウロク<\/span><span class="dcm-sub">106号室<\/span><\/div><button type="button" class="bn bp dcm-add" data-mid="m6">デイの記録に加える<\/button>/.test(li) && /<b>氏名がわからない方<\/b><\/div><div class="dcm-why">入居者マスタの名簿に見つかりません/.test(li) && /形の違う値が 1件/.test(li) && li.indexOf('架空六') < li.indexOf('氏名がわからない方'), '小窓: 氏名・ふりがな・居室と〔加える〕、名簿に無い方は理由（後ろ）、形の違う値は数', li);
   b = boxDO({ store: { hbcr_daycare: '1', [HANDOFF]: key({ v: 1, day: '2026-10-24', mids: ['m6'] }) }, residents: [], addOff: true });
   b.els.mDcMissList = { innerHTML: '', addEventListener() {} }; b._linkIdx = () => idx; b.hbDcInit(); b.hbDcMissRender();
   ok(!/dcm-add/.test(b.els.mDcMissList.innerHTML) && /「デイだけの方を加えられるようにする」を入れてください/.test(b.els.mDcMissList.innerHTML) && /架空六/.test(b.els.mDcMissList.innerHTML), '切り替えが入っていない時は、小窓に氏名と「設定で入れてください」を出し、ボタンは出さない（B3）');
