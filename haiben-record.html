@@ -560,7 +560,7 @@ textarea{resize:vertical;min-height:76px}
 .res-picked .rp-txt{font-size: 1.125rem;font-weight:700;color:var(--g9)}
 .res-picked button{min-height:44px}
 .res-tiles[hidden]{display:none}
-/* 階ごとの まとまり（見出し .rt-fl と一覧 .rt-grid の組）を左右に置く。1つだけの時（階が1つ・デイの表示）は横いっぱいの1列、3つ目（階未設定）は下に横いっぱい */
+/* 階ごとの まとまり（見出し .rt-fl と一覧 .rt-grid の組）を左右に置く。1つだけの時（階が1つ・デイの表示）はその行を2列に流す（左の列の続きが右の列）、3つ目（階未設定）は下に横いっぱい */
 @media screen and (min-width:768px){
   .res-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
   .res-tiles > *{grid-column:1 / -1}
@@ -568,6 +568,8 @@ textarea{resize:vertical;min-height:76px}
   .res-tiles > :nth-child(3),.res-tiles > :nth-child(4){grid-column:2}
   .res-tiles > .rt-fl:nth-child(3){grid-row:1;margin-top:0}
   .res-tiles > .rt-grid:nth-child(-n+4){grid-row:2}
+  .res-tiles > .rt-grid:nth-child(2):last-child{column-count:2;column-gap:12px}
+  .res-tile{break-inside:avoid}
 }
 
 /* 記録するボタンを画面下に貼り付け、誰に・何を・記録者を添える（2026-10-16） */
@@ -1172,7 +1174,7 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
 }
 /* 幅1024〜1199px（iPad 横）は左の欄が細いので、行の余白を詰めて氏名の幅を残す */
 @media screen and (min-width:1024px) and (max-width:1199.98px){
-  #sc-input .res-tiles{column-gap:8px}
+  #sc-input .res-tiles,#sc-input .res-tiles > .rt-grid:nth-child(2):last-child{column-gap:8px}
   #sc-input .res-tile{padding:3px;column-gap:4px}
   #sc-input .res-tile .rt-s{padding:0 4px}
 }
