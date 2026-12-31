@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-LYM31mZ8lBfgQH++Dp44dPl8AzRXqzbe7r16aLm7vho='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-lVXBh+5fEVyIao0VC6gBo9Tejf37lPxvkhDMXWR5clY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -3504,7 +3504,7 @@ function recoverWriteQueue(){
   if(!Array.isArray(live)||!live.length){try{localStorage.removeItem(WQ_KEY)}catch(e){}return 0}
   var n=0;
   live.forEach(function(it){
-    if(it&&it.action){enqueuePending(it.action,it.data||{});n++}
+    if(it&&it.action){enqueuePending(it.action,it.data||{},it.at);n++}
   });
   try{localStorage.removeItem(WQ_KEY)}catch(e){}
   if(n)console.log('[hbcr] 前回未送信の書き込み',n,'件を再送行列へ回収しました');
@@ -3656,9 +3656,9 @@ function isUnknownActionResp(r){
 function isDroppableOnOldGas(action,resp){
   return action==='setMasterState' && isUnknownActionResp(resp);
 }
-function enqueuePending(action,data){
+function enqueuePending(action,data,at){   // at: 最初に積んだ時刻（2027-01-01。送信中に閉じた分を回収した時に、残り始めた時刻を新しくしない）
   var q=loadPendingQueue();
-  q.push({action:action,data:data,at:Date.now()});
+  q.push({action:action,data:data,at:typeof at==='number'&&at>0&&at<=Date.now()?at:Date.now()});
   // 過大化防止（最大500件）。2026-11-28 点検: 黙って捨てない。
   //   ・再送の途中は削らない（再送の後の合流は「末尾に足された分」を件数で見分けるため、途中で削ると足した分まで消える）
   //   ・削るのは、後で自動で送り直せる記録の追加（addRecord＝サーバーに無い記録の送り直し・14日以内）の古い分から。
@@ -3766,7 +3766,7 @@ var _writeQ=[], _writeSending=false;
 function _wqFail(item){
   var k=_opKey(item);
   if(k&&_writeQ.some(function(x){return _opKey(x)===k}))return;
-  enqueuePending(item.action,item.data);
+  enqueuePending(item.action,item.data,item.at);
 }
 function _writeDrain(){
   if(_writeSending||_pqFlushing)return;   // 再送の途中は、いま送っている1件が終わるのを待つ（flushPendingQueue の終わりから呼ばれる）
@@ -3818,7 +3818,7 @@ function _writeDrain(){
 function apiPush(action,data){
   if(!apiUrl)return;
   data=data||{};
-  _writeQ.push({action:action,data:data});
+  _writeQ.push({action:action,data:data,at:Date.now()});
   _wqPersist();          // ★送る前に永続化（送信前にタブが消えても記録を失わない・2026-09-08）
   _pqSupersede({action:action,data:data});
   if(action==='delRecord'&&data&&data.id!=null)_delRecAdd(data.id);   // 削除の控え（Dの除外用）
@@ -5761,6 +5761,22 @@ function hbSeen_(){
     });
   }).catch(function(){}).then(function(){_hbSeenBusy=false});
 }
+/* ═══ 送信待ちが24時間以上残っている事の知らせ（2027-01-01 代表者の決定・care-backend 統合 0296）═══
+   この画面は「1件ずつの時刻」の一覧だけを置き、数える・送る・控えるのは care-tools の部品 su-unsent-beat.js（右上の丸の部品が読む）が行う。
+   送るのは端末の印・アプリの種類・件数・いちばん古い日（日付だけ）の4つだけで、氏名・記録・種類・時刻は渡さない・送らない。
+   ・数えるのは送信に失敗して控えた分（hbcr_pq）。送信中の分（hbcr_wq）は、次に開いた時に最初に積んだ時刻のまま hbcr_pq へ移るので数えない
+   ・控えがあるのに読めない時は bad（「無くなった」と知らせない）。控えは書き換えない */
+function hbUnsentList_(){
+  var out={ats:[],bad:false};
+  try{
+    if(localStorage.getItem(PQ_KEY)==null)return out;
+    var q=JSON.parse(_storageGet(PQ_KEY));
+    if(!Array.isArray(q)){out.bad=true;return out}
+    q.forEach(function(it){if(it&&typeof it.at==='number')out.ats.push(it.at)});
+  }catch(e){out.bad=true}
+  return out;
+}
+window.SUUnsentSource={app:'hb',list:hbUnsentList_};
 /* 指定日にある入退院イベント（赤地/青地マーカーセル表示用） */
 function getHospEventsOnDate(resident,dateStr){
   if(!resident||!Array.isArray(resident.hospitalizations))return[];
