@@ -24,7 +24,9 @@ function makeBoard(days,perDay){
   const now=Date.now(); let n=0;
   for(let d=days-1;d>=0;d--){
     for(let k=0;k<perDay;k++){
-      const t=now-d*DAY-k*3600000-60000, ds=ymd(t);
+      // 夜の0時すぎに流しても前の日へはみ出さない（はみ出すと日数と並びが変わり、その時間だけ落ちた・2027-01-01）
+      const back=k*3600000+60000, since=(now+9*3600000)%DAY;
+      const t=now-d*DAY-(back<=since?back:Math.floor(since*(k+1)/(perDay+1))), ds=ymd(t);
       const o={id:'r'+(1700000000000+n),residentId:(n%38)+1,date:ds,time:'10:00',datetime:ds+'T10:00',type:'urine',staff:'職員甲',
         createdAt:new Date(t).toISOString(),updatedAt:new Date(t).toISOString()};
       sheet.push(REC_HEADERS_FULL.map(h=>o[h]===undefined?'':o[h]));n++;
