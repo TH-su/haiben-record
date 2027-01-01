@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-LYM31mZ8lBfgQH++Dp44dPl8AzRXqzbe7r16aLm7vho='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" data-su-csp content="default-src 'self'; script-src 'self' 'sha256-iHPDI6EujzxROfRN3uQ1ICcQTpPmUXoYPGwT98mRCYU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://jhbernqawjrzqwrmqrih.supabase.co wss://jhbernqawjrzqwrmqrih.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self' blob:">
 <!-- 機微情報を含むためキャッシュ無効 -->
 <meta http-equiv="Cache-Control" content="no-store">
 <!-- 検索エンジンに載せない（公開URLだが業務用ツールのため） -->
@@ -2056,6 +2056,12 @@ html.night [style*="color:#bf360c"]{color:#ffab91 !important}
      defer＝読み込みを待たずに画面を組み立てる。読めなくても画面はそのまま動く（丸が出ないだけ）。
      版の文字は足した時のままでよい（care-tools の .claude/rules/shared-parts.md）。インラインではないので CSP の指紋は変わらない -->
 <script defer src="../care-tools/su-appnav.js?v=2026-12-26.2"></script>
+
+<!-- Command＋Z（Windows は Ctrl＋Z）で、上の帯の「取り消す」を押す（care-tools の共通部品 su-undo.js・2027-01-01 本人指示）。
+     新しい履歴は持たない（今あるボタンを代わりに押すだけ）。読めなくても画面はそのまま動く（キーが効かないだけ）。置き場所・defer・版の決まりは上の丸と同じ。
+     data-undo: 窓（.mo.on）が1つも開いていない時の「取り消す」だけを指す。帯は窓より手前に出る（z-index 410）ので、data-block だけでは窓が開いていても押せてしまう。
+     data-undo-fresh: 帯が出た後に別の操作（押す・打つ）をしたら、キーでは取り消さない（ボタンは今までどおり効く） -->
+<script defer src="../care-tools/su-undo.js?v=2027-01-01" data-undo="body:not(:has(.mo.on)) #undoBtn" data-undo-fresh="#undoBtn" data-block=".mo.on"></script>
 
 <script>
 /* ═══════════ Phase 1 A-2: LZString 圧縮（localStorage 容量を実効 4〜5 倍に拡張） ═══════════
@@ -6287,6 +6293,7 @@ function showUndo(msg,fn){
   }
   if(_undoTimer)clearTimeout(_undoTimer);
   _undoTimer=setTimeout(hideUndo,UNDO_MS);
+  if(window.SUUndo&&SUUndo.renew)SUUndo.renew($('undoBtn'));   // 帯は使い回しなので、出すたびに「新しく出た物」と知らせる（Command＋Z・su-undo.js）
 }
 function hideUndo(){
   _undoFn=null;if(_undoTimer){clearTimeout(_undoTimer);_undoTimer=null}
