@@ -28,6 +28,7 @@ t('隣のフォルダから・版の文字つき', /^\.\.\/care-tools\/su-undo\.
 t('defer が付いている', /(^|\s)defer(\s|$)/.test(a), a);
 t('本体のスクリプトより前にある', mine.length === 1 && mine[0].at < body.at);
 t('押すのは帯の「取り消す」だけ（カンマで2つ目を足していない）', /#undoBtn$/.test(attr('data-undo') || '') && !/,/.test(attr('data-undo') || ''), attr('data-undo'));
+t('窓（.mo.on）が開いている間は指さない書き方になっている（帯は窓より手前に出るので、#undoBtn だけだと窓の上から取り消せてしまう）', /:not\(:has\(\.mo\.on\)\)/.test(attr('data-undo') || ''), attr('data-undo'));
 t('直前の1件だけの帯なので data-undo-fresh にも書いてある', attr('data-undo-fresh') === '#undoBtn', attr('data-undo-fresh'));
 
 console.log('\n─── 帯を出す時の受け渡し ───');
