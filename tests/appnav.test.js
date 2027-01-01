@@ -5,7 +5,7 @@
      1 読み込みの行は1本だけ・同じサイトの隣のフォルダ（../care-tools/）から・版の文字つき・defer
      2 本体のスクリプトより前にある（試験は本体を「src の無い最初のスクリプトの始まりから最後のスクリプトの終わりまで」で
        切り出すので、後ろに足すと本体に混ざる）
-     3 この画面から読む src つきのスクリプトは、この1本だけ（外の配信元のスクリプトを読まない）
+     3 この画面から読む src つきのスクリプトは、隣のフォルダの決まった2本（su-appnav.js・su-undo.js）だけ（外の配信元のスクリプトを読まない）
      4 CSP は緩めていない（script-src は 'self' と指紋だけ・外の配信元を足していない）
    ★haiben-record.html の実物を読む（写経しない）。
    ══════════════════════════════════════════════════════════════════════ */
@@ -38,7 +38,8 @@ const SRC = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*)<\/script>/.exec(HTML)[1];
 t('試験の切り出す本体に、丸の行が混ざらない', SRC.indexOf('su-appnav') < 0);
 
 console.log('\n─── 外のスクリプト・CSP ───');
-t('src つきのスクリプトは丸の1本だけ', withSrc.length === 1, withSrc.map((x) => x.attrs));
+const srcs = withSrc.map((x) => (/\bsrc="([^"]*)"/.exec(x.attrs) || [])[1] || '');
+t('src つきのスクリプトは、隣のフォルダの決まった2本（丸・Command＋Z）だけ', srcs.length === 2 && ['su-appnav.js', 'su-undo.js'].every((f) => srcs.filter((s) => s.split('?')[0] === '../care-tools/' + f).length === 1), srcs);
 const csp = /<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="([^"]+)"/.exec(HTML);
 const ss = csp ? (/(?:^|;)\s*script-src\s+([^;]+)/.exec(csp[1]) || [])[1] || '' : '';
 t('CSP がある', !!csp);
